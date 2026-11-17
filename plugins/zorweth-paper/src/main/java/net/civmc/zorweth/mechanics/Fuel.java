@@ -9,6 +9,8 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import vg.civcraft.mc.civmodcore.inventory.CustomItem;
 
 public class Fuel {
@@ -18,6 +20,7 @@ public class Fuel {
     public static void registerCustomItems() {
         createCrudeOil();
         createRocketFuel();
+        createRefinedFuel();
         createAluminiumIngot();
     }
 
@@ -47,6 +50,22 @@ public class Fuel {
         CustomItem.registerCustomItem("rocket_fuel", item);
 
         return item;
+    }
+
+    public static @NotNull ItemStack createRefinedFuel() {
+        final ItemStack item = new ItemStack(Material.RECOVERY_COMPASS);
+        item.setData(DataComponentTypes.ITEM_MODEL, new NamespacedKey("minecraft", "prismarine_crystals"));
+        item.editMeta(meta -> {
+            meta.itemName(Component.text("Refined Fuel", NamedTextColor.AQUA));
+            meta.lore(List.of(Component.text("Used to fuel refined fuel generators.", NamedTextColor.WHITE)));
+            meta.setEnchantmentGlintOverride(true);
+        });
+        CustomItem.registerCustomItem("refined_fuel", item);
+        return item;
+    }
+
+    public static boolean isRefinedFuel(final @Nullable ItemStack item) {
+        return CustomItem.isCustomItem(item, "refined_fuel");
     }
 
     public static ItemStack createAluminiumIngot() {

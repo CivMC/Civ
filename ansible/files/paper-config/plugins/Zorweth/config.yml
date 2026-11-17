@@ -9,6 +9,16 @@ rocket-centre-x: 0
 rocket-centre-z: 0
 delta-v-meters-per-second: 10000
 
+generators:
+  crude_oil:
+    name: Crude Oil Generator
+    file: crude_oil_generator.schem
+    offset: [2, 0, 6]
+  refined_fuel:
+    name: Refined Fuel Generator
+    file: refined_fuel_generator.schem
+    offset: [4, 0, 4]
+
 database:
   ==: vg.civcraft.mc.civmodcore.dao.DatabaseCredentials
   hostname: ${CIV_MYSQL_HOST}

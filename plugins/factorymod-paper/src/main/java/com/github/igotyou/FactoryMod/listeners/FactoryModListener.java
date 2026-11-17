@@ -190,14 +190,16 @@ public class FactoryModListener implements Listener {
                     if (factory == null) {
                         return;
                     }
-                    ItemStack fuel = ((FurnacePowerManager) factory.getPowerManager()).getFuel();
-                    if (fuel == null) {
-                        return;
+                    if (factory.getPowerManager() instanceof FurnacePowerManager fpm) {
+                        ItemStack fuel = fpm.getFuel();
+                        if (fuel == null) {
+                            return;
+                        }
+                        FurnaceInventory inv = (FurnaceInventory) holder.getInventory();
+                        Player p = (Player) event.getWhoClicked();
+                        ItemStack clicked = event.getCurrentItem();
+                        moveFuelToSmeltingSlot(inv, p, fuel, clicked);
                     }
-                    FurnaceInventory inv = (FurnaceInventory) holder.getInventory();
-                    Player p = (Player) event.getWhoClicked();
-                    ItemStack clicked = event.getCurrentItem();
-                    moveFuelToSmeltingSlot(inv, p, fuel, clicked);
                 }
             }
         }

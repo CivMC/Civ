@@ -47,6 +47,7 @@ public class OxygenManager implements Listener {
     private static final double CRUDE_OXYGEN_AMOUNT = 0.09;
     static final double OXYGEN_BREW_AMOUNT = 2.2;
     public static final double DEFAULT_MAX_OXYGEN = 1;
+    private static final double MAX_PASSIVE_OXYGEN = 4;
     private static final double DEFAULT_TANK_BREAK_CHANCE = 0.05;
     private static final long DEFAULT_OFFLINE_CONSUMPTION_SECONDS = 300;
     private static final DecimalFormat OFFLINE_OXYGEN_FORMAT = new DecimalFormat("#.#");
@@ -114,9 +115,9 @@ public class OxygenManager implements Listener {
                 if (loss == 0) {
                     final double originalOxygen = oxygen;
                     if (activities.contains(ActivityManager.Activity.IDLE)) {
-                        setOxygen(player, oxygen + baseOxygenConsumptionPerSecond * 2);
+                        addOxygen(player, baseOxygenConsumptionPerSecond * 2);
                     } else {
-                        setOxygen(player, oxygen + baseOxygenConsumptionPerSecond);
+                        addOxygen(player, baseOxygenConsumptionPerSecond);
                     }
                     this.lastOxygenTickChange.put(player, getOxygen(player) - originalOxygen);
                     continue;
@@ -331,11 +332,13 @@ public class OxygenManager implements Listener {
     }
 
     private void addOxygen(final Player player, final double amount) {
-        setOxygen(player, getOxygen(player) + amount);
+        if (!isAtMaxOxygen(player)) {
+            setOxygen(player, Math.min(MAX_PASSIVE_OXYGEN, getOxygen(player) + amount));
+        }
     }
 
     private boolean isAtMaxOxygen(final Player player) {
-        return getOxygen(player) >= OxygenBladder.getMaxOxygen(player);
+        return getOxygen(player) >= Math.min(MAX_PASSIVE_OXYGEN, OxygenBladder.getMaxOxygen(player));
     }
 
     private double drainOxygen(final Player player, final double amount, final Activity activity) {

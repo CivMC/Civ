@@ -16,6 +16,40 @@ log_inventories: true
 force_include_default: true
 can_upgrade: true
 factories:
+  generator_chassis:
+    type: FCC
+    name: Generator Chassis
+    citadelBreakReduction: 1.0
+    setupcost:
+      essence:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: ENDER_EYE
+        amount: 1
+        meta:
+          meta-type: UNSPECIFIC
+          ==: ItemMeta
+          display-name: Player Essence
+          lore:
+            - Activity reward used to fuel pearls
+    recipes:
+      - upgrade_to_crude_oil_generator
+      - upgrade_to_refined_fuel_generator
+      - repair_generator
+  crude_oil_generator:
+    type: FCCUPGRADE
+    name: Crude Oil Generator
+    citadelBreakReduction: 1.0
+    recipes:
+      - build_crude_oil_generator
+      - repair_generator
+  refined_fuel_generator:
+    type: FCCUPGRADE
+    name: Refined Fuel Generator
+    citadelBreakReduction: 1.0
+    recipes:
+      - build_refined_fuel_generator
+      - repair_generator
   oxygen:
     type: FCC
     name: Oxygen Factory
@@ -1540,7 +1574,7 @@ factories:
       resin:
         v: 3839
         ==: org.bukkit.inventory.ItemStack
-        type: RESIN
+        type: RESIN_CLUMP
         amount: 32
       ancient_debris:
         v: 3839
@@ -2061,6 +2095,93 @@ factories:
       - repair_copper_workshop_kit
 #RECIPES
 recipes:
+  repair_generator:
+    production_time: 4s
+    name: Repair Factory
+    type: REPAIR
+    health_gained: 10000
+    input:
+      essence:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: ENDER_EYE
+        amount: 1
+        meta:
+          meta-type: UNSPECIFIC
+          ==: ItemMeta
+          display-name: Player Essence
+          lore:
+            - Activity reward used to fuel pearls
+  upgrade_to_crude_oil_generator:
+    production_time: 4s
+    name: Upgrade to Crude Oil Generator
+    type: UPGRADE
+    factory: Crude Oil Generator
+    input:
+      essence:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: ENDER_EYE
+        amount: 1
+        meta:
+          meta-type: UNSPECIFIC
+          ==: ItemMeta
+          display-name: Player Essence
+          lore:
+            - Activity reward used to fuel pearls
+  upgrade_to_refined_fuel_generator:
+    production_time: 4s
+    name: Upgrade to Refined Fuel Generator
+    type: UPGRADE
+    factory: Refined Fuel Generator
+    input:
+      essence:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: ENDER_EYE
+        amount: 1
+        meta:
+          meta-type: UNSPECIFIC
+          ==: ItemMeta
+          display-name: Player Essence
+          lore:
+            - Activity reward used to fuel pearls
+  build_crude_oil_generator:
+    production_time: 4s
+    name: Build Crude Oil Generator
+    type: BUILD_GENERATOR
+    generator: crude_oil
+    levelIntervalTicks: 15
+    input:
+      essence:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: ENDER_EYE
+        amount: 1
+        meta:
+          meta-type: UNSPECIFIC
+          ==: ItemMeta
+          display-name: Player Essence
+          lore:
+            - Activity reward used to fuel pearls
+  build_refined_fuel_generator:
+    production_time: 4s
+    name: Build Refined Fuel Generator
+    type: BUILD_GENERATOR
+    generator: refined_fuel
+    levelIntervalTicks: 15
+    input:
+      essence:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: ENDER_EYE
+        amount: 1
+        meta:
+          meta-type: UNSPECIFIC
+          ==: ItemMeta
+          display-name: Player Essence
+          lore:
+            - Activity reward used to fuel pearls
   build_rocket:
     production_time: 4s
     name: Build Rocket
@@ -19689,7 +19810,7 @@ recipes:
       resin:
         v: 3839
         ==: org.bukkit.inventory.ItemStack
-        type: RESIN
+        type: RESIN_CLUMP
         amount: 4
       ancient_debris:
         v: 3839
@@ -19750,7 +19871,7 @@ recipes:
       resin:
         v: 3839
         ==: org.bukkit.inventory.ItemStack
-        type: RESIN
+        type: RESIN_CLUMP
         amount: 4
       ancient_debris:
         v: 3839
@@ -20001,7 +20122,7 @@ recipes:
         ==: org.bukkit.inventory.ItemStack
         v: 3839
         type: SUGAR
-        amount: 4
+        amount: 2
         meta:
           ==: ItemMeta
           meta-type: UNSPECIFIC
@@ -20041,7 +20162,7 @@ recipes:
     output:
       oxygen_filters:
         custom-key: oxygen_filters
-        amount: 4
+        amount: 6
   advanced_refill_oxygen_tank:
     production_time: 1024s
     fuel_consumption_intervall: 16s
@@ -20058,7 +20179,7 @@ recipes:
         ==: org.bukkit.inventory.ItemStack
         v: 3839
         type: SUGAR
-        amount: 12
+        amount: 5
         meta:
           ==: ItemMeta
           meta-type: UNSPECIFIC

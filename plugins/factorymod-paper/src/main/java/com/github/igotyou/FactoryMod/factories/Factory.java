@@ -22,6 +22,7 @@ public abstract class Factory implements Runnable {
     protected boolean active;
     protected MultiBlockStructure mbs;
     protected int updateTime;
+    protected int powerCounter;
     protected String name;
     protected int threadId;
 

@@ -35,7 +35,7 @@ public class Sorter extends Factory {
     public Sorter(IInteractionManager im, IRepairManager rm, IPowerManager pm, MultiBlockStructure mbs, int updateTime,
                   String name, int sortTime, int matsPerSide, int sortAmount) {
         super(im, rm, pm, mbs, updateTime, name);
-        assignedMaterials = new HashMap<BlockFace, ItemMap>();
+        assignedMaterials = new HashMap<>();
         this.sortTime = sortTime;
         this.sortAmount = sortAmount;
         runTime = 0;
@@ -97,8 +97,8 @@ public class Sorter extends Factory {
     }
 
     public void run() {
-        int powerCounter = pm.getPowerCounter() + updateTime;
-        int fuelCount = powerCounter / pm.getPowerConsumptionIntervall();
+        final int nextPowerCounter = powerCounter + updateTime;
+        int fuelCount = nextPowerCounter / pm.getPowerConsumptionInterval();
 
         if (active && mbs.isComplete() && pm.powerAvailable(fuelCount) && sortableMaterialsAvailable()) {
             if (runTime >= sortTime) {
@@ -122,9 +122,9 @@ public class Sorter extends Factory {
                     // remove fuel.
                     pm.consumePower(fuelCount);
                     // update power counter to remained time
-                    pm.setPowerCounter(powerCounter % pm.getPowerConsumptionIntervall());
+                    powerCounter = nextPowerCounter % pm.getPowerConsumptionInterval();
                 } else {
-                    pm.increasePowerCounter(updateTime);
+                    powerCounter += updateTime;
                 }
                 runTime += updateTime;
                 scheduleUpdate();

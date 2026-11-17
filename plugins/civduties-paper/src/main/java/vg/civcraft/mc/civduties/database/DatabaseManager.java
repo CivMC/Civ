@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Level;
 
 import net.minecraft.nbt.CompoundTag;
 import vg.civcraft.mc.civduties.CivDuties;
@@ -31,6 +32,8 @@ public class DatabaseManager {
         db.registerMigration(1, false,
             "create table if not exists DutiesPlayerData(uuid varchar(36) not null,entity blob, "
                 + "serverName varchar(256) not null, tierName varchar(256) not null, primary key (uuid));");
+        db.registerMigration(2, false,
+            "alter table DutiesPlayerData modify column entity mediumblob;");
     }
 
     public void savePlayerData(UUID uuid, CompoundTag compound, String serverName, String tierName) {
@@ -43,7 +46,7 @@ public class DatabaseManager {
             addPlayerData.setString(4, tierName);
             addPlayerData.execute();
         } catch (SQLException e) {
-            plugin.getLogger().severe("Failed to insert player data " + e.toString());
+            plugin.getLogger().log(Level.SEVERE, "Failed to insert player data ", e);
         }
     }
 
@@ -66,7 +69,7 @@ public class DatabaseManager {
                 }
             }
         } catch (SQLException e) {
-            plugin.getLogger().severe("Failed to retrieve player data " + e.toString());
+            plugin.getLogger().log(Level.SEVERE, "Failed to retrieve player data ", e);
         }
         return null;
     }
@@ -79,7 +82,7 @@ public class DatabaseManager {
             removePlayerData.setString(1, uuid.toString());
             removePlayerData.execute();
         } catch (SQLException e) {
-            plugin.getLogger().severe("Failed to remove player data " + e.toString());
+            plugin.getLogger().log(Level.SEVERE, "Failed to remove player data ", e);
         }
     }
 }

@@ -46,8 +46,7 @@ public class SorterEgg implements IFactoryEgg {
         IInteractionManager im = new SorterInteractionManager();
         IRepairManager rm = new NoRepairDestroyOnBreakManager();
         IPowerManager pm = new FurnacePowerManager(
-            ((BlockFurnaceStructure) mbs).getFurnace(), fuel,
-            fuelConsumptionIntervall);
+            ((BlockFurnaceStructure) mbs).getFurnace(), fuel, fuelConsumptionIntervall);
         Sorter sorter = new Sorter(im, rm, pm, mbs, updateTime, name, sortTime,
             matsPerSide, sortAmount);
         ((NoRepairDestroyOnBreakManager) rm).setFactory(sorter);
@@ -61,8 +60,7 @@ public class SorterEgg implements IFactoryEgg {
         SorterInteractionManager im = new SorterInteractionManager();
         IRepairManager rm = new NoRepairDestroyOnBreakManager();
         IPowerManager pm = new FurnacePowerManager(
-            ((BlockFurnaceStructure) ps).getFurnace(), fuel,
-            fuelConsumptionIntervall);
+            ((BlockFurnaceStructure) ps).getFurnace(), fuel, fuelConsumptionIntervall);
         Sorter sorter = new Sorter(im, rm, pm, ps, updateTime, name, sortTime,
             matsPerSide, sortAmount);
         ((SorterInteractionManager) im).setSorter(sorter);

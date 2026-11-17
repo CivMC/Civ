@@ -5,15 +5,37 @@ import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormat;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormats;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardReader;
+import com.sk89q.worldedit.math.BlockVector3;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import net.civmc.zorweth.database.RocketTransferDao;
 import net.civmc.zorweth.database.ZorwethDatabase;
+import net.civmc.zorweth.electricity.FuelGeneratorListener;
+import net.civmc.zorweth.electricity.PylonListener;
+import net.civmc.zorweth.electricity.data.ElectricConnector;
+import net.civmc.zorweth.electricity.data.ElectricGenerator;
+import net.civmc.zorweth.electricity.data.ElectricPylon;
+import net.civmc.zorweth.electricity.ElectricBlockListener;
+import net.civmc.zorweth.electricity.ElectricityChunkData;
+import net.civmc.zorweth.electricity.ElectricityCommand;
+import net.civmc.zorweth.electricity.ElectricityDao;
+import net.civmc.zorweth.electricity.ElectricityManager;
+import net.civmc.zorweth.electricity.GeneratorDefinition;
+import net.civmc.zorweth.electricity.data.ElectricityNode;
+import net.civmc.zorweth.electricity.data.OilGenerator;
+import net.civmc.zorweth.electricity.Hoverpack;
+import net.civmc.zorweth.electricity.data.RefinedFuelGenerator;
 import net.civmc.zorweth.flight.FlightComputerGui;
 import net.civmc.zorweth.mechanics.Fuel;
 import net.civmc.zorweth.mechanics.OilMechanics;
@@ -35,9 +57,18 @@ import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import vg.civcraft.mc.citadel.BlockProtector;
+import vg.civcraft.mc.civmodcore.CivModCorePlugin;
+import vg.civcraft.mc.civmodcore.commands.CommandManager;
 import vg.civcraft.mc.civmodcore.dao.DatabaseCredentials;
 import vg.civcraft.mc.civmodcore.players.settings.PlayerSettingAPI;
 import vg.civcraft.mc.civmodcore.players.settings.gui.MenuSection;
+import vg.civcraft.mc.civmodcore.world.locations.chunkmeta.api.BlockBasedChunkMetaView;
+import vg.civcraft.mc.civmodcore.world.locations.chunkmeta.api.ChunkMetaAPI;
+import vg.civcraft.mc.civmodcore.world.locations.chunkmeta.block.simple.SimpleDataObject;
+import vg.civcraft.mc.civmodcore.world.locations.chunkmeta.block.simple.SimpleStorageEngine;
 
 public final class ZorwethPlugin extends JavaPlugin {
 
@@ -66,8 +97,13 @@ public final class ZorwethPlugin extends JavaPlugin {
     private boolean mechanicsEnabled;
     private OxygenManager oxygenManager;
     private MenuSection settingsMenu;
+    private Hoverpack hoverpack;
 
     private OilMechanics mechanics;
+
+    private BlockBasedChunkMetaView<ElectricityChunkData, SimpleDataObject, SimpleStorageEngine<ElectricityNode>> chunkMetaView;
+    private ElectricityManager electricityManager;
+    private final Map<String, GeneratorDefinition> generators = new HashMap<>();
 
     @Override
     public void onLoad() {
@@ -76,6 +112,10 @@ public final class ZorwethPlugin extends JavaPlugin {
         OxygenTank.registerCustomItems();
         ArmourRepairKit.createArmourRepairKit();
         RainbowArmour.registerCustomItems();
+        Hoverpack.registerCustomItem();
+        ElectricPylon.registerCustomItem();
+        ElectricConnector.registerCustomItem();
+        OilGenerator.registerCustomItem();
     }
 
     @Override
@@ -116,11 +156,79 @@ public final class ZorwethPlugin extends JavaPlugin {
 
         loadOxygen();
         RainbowArmour.startTask(this);
+        this.hoverpack = new Hoverpack(this);
+        getServer().getPluginManager().registerEvents(this.hoverpack, this);
 
         double gravity = getConfig().getDouble("gravity");
         if (gravity != 0) {
             getServer().getPluginManager().registerEvents(new GravityListener(gravity), this);
         }
+
+        this.electricityManager = new ElectricityManager();
+        final CommandManager commandManager = new CommandManager(this);
+        commandManager.init();
+        commandManager.registerCommand(new ElectricityCommand(this.electricityManager));
+        ElectricityDao dao = new ElectricityDao(getLogger(), dataSource, electricityManager);
+        dao.updateDatabase();
+        this.chunkMetaView = ChunkMetaAPI.registerBlockBasedPlugin(this, () -> new ElectricityChunkData(false, dao), dao, false);
+        final BlockProtector protector = new BlockProtector();
+        protector.addPredicate(location -> this.chunkMetaView.getIfLoaded(location).data != null);
+        getServer().getPluginManager().registerEvents(protector, this);
+        getServer().getPluginManager().registerEvents(new ElectricBlockListener(this), this);
+        getServer().getPluginManager().registerEvents(new PylonListener(this.electricityManager), this);
+        loadGenerators();
+
+        getServer().getPluginManager().registerEvents(new FuelGeneratorListener(Objects.requireNonNull(this.getGeneratorDefinition("crude_oil")), OilGenerator.class, electricityManager), this);
+        getServer().getPluginManager().registerEvents(new FuelGeneratorListener(Objects.requireNonNull(this.getGeneratorDefinition("refined_fuel")), RefinedFuelGenerator.class, electricityManager), this);
+    }
+
+    private void loadGenerators() {
+        final ConfigurationSection section = getConfig().getConfigurationSection("generators");
+        if (section == null) {
+            return;
+        }
+        for (final String key : section.getKeys(false)) {
+            final ConfigurationSection generator = section.getConfigurationSection(key);
+            final String name = generator.getString("name");
+            final String fileName = generator.getString("file");
+            final List<Integer> offset = generator.getIntegerList("offset");
+            if (name == null || fileName == null || offset.size() != 3) {
+                getLogger().warning("Generator " + key + " requires a name, file and three-coordinate offset");
+                continue;
+            }
+            final File file = new File(getDataFolder(), fileName);
+            final ClipboardFormat format = ClipboardFormats.findByFile(file);
+            if (format == null) {
+                getLogger().warning("Could not find clipboard format for " + file.getPath());
+                continue;
+            }
+            try (final FileInputStream stream = new FileInputStream(file);
+                 final ClipboardReader reader = format.getReader(stream)) {
+                final Clipboard clipboard = reader.read();
+                final BlockVector3 relativePosition = BlockVector3.at(offset.get(0), offset.get(1), offset.get(2));
+                if (!clipboard.getRegion().contains(clipboard.getRegion().getMinimumPoint().add(relativePosition))) {
+                    getLogger().warning("Generator offset is outside the schematic for " + key);
+                    continue;
+                }
+
+                Supplier<? extends ElectricGenerator> supplier;
+                if (key.equals("crude_oil")) {
+                    supplier = () -> new OilGenerator(UUID.randomUUID());
+                } else if (key.equals("refined_fuel")) {
+                    supplier = () -> new RefinedFuelGenerator(UUID.randomUUID());
+                } else {
+                    throw new IllegalArgumentException("Unknown generator: " + key);
+                }
+                final GeneratorDefinition definition = new GeneratorDefinition(name, clipboard, relativePosition, supplier);
+                this.generators.put(key, definition);
+            } catch (final IOException exception) {
+                getLogger().log(Level.SEVERE, "Failed to load generator " + key + " from " + file.getPath(), exception);
+            }
+        }
+    }
+
+    public @Nullable GeneratorDefinition getGeneratorDefinition(final @NotNull String key) {
+        return this.generators.get(key);
     }
 
     private void loadOxygen() {
@@ -165,13 +273,13 @@ public final class ZorwethPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (this.hoverpack != null) {
+            this.hoverpack.disable();
+            this.hoverpack = null;
+        }
         if (this.researchDisplay != null) {
             this.researchDisplay.disable();
             this.researchDisplay = null;
-        }
-        if (this.dataSource != null) {
-            this.dataSource.close();
-            this.dataSource = null;
         }
     }
 
@@ -265,6 +373,13 @@ public final class ZorwethPlugin extends JavaPlugin {
 
         this.dataSource = createDataSource(credentials);
 
+        CivModCorePlugin.getInstance().addOnDisable(() -> {
+            if (this.dataSource != null) {
+                this.dataSource.close();
+                this.dataSource = null;
+            }
+        });
+
         try {
             ZorwethDatabase.migrate(this.dataSource);
             this.rocketTransferDao = new RocketTransferDao(this.dataSource);
@@ -311,5 +426,13 @@ public final class ZorwethPlugin extends JavaPlugin {
 
     public CrossServerOttManager getCrossServerOttManager() {
         return this.crossServerOttManager;
+    }
+
+    public BlockBasedChunkMetaView<ElectricityChunkData, SimpleDataObject, SimpleStorageEngine<ElectricityNode>> getChunkMetaView() {
+        return chunkMetaView;
+    }
+
+    public ElectricityManager getElectricityManager() {
+        return electricityManager;
     }
 }

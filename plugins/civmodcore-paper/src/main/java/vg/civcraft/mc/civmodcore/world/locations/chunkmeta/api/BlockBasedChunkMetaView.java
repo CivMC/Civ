@@ -39,16 +39,17 @@ public class BlockBasedChunkMetaView<T extends BlockBasedChunkMeta<D, S>, D exte
         this.chunkProducer = chunkProducer;
         this.allowAccessUnloaded = allowAccessUnloaded;
         this.storageEngine = storage;
+        this.worldIdManager = CivModCorePlugin.getInstance().getWorldIdManager();
         if (loadAll) {
             loadAll();
         }
-        worldIdManager = CivModCorePlugin.getInstance().getWorldIdManager();
         singleBlockTracker = new SingleBlockTracker<>();
     }
 
     private void loadAll() {
         for (XZWCoord coord : storageEngine.getAllDataChunks()) {
-            getOrCreateChunkMeta(worldIdManager.getWorldByInternalID(pluginID), coord.getX(), coord.getZ());
+            T meta = getOrCreateChunkMeta(worldIdManager.getWorldByInternalID(coord.getWorldID()), coord.getX(), coord.getZ());
+            meta.populate(); // TODO bulk load
         }
     }
 

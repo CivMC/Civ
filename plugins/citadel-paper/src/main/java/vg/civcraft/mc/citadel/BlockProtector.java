@@ -1,4 +1,4 @@
-package vg.civcraft.mc.civmodcore.utilities;
+package vg.civcraft.mc.citadel;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +12,8 @@ import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
+import org.jetbrains.annotations.NotNull;
+import vg.civcraft.mc.citadel.events.ReinforcementAcidBlockedEvent;
 
 public class BlockProtector implements Listener {
 
@@ -58,5 +60,12 @@ public class BlockProtector implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void on(EntityExplodeEvent event) {
         event.blockList().removeIf(block -> isProtected(block.getLocation()));
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void on(final @NotNull ReinforcementAcidBlockedEvent event) {
+        if (isProtected(event.getReinforcement().getLocation())) {
+            event.setCancelled(true);
+        }
     }
 }

@@ -226,8 +226,8 @@ public class BastionBlockStorage {
      */
     public Set<BastionBlock> forLocation(Location loc) {
         final Set<BastionBlock> result = new HashSet<>();
-        RTreeUtils.searchPoint(blocks.get(loc.getWorld()), loc.getBlockX(), loc.getBlockZ(),
-            bastion -> bastion.inField(loc), result);
+        RTreeUtils.searchPoint(blocks.get(loc.getWorld()), loc.getBlockX(), loc.getBlockZ(), result);
+        result.removeIf(bastionBlock -> bastionBlock.inField(loc));
         return result;
     }
 

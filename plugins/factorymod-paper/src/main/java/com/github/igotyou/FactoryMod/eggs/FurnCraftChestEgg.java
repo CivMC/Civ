@@ -4,7 +4,8 @@ import com.github.igotyou.FactoryMod.FactoryMod;
 import com.github.igotyou.FactoryMod.factories.Factory;
 import com.github.igotyou.FactoryMod.factories.FurnCraftChestFactory;
 import com.github.igotyou.FactoryMod.interactionManager.FurnCraftChestInteractionManager;
-import com.github.igotyou.FactoryMod.powerManager.FurnacePowerManager;
+import com.github.igotyou.FactoryMod.powerManager.IPowerManager;
+import com.github.igotyou.FactoryMod.powerManager.PowerManagerFactory;
 import com.github.igotyou.FactoryMod.recipes.IRecipe;
 import com.github.igotyou.FactoryMod.repairManager.PercentageHealthRepairManager;
 import com.github.igotyou.FactoryMod.structures.FurnCraftChestStructure;
@@ -22,7 +23,7 @@ public class FurnCraftChestEgg implements IFactoryEgg {
     private int updateTime;
     private List<IRecipe> recipes;
     private ItemStack fuel;
-    private int fuelConsumptionIntervall;
+    private int fuelConsumptionInterval;
     private int maximumHealth;
     private long breakGracePeriod;
     private int healthPerDamagePeriod;
@@ -32,14 +33,14 @@ public class FurnCraftChestEgg implements IFactoryEgg {
 
     public FurnCraftChestEgg(String name, int updateTime,
                              List<IRecipe> recipes, ItemStack fuel,
-                             int fuelConsumptionIntervall, double returnRateOnDestruction, int maximumHealth, long breakGracePeriod, int healthPerDamagePeriod, double citadelBreakReduction, ItemMap setupCost) {
+                             int fuelConsumptionInterval, double returnRateOnDestruction, int maximumHealth, long breakGracePeriod, int healthPerDamagePeriod, double citadelBreakReduction, ItemMap setupCost) {
         this.name = name;
         this.updateTime = updateTime;
         this.recipes = recipes;
         this.fuel = fuel;
         this.breakGracePeriod = breakGracePeriod;
         this.healthPerDamagePeriod = healthPerDamagePeriod;
-        this.fuelConsumptionIntervall = fuelConsumptionIntervall;
+        this.fuelConsumptionInterval = fuelConsumptionInterval;
         this.returnRateOnDestruction = returnRateOnDestruction;
         this.maximumHealth = maximumHealth;
         this.citadelBreakReduction = citadelBreakReduction;
@@ -49,8 +50,7 @@ public class FurnCraftChestEgg implements IFactoryEgg {
     @Override
     public Factory hatch(MultiBlockStructure mbs, Player p) {
         FurnCraftChestStructure fccs = (FurnCraftChestStructure) mbs;
-        FurnacePowerManager fpm = new FurnacePowerManager(fccs.getFurnace(),
-            fuel, fuelConsumptionIntervall);
+        IPowerManager fpm = PowerManagerFactory.getPowerManager(fccs.getFurnace(), fuel, fuelConsumptionInterval);
         FurnCraftChestInteractionManager fccim = new FurnCraftChestInteractionManager();
         PercentageHealthRepairManager phrm = new PercentageHealthRepairManager(maximumHealth, maximumHealth, 0, healthPerDamagePeriod, breakGracePeriod);
         FurnCraftChestFactory fccf = new FurnCraftChestFactory(fccim, phrm,
@@ -89,8 +89,8 @@ public class FurnCraftChestEgg implements IFactoryEgg {
         return returnRateOnDestruction;
     }
 
-    public int getFuelConsumptionIntervall() {
-        return fuelConsumptionIntervall;
+    public int getFuelConsumptionInterval() {
+        return fuelConsumptionInterval;
     }
 
     public int getMaximumHealth() {
@@ -109,8 +109,7 @@ public class FurnCraftChestEgg implements IFactoryEgg {
                           String selectedRecipe, int productionTimer, long breakTime, List<String> recipeStrings,
                           int charcoalLevel, int speedLevel, int charcoalAbsorbed) {
         FurnCraftChestStructure fccs = new FurnCraftChestStructure(blocks);
-        FurnacePowerManager fpm = new FurnacePowerManager(fccs.getFurnace(),
-            fuel, fuelConsumptionIntervall);
+        IPowerManager fpm = PowerManagerFactory.getPowerManager(fccs.getFurnace(), fuel, fuelConsumptionInterval);
         FurnCraftChestInteractionManager fccim = new FurnCraftChestInteractionManager();
         PercentageHealthRepairManager phrm = new PercentageHealthRepairManager(health, maximumHealth, breakTime, healthPerDamagePeriod, breakGracePeriod);
         List<IRecipe> currRecipes = new ArrayList<>();

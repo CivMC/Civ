@@ -1,0 +1,233 @@
+package net.civmc.zorweth.electricity;
+
+import com.github.davidmoten.rtree2.Entry;
+import com.github.davidmoten.rtree2.RTree;
+import com.github.davidmoten.rtree2.geometry.Point;
+import com.github.davidmoten.rtree2.geometry.internal.PointDouble;
+import com.github.davidmoten.rtree2.geometry.internal.RectangleDouble;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Function;
+import net.civmc.zorweth.electricity.data.ElectricPylon;
+import net.civmc.zorweth.electricity.data.ElectricityNode;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.jetbrains.annotations.NotNull;
+import vg.civcraft.mc.civmodcore.world.locations.RTreeUtils;
+
+public class ElectricityManager {
+
+    private final Map<UUID, RTree<ElectricityNode, Point>> nodes = new HashMap<>();
+
+    private final Map<ElectricityNode, ElectricityNetwork> networks = new HashMap<>();
+
+    private RTree<ElectricityNode, Point> getTree(World world) {
+        return nodes.computeIfAbsent(world.getUID(), _ -> RTree.star().create());
+    }
+
+    private RTree<ElectricityNode, Point> updateTree(World world, Function<RTree<ElectricityNode, Point>, RTree<ElectricityNode, Point>> updateFunction) {
+        RTree<ElectricityNode, Point> tree = updateFunction.apply(getTree(world));
+        nodes.put(world.getUID(), tree);
+        return tree;
+    }
+
+    public boolean addNode(ElectricityNode node) {
+        RTree<ElectricityNode, Point> updated = updateTree(node.getLocation().getWorld(), tree ->
+            tree.add(node, PointDouble.create(node.getLocation().getBlockX(), node.getLocation().getBlockZ())));
+
+        if (node.getComponent() instanceof ElectricPylon) {
+            connectFromPylon(node, updated);
+        } else {
+            connectToPylon(node, updated);
+        }
+
+        return true;
+    }
+
+    private void connectFromPylon(final @NotNull ElectricityNode node,
+                                  final @NotNull RTree<ElectricityNode, Point> tree) {
+        final Location location = node.getLocation();
+        final ElectricityNetwork network = getOrCreateNetwork(node);
+        final List<ElectricityNode> nearbyNonPylons = new ArrayList<>();
+
+        for (final Entry<ElectricityNode, Point> entry : tree.search(RectangleDouble.create(
+            location.getBlockX() - ElectricPylon.RANGE,
+            location.getBlockZ() - ElectricPylon.RANGE,
+            location.getBlockX() + ElectricPylon.RANGE,
+            location.getBlockZ() + ElectricPylon.RANGE))) {
+            final ElectricityNode nearbyNode = entry.value();
+            if (!(nearbyNode != node
+                && node.getGroup() != null
+                && isPylonNearby(node.getLocation(), nearbyNode.getLocation())
+                && Objects.equals(nearbyNode.getGroup(), node.getGroup()))) {
+                continue;
+            }
+
+            if (nearbyNode.getComponent() instanceof ElectricPylon) {
+                mergeNetworks(network, getOrCreateNetwork(nearbyNode));
+            } else {
+                nearbyNonPylons.add(nearbyNode);
+            }
+        }
+
+        for (final ElectricityNode nearbyNode : nearbyNonPylons) {
+            final ElectricityNetwork source = networks.get(nearbyNode);
+            if (source == network) {
+                continue;
+            }
+            if (source == null) {
+                network.addNode(nearbyNode);
+            } else {
+                network.merge(source.splitOff(Set.of(nearbyNode)));
+            }
+            networks.put(nearbyNode, network);
+        }
+    }
+
+    private ElectricityNetwork getOrCreateNetwork(ElectricityNode node) {
+        return networks.computeIfAbsent(node, k -> {
+            ElectricityNetwork n = new ElectricityNetwork();
+            n.addNode(k);
+            return n;
+        });
+    }
+
+    private void mergeNetworks(ElectricityNetwork target, ElectricityNetwork source) {
+        if (source == target) {
+            return;
+        }
+        for (ElectricityNode node : source.getNodes()) {
+            networks.put(node, target);
+        }
+        target.merge(source);
+    }
+
+    private boolean isPylonNearby(Location location, Location pylon) {
+        int xd = Math.abs(location.getBlockX() - pylon.getBlockX());
+        int yd = Math.abs(location.getBlockY() - pylon.getBlockY());
+        int zd = Math.abs(location.getBlockZ() - pylon.getBlockZ());
+        return xd <= ElectricPylon.RANGE && yd <= ElectricPylon.RANGE && zd <= ElectricPylon.RANGE;
+    }
+
+    private void connectToPylon(ElectricityNode node, RTree<ElectricityNode, Point> tree) {
+        Location location = node.getLocation();
+        for (Entry<ElectricityNode, Point> entry : tree.search(RectangleDouble.create(
+            location.x() - ElectricPylon.RANGE,
+            location.z() - ElectricPylon.RANGE,
+            location.x() + ElectricPylon.RANGE,
+            location.z() + ElectricPylon.RANGE))) {
+            ElectricityNode nearbyNode = entry.value();
+            if (nearbyNode != node
+                && node.getGroup() != null
+                && isPylonNearby(node.getLocation(), nearbyNode.getLocation())
+                && Objects.equals(nearbyNode.getGroup(), node.getGroup())
+                && nearbyNode.getComponent() instanceof ElectricPylon) {
+                ElectricityNetwork network = getOrCreateNetwork(nearbyNode);
+                networks.put(node, network);
+                network.addNode(node);
+                break;
+            }
+        }
+    }
+
+    public void removeNode(final @NotNull ElectricityNode node) {
+        final Location location = node.getLocation();
+        final RTree<ElectricityNode, Point> tree = updateTree(location.getWorld(), current ->
+            current.delete(node, PointDouble.create(location.getBlockX(), location.getBlockZ())));
+
+        final ElectricityNetwork network = networks.remove(node);
+        if (network == null) {
+            return;
+        }
+        network.removeNode(node);
+        if (!(node.getComponent() instanceof ElectricPylon)) {
+            return;
+        }
+
+        final Set<ElectricityNode> remaining = new HashSet<>(network.getNodes());
+        for (final ElectricityNode seed : new ArrayList<>(remaining)) {
+            if (!(seed.getComponent() instanceof ElectricPylon) || !remaining.remove(seed)) {
+                continue;
+            }
+            final Set<ElectricityNode> component = new HashSet<>();
+            final ArrayDeque<ElectricityNode> pending = new ArrayDeque<>();
+            component.add(seed);
+            pending.add(seed);
+            while (!pending.isEmpty()) {
+                final ElectricityNode pylon = pending.removeFirst();
+                final Location pylonLocation = pylon.getLocation();
+                for (final Entry<ElectricityNode, Point> entry : tree.search(RectangleDouble.create(
+                    pylonLocation.getBlockX() - ElectricPylon.RANGE,
+                    pylonLocation.getBlockZ() - ElectricPylon.RANGE,
+                    pylonLocation.getBlockX() + ElectricPylon.RANGE,
+                    pylonLocation.getBlockZ() + ElectricPylon.RANGE))) {
+                    final ElectricityNode nearby = entry.value();
+                    if (!remaining.contains(nearby)
+                        || pylon.getGroup() == null
+                        || !Objects.equals(pylon.getGroup(), nearby.getGroup())
+                        || !isPylonNearby(pylonLocation, nearby.getLocation())) {
+                        continue;
+                    }
+                    remaining.remove(nearby);
+                    component.add(nearby);
+                    // Consumers attach to one component, but never connect pylons themselves.
+                    if (nearby.getComponent() instanceof ElectricPylon) {
+                        pending.addLast(nearby);
+                    }
+                }
+            }
+            final ElectricityNetwork split = network.splitOff(component);
+            for (final ElectricityNode member : component) {
+                networks.put(member, split);
+            }
+        }
+        // Nodes outside every remaining pylon's range are isolated from one another.
+        for (final ElectricityNode isolated : remaining) {
+            networks.put(isolated, network.splitOff(Set.of(isolated)));
+        }
+    }
+
+    public @NotNull Set<ElectricityNetwork> getNetworks() {
+        return Set.copyOf(networks.values());
+    }
+
+    public @NotNull List<ElectricityNode> getUnconnectedNodes() {
+        final List<ElectricityNode> unconnected = new ArrayList<>();
+        for (final RTree<ElectricityNode, Point> tree : nodes.values()) {
+            for (final Entry<ElectricityNode, Point> entry : tree.entries()) {
+                if (!networks.containsKey(entry.value())) {
+                    unconnected.add(entry.value());
+                }
+            }
+        }
+        return unconnected;
+    }
+
+    public ElectricityNetwork getNetwork(ElectricityNode node) {
+        if (node.getGroup() == null) {
+            return null;
+        }
+        return networks.get(node);
+    }
+
+    public ElectricityNode getNode(Location location) {
+        RTree<ElectricityNode, Point> tree = getTree(location.getWorld());
+        List<ElectricityNode> results = new ArrayList<>();
+        RTreeUtils.searchPoint(tree, location.getBlockX(), location.getBlockZ(), results);
+        for (ElectricityNode node : results) {
+            if (node.getLocation().equals(location)) {
+                return node;
+            }
+        }
+
+        return null;
+    }
+
+}

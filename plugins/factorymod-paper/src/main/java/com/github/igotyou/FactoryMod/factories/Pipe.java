@@ -71,7 +71,7 @@ public class Pipe extends Factory {
     public void activate() {
         LoggingUtils.log("Activating " + getLogData());
         active = true;
-        pm.setPowerCounter(0);
+        powerCounter = 0;
         turnFurnaceOn(((PipeStructure) mbs).getFurnace());
         // reset the production timer
         runTime = 0;
@@ -87,8 +87,8 @@ public class Pipe extends Factory {
     }
 
     public void run() {
-        int powerCounter = pm.getPowerCounter() + updateTime;
-        int fuelCount = powerCounter / pm.getPowerConsumptionIntervall();
+        final int nextPowerCounter = powerCounter + updateTime;
+        int fuelCount = nextPowerCounter / pm.getPowerConsumptionInterval();
 
         if (active && mbs.isComplete() && pm.powerAvailable(fuelCount) && transferMaterialsAvailable()) {
             if (runTime >= getTransferTime()) {
@@ -107,12 +107,12 @@ public class Pipe extends Factory {
                     // remove fuel.
                     pm.consumePower(fuelCount);
                     // update power counter to remained time
-                    pm.setPowerCounter(powerCounter % pm.getPowerConsumptionIntervall());
+                    powerCounter = nextPowerCounter % pm.getPowerConsumptionInterval();
                 }
                 // if we don't need to consume fuel, just increase the
                 // energy timer
                 else {
-                    pm.increasePowerCounter(updateTime);
+                    powerCounter += updateTime;
                 }
                 // increase the production timer
                 runTime += updateTime;

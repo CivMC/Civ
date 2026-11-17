@@ -8,6 +8,17 @@ pioneer-end-timestamp: 0
 world-radius: 10000
 delta-v-meters-per-second: 10000
 
+# Offsets are relative to each schematic's minimum corner. Set these to the generator block.
+generators:
+  crude_oil:
+    name: Crude Oil Generator
+    file: crude_oil_generator.schem
+    offset: [0, 0, 0]
+  refined_fuel:
+    name: Refined Fuel Generator
+    file: refined_fuel_generator.schem
+    offset: [0, 0, 0]
+
 research:
   enabled: false
   shop-enabled: true
