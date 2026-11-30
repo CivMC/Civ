@@ -6,7 +6,9 @@ import java.util.Map;
 import java.util.SequencedMap;
 import java.util.TreeMap;
 import net.civmc.zorweth.electricity.data.ElectricGenerator;
+import net.civmc.zorweth.electricity.data.ElectricityConsumptionComponent;
 import net.civmc.zorweth.electricity.data.ElectricityNode;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * A power reservation exists mainly to prevent new power consumers interrupting
@@ -53,11 +55,9 @@ public class PowerReservation {
                 moduloExcess = (originalPower + moduloExcess) % generatorCount;
 
                 if (consumption > available) {
-                    if (!generator.consumeElectricity(available)) {
-                        entry.getValue().setDirty();
+                    if (!consume(entry, available)) {
                         return false;
                     }
-                    entry.getValue().setDirty();
                     power -= available;
                     iterator.remove();
                     wasRemoved = true;
@@ -69,16 +69,23 @@ public class PowerReservation {
                 for (Map.Entry<ElectricGenerator, ElectricityNode> entry : currentGenerators.entrySet()) {
                     int consumption = (originalPower + moduloExcessConsume) / generatorCount;
                     moduloExcessConsume = (originalPower + moduloExcessConsume) % generatorCount;
-                    if (!entry.getKey().consumeElectricity(consumption)) {
-                        entry.getValue().setDirty();
+                    if (!consume(entry, consumption)) {
                         return false;
                     }
-                    entry.getValue().setDirty();
                 }
                 break;
             }
         }
         return true;
+    }
+
+    private boolean consume(final @NotNull Map.Entry<ElectricGenerator, ElectricityNode> entry, final int joules) {
+        final boolean consumed = entry.getKey().consumeElectricity(joules);
+        entry.getValue().setDirty();
+        if (consumed && this.node.getComponent() instanceof ElectricityConsumptionComponent consumer) {
+            consumer.recordConsumption(joules);
+        }
+        return consumed;
     }
 
     /**

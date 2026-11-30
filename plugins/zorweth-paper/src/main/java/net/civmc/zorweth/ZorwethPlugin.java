@@ -179,7 +179,7 @@ public final class ZorwethPlugin extends JavaPlugin {
         protector.addPredicate(location -> this.chunkMetaView.getIfLoaded(location).data != null);
         getServer().getPluginManager().registerEvents(protector, this);
         getServer().getPluginManager().registerEvents(new ElectricBlockListener(this), this);
-        getServer().getPluginManager().registerEvents(new PylonListener(this.electricityManager), this);
+        getServer().getPluginManager().registerEvents(new PylonListener(this, this.electricityManager), this);
         loadGenerators();
 
         getServer().getPluginManager().registerEvents(new FuelGeneratorListener(Objects.requireNonNull(this.getGeneratorDefinition("crude_oil")), OilGenerator.class, electricityManager), this);

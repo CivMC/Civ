@@ -12,7 +12,9 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
 import org.bukkit.GameMode;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -20,9 +22,11 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerToggleFlightEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.NotNull;
@@ -31,11 +35,13 @@ import vg.civcraft.mc.civmodcore.inventory.CustomItem;
 public final class Hoverpack implements Listener {
 
     private static final int RANGE = 16;
+    private static final int MAX_FLIGHT_Y = 318;
 
     public static final String HOVERPACK = "hoverpack";
     private static final float FLY_SPEED = 0.033f;
+    private static final float DEFAULT_FLY_SPEED = 0.1f;
     private final int TICK_PERIOD = 10;
-    private static final int MAX_BATTERY_TICKS = 100;
+    private static final int MAX_BATTERY_TICKS = 80;
 
     private final Map<UUID, FlightState> activePlayers = new HashMap<>();
     private final ZorwethPlugin plugin;
@@ -50,9 +56,11 @@ public final class Hoverpack implements Listener {
     }
 
     public static void registerCustomItem() {
-        final ItemStack item = new ItemStack(Material.IRON_CHESTPLATE);
-        item.editMeta(meta -> {
+        final ItemStack item = new ItemStack(Material.LEATHER_CHESTPLATE);
+        item.editMeta(LeatherArmorMeta.class, meta -> {
             meta.itemName(Component.text("Hoverpack", NamedTextColor.AQUA));
+            meta.setColor(Color.fromRGB(0x56999C));
+            meta.setEnchantmentGlintOverride(true);
             meta.setUnbreakable(true);
             meta.getPersistentDataContainer().set(new NamespacedKey("heliodor", "no_combine"),
                 PersistentDataType.BOOLEAN, true);
@@ -84,7 +92,7 @@ public final class Hoverpack implements Listener {
 
             boolean starting = false;
             if (flightState == null) {
-                flightState = new FlightState(player.getFlySpeed());
+                flightState = new FlightState();
                 starting = true;
             }
 
@@ -135,7 +143,9 @@ public final class Hoverpack implements Listener {
 
             if (starting) {
                 this.activePlayers.put(player.getUniqueId(), flightState);
-                player.setFlySpeed(FLY_SPEED);
+                if (player.isFlying()) {
+                    player.setFlySpeed(FLY_SPEED);
+                }
                 player.setAllowFlight(true);
             }
         }
@@ -200,6 +210,7 @@ public final class Hoverpack implements Listener {
         return !player.isDead()
             && player.getGameMode() != GameMode.CREATIVE
             && player.getGameMode() != GameMode.SPECTATOR
+            && player.getLocation().getY() <= MAX_FLIGHT_Y
             && !player.isInsideVehicle()
             && !player.isGliding()
             && !player.isInWater()
@@ -212,10 +223,22 @@ public final class Hoverpack implements Listener {
             return;
         }
         state.releaseReservation();
-        player.setFlySpeed(state.flySpeed);
+        player.setFlySpeed(DEFAULT_FLY_SPEED);
         if (player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR) {
             player.setFlying(false);
             player.setAllowFlight(false);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onMove(final @NotNull PlayerMoveEvent event) {
+        final Location destination = event.getTo();
+        if (destination.getY() <= MAX_FLIGHT_Y || event.getFrom().getY() > MAX_FLIGHT_Y) {
+            return;
+        }
+        final Player player = event.getPlayer();
+        if (player.isFlying() && this.activePlayers.containsKey(player.getUniqueId()) && canHover(player)) {
+            destination.setY(MAX_FLIGHT_Y);
         }
     }
 
@@ -223,6 +246,7 @@ public final class Hoverpack implements Listener {
     public void onToggleFlight(final @NotNull PlayerToggleFlightEvent event) {
         final Player player = event.getPlayer();
         if (this.activePlayers.containsKey(player.getUniqueId()) && canHover(player)) {
+            player.setFlySpeed(event.isFlying() ? FLY_SPEED : DEFAULT_FLY_SPEED);
             player.sendActionBar(Component.text(event.isFlying() ? "Hoverpack enabled" : "Hoverpack disabled",
                 event.isFlying() ? NamedTextColor.AQUA : NamedTextColor.GRAY));
         }
@@ -247,13 +271,8 @@ public final class Hoverpack implements Listener {
 
     private static final class FlightState {
 
-        private final float flySpeed;
         private ElectricityNode node;
         private PowerReservation reservation;
-
-        private FlightState(float flySpeed) {
-            this.flySpeed = flySpeed;
-        }
 
         private void releaseReservation() {
             if (reservation != null) {
