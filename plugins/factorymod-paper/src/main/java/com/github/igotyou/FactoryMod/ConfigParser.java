@@ -469,7 +469,7 @@ public class ConfigParser {
         }
         int fuelIntervall;
         if (config.contains("fuel_consumption_intervall")) {
-            fuelIntervall = parseTimeAsTicks(config.getString("fuel_consumption_intervall")) / 50;
+            fuelIntervall = parseTimeAsTicks(config.getString("fuel_consumption_intervall"));
         } else {
             fuelIntervall = defaultFuelConsumptionTime;
         }

@@ -42,6 +42,7 @@ import net.civmc.zorweth.electricity.Hoverpack;
 import net.civmc.zorweth.electricity.data.RefinedFuelGenerator;
 import net.civmc.zorweth.flight.FlightComputerGui;
 import net.civmc.zorweth.mechanics.Fuel;
+import net.civmc.zorweth.mechanics.ManufacturingMaterials;
 import net.civmc.zorweth.mechanics.OilMechanics;
 import net.civmc.zorweth.oxygen.ActivityManager;
 import net.civmc.zorweth.oxygen.OxygenBladder;
@@ -113,6 +114,7 @@ public final class ZorwethPlugin extends JavaPlugin {
     @Override
     public void onLoad() {
         Fuel.registerCustomItems();
+        ManufacturingMaterials.registerCustomItems();
         OxygenBladder.registerCustomItems();
         OxygenTank.registerCustomItems();
         ArmourRepairKit.createArmourRepairKit();

@@ -47,7 +47,6 @@ factories:
         amount: 24
     recipes:
       - make_electrodes
-      - make_electrodes_scrap
       - make_lithium_ingot
       - make_basic_frames
       - upgrade_to_zorweth_arc_furnace
@@ -56,9 +55,49 @@ factories:
     type: FCCUPGRADE
     name: Zorweth Arc Furnace
     citadelBreakReduction: 1.0
+    fuel_consumption_intervall: 16s
     recipes:
-      - build_crude_oil_generator
+      - arc_make_electrodes
+      - arc_make_lithium_ingot
+      - arc_make_basic_frames
+      - make_purified_aluminium
+      - make_infused_fuel
+      - make_advanced_frames
       - repair_zorweth_arc_furnace
+  manufacturing_plant:
+    type: FCC
+    name: Manufacturing Plant
+    citadelBreakReduction: 1.0
+    setupcost:
+      lithium_ingot:
+        custom-key: lithium_ingot
+        amount: 32
+      aluminium_ingot:
+        custom-key: aluminium_ingot
+        amount: 64
+      essence:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: ENDER_EYE
+        amount: 48
+        meta:
+          meta-type: UNSPECIFIC
+          ==: ItemMeta
+          display-name: Player Essence
+          lore:
+            - Activity reward used to fuel pearls
+      phantom_membrane:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: PHANTOM_MEMBRANE
+        amount: 16
+    recipes:
+      - make_electricity_pylons
+      - make_electricity_connectors
+      - make_hoverpack_transmitter
+      - make_hoverpack
+      - make_rail_cleaners
+      - repair_manufacturing_plant
   generator_chassis:
     type: FCC
     name: Generator Chassis
@@ -20460,19 +20499,6 @@ recipes:
       armor_repair_kit:
         custom-key: armour_repair_kit
         amount: 1
-  make_electrodes_scrap:
-    production_time: 600s
-    fuel_consumption_intervall: 16s
-    name: Make Electrodes from Scrap
-    type: PRODUCTION
-    input:
-      scrap:
-        custom-key: scrap
-        amount: 32
-    output:
-      electrode:
-        custom-key: electrode
-        amount: 8
   make_electrodes:
     production_time: 2400s
     fuel_consumption_intervall: 16s
@@ -20504,7 +20530,7 @@ recipes:
     name: Smelt Lithium Ingot
     type: PRODUCTION
     input:
-      scrap:
+      raw_lithium:
         ==: org.bukkit.inventory.ItemStack
         v: 3839
         type: FIREWORK_STAR
@@ -20529,7 +20555,7 @@ recipes:
         custom-key: empty_basic_oxygen_tank
         amount: 1
   make_basic_frames:
-    production_time: 600s
+    production_time: 1200s
     fuel_consumption_intervall: 16s
     name: Make Basic Frames
     type: PRODUCTION
@@ -20544,7 +20570,7 @@ recipes:
       basic_frame:
         custom-key: basic_frame
         amount: 8
-  upgrade_to_zorweth_arc_furnace: # todo delete on main
+  upgrade_to_zorweth_arc_furnace:
     production_time: 4s
     name: Upgrade to Zorweth Arc Furnace
     type: UPGRADE
@@ -20606,6 +20632,7 @@ recipes:
     production_time: 4s
     name: Repair Factory
     type: REPAIR
+    allow_burning: false
     health_gained: 10000
     input:
       essence:
@@ -20629,4 +20656,296 @@ recipes:
         v: 3839
         ==: org.bukkit.inventory.ItemStack
         type: NETHERITE_INGOT
+        amount: 2
+  arc_make_electrodes:
+    production_time: 20m
+    fuel_consumption_intervall: 16s
+    name: Make Electrodes
+    type: PRODUCTION
+    allow_burning: false
+    input:
+      coal:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: COAL
+        amount: 256
+      iron:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: IRON_INGOT
+        amount: 32
+      gold:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: GOLD_INGOT
+        amount: 16
+    output:
+      electrode:
+        custom-key: electrode
+        amount: 4
+  arc_make_lithium_ingot:
+    production_time: 5m
+    fuel_consumption_intervall: 16s
+    name: Smelt Lithium Ingot
+    type: PRODUCTION
+    allow_burning: false
+    input:
+      raw_lithium:
+        ==: org.bukkit.inventory.ItemStack
+        v: 3839
+        type: FIREWORK_STAR
+        meta:
+          ==: ItemMeta
+          meta-type: UNSPECIFIC
+          display-name: Lithium
+          lore:
+            - Rare clay drop
+        amount: 6
+      filled_basic_oxygen_tank:
+        custom-key: filled_basic_oxygen_tank
+        amount: 1
+      aluminium_ingot:
+        custom-key: aluminium_ingot
+        amount: 1
+    output:
+      lithium_ingot:
+        custom-key: lithium_ingot
+        amount: 6
+      empty_basic_oxygen_tank:
+        custom-key: empty_basic_oxygen_tank
+        amount: 1
+  arc_make_basic_frames:
+    production_time: 10m
+    fuel_consumption_intervall: 16s
+    name: Make Basic Frames
+    type: PRODUCTION
+    allow_burning: false
+    input:
+      aluminium_ingot:
+        custom-key: aluminium_ingot
+        amount: 32
+      electrode:
+        custom-key: electrode
+        amount: 2
+    output:
+      basic_frame:
+        custom-key: basic_frame
+        amount: 8
+  make_purified_aluminium:
+    production_time: 10m
+    fuel_consumption_intervall: 16s
+    name: Make Purified Aluminium
+    type: PRODUCTION
+    allow_burning: false
+    input:
+      aluminium_ingot:
+        custom-key: aluminium_ingot
+        amount: 32
+      electrode:
+        custom-key: electrode
+        amount: 4
+      cryolite:
+        ==: org.bukkit.inventory.ItemStack
+        v: 3839
+        type: QUARTZ
+        amount: 2
+        meta:
+          ==: ItemMeta
+          meta-type: UNSPECIFIC
+          display-name: Cryolite
+          lore:
+            - Rock found on Zorweth
+    output:
+      purified_aluminium:
+        custom-key: purified_aluminium
+        amount: 32
+  make_infused_fuel:
+    production_time: 5m
+    fuel_consumption_intervall: 16s
+    name: Make Infused Fuel
+    type: PRODUCTION
+    allow_burning: false
+    input:
+      crude_oil:
+        custom-key: crude_oil
+        amount: 48
+      cryolite:
+        ==: org.bukkit.inventory.ItemStack
+        v: 3839
+        type: QUARTZ
+        amount: 4
+        meta:
+          ==: ItemMeta
+          meta-type: UNSPECIFIC
+          display-name: Cryolite
+          lore:
+            - Rock found on Zorweth
+    output:
+      infused_fuel:
+        custom-key: infused_fuel
+        amount: 16
+  make_advanced_frames:
+    production_time: 30m
+    fuel_consumption_intervall: 16s
+    name: Make Advanced Frames
+    type: PRODUCTION
+    allow_burning: false
+    input:
+      purified_aluminium:
+        custom-key: purified_aluminium
+        amount: 16
+      electrode:
+        custom-key: electrode
+        amount: 4
+      cryolite:
+        ==: org.bukkit.inventory.ItemStack
+        v: 3839
+        type: QUARTZ
+        amount: 8
+        meta:
+          ==: ItemMeta
+          meta-type: UNSPECIFIC
+          display-name: Cryolite
+          lore:
+            - Rock found on Zorweth
+    output:
+      advanced_frame:
+        custom-key: advanced_frame
+        amount: 8
+  make_electricity_pylons:
+    production_time: 1m
+    name: Make Power Pylons
+    type: PRODUCTION
+    input:
+      basic_frame:
+        custom-key: basic_frame
+        amount: 4
+      iron:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: IRON_INGOT
+        amount: 8
+      electrode:
+        custom-key: electrode
+        amount: 4
+      lithium_ingot:
+        custom-key: lithium_ingot
+        amount: 1
+    output:
+      electricity_pylon:
+        custom-key: electricity_pylon
+        amount: 4
+  make_electricity_connectors:
+    production_time: 1m
+    name: Make Factory Connectors
+    type: PRODUCTION
+    input:
+      copper:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: COPPER_INGOT
+        amount: 32
+      electrode:
+        custom-key: electrode
+        amount: 2
+      lithium_ingot:
+        custom-key: lithium_ingot
+        amount: 1
+    output:
+      electricity_connector:
+        custom-key: electricity_connector
+        amount: 2
+  make_hoverpack_transmitter:
+    production_time: 1m
+    name: Make Hoverpack Transmitter
+    type: PRODUCTION
+    input:
+      advanced_frame:
+        custom-key: advanced_frame
+        amount: 8
+      electrode:
+        custom-key: electrode
+        amount: 4
+      lithium_ingot:
+        custom-key: lithium_ingot
+        amount: 8
+      redstone_block:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: REDSTONE_BLOCK
+        amount: 16
+    output:
+      hoverpack_transmitter:
+        custom-key: hoverpack_transmitter
+        amount: 1
+  make_hoverpack:
+    production_time: 1m
+    name: Make Hoverpack
+    type: PRODUCTION
+    input:
+      advanced_frame:
+        custom-key: advanced_frame
+        amount: 4
+      electrode:
+        custom-key: electrode
+        amount: 4
+      lithium_ingot:
+        custom-key: lithium_ingot
+        amount: 4
+      netherite_ingot:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: NETHERITE_INGOT
+        amount: 1
+    output:
+      hoverpack:
+        custom-key: hoverpack
+        amount: 1
+  make_rail_cleaners:
+    production_time: 1m
+    name: Make Rail Cleaners
+    type: PRODUCTION
+    input:
+      diamond:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: DIAMOND
+        amount: 4
+      electrode:
+        custom-key: electrode
+        amount: 1
+      lithium_ingot:
+        custom-key: lithium_ingot
+        amount: 1
+    output:
+      rail_cleaner:
+        custom-key: rail_cleaner
+        amount: 2
+  repair_manufacturing_plant:
+    production_time: 4s
+    name: Repair Factory
+    type: REPAIR
+    health_gained: 10000
+    input:
+      lithium_ingot:
+        custom-key: lithium_ingot
+        amount: 4
+      aluminium_ingot:
+        custom-key: aluminium_ingot
+        amount: 8
+      essence:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: ENDER_EYE
+        amount: 6
+        meta:
+          meta-type: UNSPECIFIC
+          ==: ItemMeta
+          display-name: Player Essence
+          lore:
+            - Activity reward used to fuel pearls
+      phantom_membrane:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: PHANTOM_MEMBRANE
         amount: 2

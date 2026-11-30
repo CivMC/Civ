@@ -12,7 +12,6 @@ import org.bukkit.inventory.ItemStack;
 public class ElectricityPowerManager extends FurnacePowerManager {
 
     private PowerReservation reservation;
-    private boolean canConnect = false;
 
     public ElectricityPowerManager(Block furnace, ItemStack fuel, int fuelConsumptionInterval) {
         super(furnace, fuel, fuelConsumptionInterval);
@@ -21,13 +20,15 @@ public class ElectricityPowerManager extends FurnacePowerManager {
     @Override
     public boolean powerAvailable(int fuelCount, boolean allowElectricity, boolean allowBurning) {
         if (allowElectricity) {
+            if (reservation != null) {
+                return true;
+            }
             ZorwethPlugin plugin = ZorwethPlugin.getPlugin(ZorwethPlugin.class);
             ElectricityManager electricityManager = plugin.getElectricityManager();
             ElectricityNode connected = ElectricConnector.getConnected(electricityManager, furnace.getLocation());
-            canConnect = connected != null;
             if (connected != null) {
                 ElectricityNetwork network = electricityManager.getNetwork(connected);
-                if (network.isAvailable(Math.divideExact(64 * 20 * 20, this.powerConsumptionInterval))) {
+                if (network != null && network.isAvailable(getPowerPerTick())) {
                     return true;
                 }
             }
@@ -37,31 +38,40 @@ public class ElectricityPowerManager extends FurnacePowerManager {
     }
 
     @Override
-    public boolean consumePower(int fuelCount) {
-        if (reservation == null && canConnect) {
-            ZorwethPlugin plugin = ZorwethPlugin.getPlugin(ZorwethPlugin.class);
-            ElectricityManager electricityManager = plugin.getElectricityManager();
-            ElectricityNode connected = ElectricConnector.getConnected(electricityManager, furnace.getLocation());
-            if (connected != null) {
-                reservation = electricityManager.getNetwork(connected).tryReserve(connected, Math.divideExact(64 * 20 * 20, this.powerConsumptionInterval));
-            }
-        }
-
-        if (reservation != null) {
-            if (reservation.tryConsume(fuelCount * Math.divideExact(64 * 20 * 20, this.powerConsumptionInterval))) {
+    public boolean consumePower(final int fuelCount, final int elapsedTicks, final boolean allowElectricity,
+                                final boolean allowBurning) {
+        if (allowElectricity) {
+            final int powerPerTick = getPowerPerTick();
+            if (tryConsumeElectricity(powerPerTick, elapsedTicks * powerPerTick)) {
                 return true;
-            } else {
-                reservation.release();
-                reservation = null;
             }
         }
-        return super.consumePower(fuelCount);
+        deactivate();
+        return super.consumePower(fuelCount, elapsedTicks, allowElectricity, allowBurning);
+    }
+
+    private int getPowerPerTick() {
+        return Math.divideExact(64 * 20 * 20, this.powerConsumptionInterval);
+    }
+
+    private boolean tryConsumeElectricity(final int powerPerTick, final int joules) {
+        if (reservation == null) {
+            final ElectricityManager electricityManager = ZorwethPlugin.getPlugin(ZorwethPlugin.class).getElectricityManager();
+            final ElectricityNode connected = ElectricConnector.getConnected(electricityManager, furnace.getLocation());
+            final ElectricityNetwork network = connected == null ? null : electricityManager.getNetwork(connected);
+            if (network != null) {
+                reservation = network.tryReserve(connected, powerPerTick);
+            }
+        }
+        return reservation != null && reservation.tryConsume(joules);
     }
 
     @Override
     public void deactivate() {
-        reservation.release();
-        reservation = null;
+        if (reservation != null) {
+            reservation.release();
+            reservation = null;
+        }
     }
 
     @Override

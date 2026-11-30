@@ -79,21 +79,25 @@ public class FurnacePowerManager implements IPowerManager {
 
     }
 
-    public boolean consumePower(int fuelCount) {
-        if (iofProvider != null) {
-            Inventory fuelInv = iofProvider.getFuelInventory();
-            if (fuelInv != null) {
-                for (int i = 0; i < fuelCount; i++) {
-                    fuelInv.removeItem(fuel);
-                }
-                return true;
-            }
+    @Override
+    public boolean consumePower(final int fuelCount, final int elapsedTicks, final boolean allowElectricity,
+                                final boolean allowBurning) {
+        if (!allowBurning) {
+            return false;
+        }
+        if (fuelCount == 0) {
+            return true;
         }
 
-        FurnaceInventory fi = ((Furnace) furnace.getState(false)).getInventory();
-
-        for (int i = 0; i < fuelCount; i++)
-            fi.removeItem(fuel);
+        Inventory fuelInventory = iofProvider == null ? null : iofProvider.getFuelInventory();
+        if (fuelInventory == null) {
+            fuelInventory = ((Furnace) furnace.getState(false)).getInventory();
+        }
+        for (int i = 0; i < fuelCount; i++) {
+            if (!fuelInventory.removeItem(fuel.clone()).isEmpty()) {
+                return false;
+            }
+        }
         return true;
     }
 

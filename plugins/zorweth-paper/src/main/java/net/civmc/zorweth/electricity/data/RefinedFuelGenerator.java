@@ -81,17 +81,17 @@ public class RefinedFuelGenerator implements FuelGenerator {
 
     @Override
     public @NotNull String getFuelName() {
-        return "refined fuel";
+        return "infused fuel";
     }
 
     @Override
     public @NotNull ItemStack createFuelItem() {
-        return Fuel.createRefinedFuel();
+        return Fuel.createInfusedFuel();
     }
 
     @Override
     public boolean isFuel(final @NotNull ItemStack item) {
-        return Fuel.isRefinedFuel(item);
+        return Fuel.isInfusedFuel(item);
     }
 
     @Override

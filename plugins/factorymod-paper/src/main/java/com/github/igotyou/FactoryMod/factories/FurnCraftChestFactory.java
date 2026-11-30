@@ -520,22 +520,17 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
                     // check whether the furnace is on, minecraft sometimes
                     // turns it off
                     turnFurnaceOn(getFurnace());
-                    // if we need to consume fuel - then do it
-
-                    boolean success = false;
-
                     if (fuelCount >= 1) {
-                        // remove fuel.
                         int maxCharcoalAbsorbed = getPowerManager().getCharcoalAbsorption(charcoalLevel);
                         if (charcoalAbsorbed + 1 >= maxCharcoalAbsorbed) {
                             charcoalAbsorbed = 0;
-                            success = pm.consumePower(fuelCount);
                         } else {
                             charcoalAbsorbed++;
+                            fuelCount = 0;
                         }
                     }
 
-                    if (!success) {
+                    if (!pm.consumePower(fuelCount, getUpdateTime(), currentRecipe.allowElectricity(), currentRecipe.allowBurning())) {
                         powerCounter = 0;
                         sendActivatorMessage(ChatColor.GOLD + name + " deactivated, because it ran out of fuel");
                         deactivate();

@@ -20,7 +20,7 @@ public class Fuel {
     public static void registerCustomItems() {
         createCrudeOil();
         createRocketFuel();
-        createRefinedFuel();
+        createInfusedFuel();
         createAluminiumIngot();
     }
 
@@ -52,20 +52,20 @@ public class Fuel {
         return item;
     }
 
-    public static @NotNull ItemStack createRefinedFuel() {
+    public static @NotNull ItemStack createInfusedFuel() {
         final ItemStack item = new ItemStack(Material.RECOVERY_COMPASS);
         item.setData(DataComponentTypes.ITEM_MODEL, new NamespacedKey("minecraft", "prismarine_crystals"));
         item.editMeta(meta -> {
-            meta.itemName(Component.text("Refined Fuel", NamedTextColor.AQUA));
+            meta.itemName(Component.text("Infused Fuel", NamedTextColor.AQUA));
             meta.lore(List.of(Component.text("Used to fuel refined fuel generators.", NamedTextColor.WHITE)));
             meta.setEnchantmentGlintOverride(true);
         });
-        CustomItem.registerCustomItem("refined_fuel", item);
+        CustomItem.registerCustomItem("infused_fuel", item);
         return item;
     }
 
-    public static boolean isRefinedFuel(final @Nullable ItemStack item) {
-        return CustomItem.isCustomItem(item, "refined_fuel");
+    public static boolean isInfusedFuel(final @Nullable ItemStack item) {
+        return CustomItem.isCustomItem(item, "infused_fuel");
     }
 
     public static ItemStack createAluminiumIngot() {
