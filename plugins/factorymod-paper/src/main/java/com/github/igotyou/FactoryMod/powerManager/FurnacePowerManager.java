@@ -31,7 +31,11 @@ public class FurnacePowerManager implements IPowerManager {
         this.iofProvider = iofProvider;
     }
 
-    public boolean powerAvailable(int fuelCount) {
+    public boolean powerAvailable(int fuelCount, boolean allowElectricity, boolean allowBurning) {
+        if (!allowBurning) {
+            return false;
+        }
+
         if (iofProvider != null) {
             Inventory fuelInv = iofProvider.getFuelInventory();
             if (fuelInv != null) {

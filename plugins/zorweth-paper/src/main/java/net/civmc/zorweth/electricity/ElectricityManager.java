@@ -17,8 +17,10 @@ import java.util.UUID;
 import java.util.function.Function;
 import net.civmc.zorweth.electricity.data.ElectricPylon;
 import net.civmc.zorweth.electricity.data.ElectricityNode;
+import net.civmc.zorweth.electricity.data.HoverpackTransmitter;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import vg.civcraft.mc.civmodcore.world.locations.RTreeUtils;
 
@@ -230,4 +232,24 @@ public class ElectricityManager {
         return null;
     }
 
+    public List<ElectricityNode> getTransmitters(Player player, int range) {
+        List<ElectricityNode> transmitters = new ArrayList<>();
+
+        Location location = player.getLocation();
+        RTree<ElectricityNode, Point> tree = getTree(location.getWorld());
+        for (Entry<ElectricityNode, Point> entry : tree.search(RectangleDouble.create(
+            location.x() - range,
+            location.z() - range,
+            location.x() + range,
+            location.z() + range))) {
+            ElectricityNode nearbyNode = entry.value();
+            if (nearbyNode.getComponent() instanceof HoverpackTransmitter
+                && ElectricityPermissions.canUseHoverpack(player, nearbyNode)
+                && getNetwork(nearbyNode) != null) {
+                transmitters.add(nearbyNode);
+            }
+        }
+
+        return transmitters;
+    }
 }

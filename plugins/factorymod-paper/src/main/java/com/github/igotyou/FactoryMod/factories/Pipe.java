@@ -41,7 +41,7 @@ public class Pipe extends Factory {
         mbs.recheckComplete();
         if (mbs.isComplete()) {
             if (transferMaterialsAvailable()) {
-                if (pm.powerAvailable(1)) {
+                if (pm.powerAvailable(1, true, true)) {
                     FactoryActivateEvent fae = new FactoryActivateEvent(this, p);
                     Bukkit.getPluginManager().callEvent(fae);
                     if (fae.isCancelled()) {
@@ -90,7 +90,7 @@ public class Pipe extends Factory {
         final int nextPowerCounter = powerCounter + updateTime;
         int fuelCount = nextPowerCounter / pm.getPowerConsumptionInterval();
 
-        if (active && mbs.isComplete() && pm.powerAvailable(fuelCount) && transferMaterialsAvailable()) {
+        if (active && mbs.isComplete() && pm.powerAvailable(fuelCount, true, true) && transferMaterialsAvailable()) {
             if (runTime >= getTransferTime()) {
                 transfer();
                 runTime = 0;

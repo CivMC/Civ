@@ -19,19 +19,21 @@ public class ElectricityPowerManager extends FurnacePowerManager {
     }
 
     @Override
-    public boolean powerAvailable(int fuelCount) {
-        ZorwethPlugin plugin = ZorwethPlugin.getPlugin(ZorwethPlugin.class);
-        ElectricityManager electricityManager = plugin.getElectricityManager();
-        ElectricityNode connected = ElectricConnector.getConnected(electricityManager, furnace.getLocation());
-        canConnect = connected != null;
-        if (connected != null) {
-            ElectricityNetwork network = electricityManager.getNetwork(connected);
-            if (network.isAvailable(Math.divideExact(64 * 20 * 20, this.powerConsumptionInterval))) {
-                return true;
+    public boolean powerAvailable(int fuelCount, boolean allowElectricity, boolean allowBurning) {
+        if (allowElectricity) {
+            ZorwethPlugin plugin = ZorwethPlugin.getPlugin(ZorwethPlugin.class);
+            ElectricityManager electricityManager = plugin.getElectricityManager();
+            ElectricityNode connected = ElectricConnector.getConnected(electricityManager, furnace.getLocation());
+            canConnect = connected != null;
+            if (connected != null) {
+                ElectricityNetwork network = electricityManager.getNetwork(connected);
+                if (network.isAvailable(Math.divideExact(64 * 20 * 20, this.powerConsumptionInterval))) {
+                    return true;
+                }
             }
         }
 
-        return super.powerAvailable(fuelCount);
+        return super.powerAvailable(fuelCount, allowElectricity, allowBurning);
     }
 
     @Override

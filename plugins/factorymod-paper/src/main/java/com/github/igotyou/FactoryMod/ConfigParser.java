@@ -1055,6 +1055,7 @@ public class ConfigParser {
             ((InputRecipe) result)
                 .setFuelConsumptionIntervall(interval);
             ((InputRecipe) result).setRepairKit(config.getBoolean("repair_kit", false));
+            ((InputRecipe) result).setAllowBurning(config.getBoolean("allow_burning", true));
             plugin.info("Parsed recipe " + name);
         }
         return result;

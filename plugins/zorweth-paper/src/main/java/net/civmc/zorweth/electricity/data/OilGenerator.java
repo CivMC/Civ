@@ -63,7 +63,6 @@ public class OilGenerator implements FuelGenerator {
 
     @Override
     public void turnOn() {
-        // TODO requires oxygen in build generator recipe
         if (!isOn()) {
             this.turnedOnAt = System.currentTimeMillis();
         }

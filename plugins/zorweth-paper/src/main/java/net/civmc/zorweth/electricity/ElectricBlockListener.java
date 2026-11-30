@@ -9,6 +9,7 @@ import net.civmc.zorweth.electricity.data.ElectricConnector;
 import net.civmc.zorweth.electricity.data.ElectricNetworkComponent;
 import net.civmc.zorweth.electricity.data.ElectricPylon;
 import net.civmc.zorweth.electricity.data.ElectricityNode;
+import net.civmc.zorweth.electricity.data.HoverpackTransmitter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
@@ -41,6 +42,8 @@ public final class ElectricBlockListener implements Listener {
         NODES_CUSTOM_ITEM.put(ElectricPylon.class, ElectricPylon.CUSTOM_ITEM);
         CUSTOM_ITEM_NODES.put(ElectricConnector.CUSTOM_ITEM, () -> new ElectricConnector(UUID.randomUUID()));
         NODES_CUSTOM_ITEM.put(ElectricConnector.class, ElectricConnector.CUSTOM_ITEM);
+        CUSTOM_ITEM_NODES.put(HoverpackTransmitter.CUSTOM_ITEM, () -> new HoverpackTransmitter(UUID.randomUUID()));
+        NODES_CUSTOM_ITEM.put(HoverpackTransmitter.class, HoverpackTransmitter.CUSTOM_ITEM);
         // Generators do NOT drop and cannot be placed, so are absent here.
     }
 

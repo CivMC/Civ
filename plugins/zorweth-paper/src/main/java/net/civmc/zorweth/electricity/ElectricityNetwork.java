@@ -56,7 +56,7 @@ public class ElectricityNetwork {
         final ReservationPointer pointer = this.pointers.remove(node);
         if (pointer != null) {
             this.reservedPerTick -= pointer.reservedPerTick;
-            if (target != null && target.isAvailable(target.reservedPerTick + pointer.reservedPerTick)) {
+            if (target != null && target.isAvailable(pointer.reservedPerTick)) {
                 target.reservedPerTick += pointer.reservedPerTick;
                 target.pointers.put(node, pointer);
                 pointer.reservation = target;
@@ -94,7 +94,7 @@ public class ElectricityNetwork {
     }
 
     public boolean isAvailable(int powerPerTick) {
-        int available = 0;
+        int available = -this.reservedPerTick;
 
         for (ElectricGenerator generator : generators.keySet()) {
             available += generator.getMaxPowerPerTick();

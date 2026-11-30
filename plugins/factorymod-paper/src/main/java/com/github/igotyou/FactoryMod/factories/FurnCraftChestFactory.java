@@ -318,9 +318,9 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
         }
 
         //ensure we have fuel
-        if (!pm.powerAvailable(1)) {
+        if (!pm.powerAvailable(1, currentRecipe.allowElectricity(), currentRecipe.allowBurning())) {
             if (p != null) {
-                if (pm instanceof FurnacePowerManager fpm) {
+                if (pm instanceof FurnacePowerManager fpm && currentRecipe.allowBurning()) {
                     ItemStack fuel = fpm.getFuel().clone();
                     p.sendMessage(ChatColor.RED + "Failed to activate factory, there is no fuel (" + ItemUtils.getItemName(fuel) + ") in the furnace");
                 } else {
@@ -369,7 +369,7 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
             if (currentRecipe instanceof InputRecipe) {
                 int consumptionInterval = ((InputRecipe) currentRecipe).getFuelConsumptionIntervall() > 0 ? ((InputRecipe) currentRecipe)
                                                                                                             .getFuelConsumptionIntervall() : pm.getPowerConsumptionInterval();
-                if (!pm.powerAvailable(currentRecipe.getProductionTime(this) / consumptionInterval)) {
+                if (!pm.powerAvailable(currentRecipe.getProductionTime(this) / consumptionInterval, currentRecipe.allowElectricity(), currentRecipe.allowBurning())) {
                     p.sendMessage(ChatColor.RED
                         + "You don't have enough fuel, the factory will run out of it before completing");
                 }
@@ -573,11 +573,11 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
                         deactivate();
                         return;
                     }
-                    if (pm.powerAvailable(1)) {
+                    if (pm.powerAvailable(1, currentRecipe.allowElectricity(), currentRecipe.allowBurning())) {
                         //not enough materials, but if auto select is on, we might find another recipe to run
                         if (!hasInputMaterials() && isAutoSelect()) {
                             IRecipe nextOne = getAutoSelectRecipe();
-                            if (nextOne != null) {
+                            if (nextOne != null && pm.powerAvailable(1, nextOne.allowElectricity(), nextOne.allowBurning())) {
                                 sendActivatorMessage(ChatColor.GREEN + name + " automatically switched to recipe " + nextOne.getName() + " and began running it");
                                 currentRecipe = nextOne;
                             } else {
@@ -594,7 +594,7 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
                 }
             } else {
                 IRecipe nextOne;
-                if (isAutoSelect() && (nextOne = getAutoSelectRecipe()) != null) {
+                if (isAutoSelect() && (nextOne = getAutoSelectRecipe()) != null && pm.powerAvailable(1, nextOne.allowElectricity(), nextOne.allowBurning())) {
                     sendActivatorMessage(ChatColor.GREEN + name + " automatically switched to recipe " + nextOne.getName() + " and began running it");
                     currentRecipe = nextOne;
                     scheduleUpdate();

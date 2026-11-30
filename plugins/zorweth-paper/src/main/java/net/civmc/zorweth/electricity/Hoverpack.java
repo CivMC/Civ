@@ -1,12 +1,16 @@
 package net.civmc.zorweth.electricity;
 
+import java.text.DecimalFormat;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-
 import net.civmc.zorweth.ZorwethPlugin;
+import net.civmc.zorweth.electricity.data.ElectricityNode;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -26,14 +30,23 @@ import vg.civcraft.mc.civmodcore.inventory.CustomItem;
 
 public final class Hoverpack implements Listener {
 
+    private static final int RANGE = 16;
+
     public static final String HOVERPACK = "hoverpack";
     private static final float FLY_SPEED = 0.033f;
+    private final int TICK_PERIOD = 10;
+    private static final int MAX_BATTERY_TICKS = 100;
 
     private final Map<UUID, FlightState> activePlayers = new HashMap<>();
+    private final ZorwethPlugin plugin;
     private final BukkitTask task;
+    private final int powerPerTick;
 
-    public Hoverpack(final @NotNull ZorwethPlugin plugin) {
-        this.task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 2L, 1L);
+
+    public Hoverpack(final @NotNull ZorwethPlugin plugin, int powerPerTick) {
+        this.plugin = plugin;
+        this.powerPerTick = powerPerTick;
+        this.task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 2L, TICK_PERIOD);
     }
 
     public static void registerCustomItem() {
@@ -48,20 +61,139 @@ public final class Hoverpack implements Listener {
     }
 
     private void tick() {
+        int powerRequired = powerPerTick * TICK_PERIOD;
+
         for (final Player player : Bukkit.getOnlinePlayers()) {
             if (!canHover(player)) {
                 stopHovering(player);
                 continue;
             }
 
-            // TODO fix not taking fall damage?
-            if (!this.activePlayers.containsKey(player.getUniqueId())) {
-                this.activePlayers.put(player.getUniqueId(),
-                    new FlightState(player.getAllowFlight(), player.isFlying(), player.getFlySpeed()));
+            FlightState flightState = this.activePlayers.get(player.getUniqueId());
+            ElectricityManager electricityManager = plugin.getElectricityManager();
+            List<ElectricityNode> transmitters = electricityManager.getTransmitters(player, RANGE);
+            ElectricityNode transmitterNode = null;
+            ElectricityNetwork network = null;
+
+            for (ElectricityNode iteratedNode : transmitters) {
+                if (flightState != null && iteratedNode == flightState.node) {
+                    transmitterNode = iteratedNode;
+                    network = electricityManager.getNetwork(iteratedNode);
+                }
+            }
+
+            boolean starting = false;
+            if (flightState == null) {
+                flightState = new FlightState(player.getFlySpeed());
+                starting = true;
+            }
+
+            if (transmitterNode == null || !flightState.consumeIfFlying(player, powerRequired)) {
+                flightState.releaseReservation();
+                for (ElectricityNode node : transmitters) {
+                    if (node == transmitterNode) {
+                        continue;
+                    }
+
+                    ElectricityNetwork transmitterNetwork = electricityManager.getNetwork(node);
+                    if (!transmitterNetwork.isAvailable(powerPerTick)) {
+                        continue;
+                    }
+
+                    PowerReservation reservation = transmitterNetwork.tryReserve(node, powerPerTick);
+                    if (reservation != null) {
+                        if (!player.isFlying() || reservation.tryConsume(powerRequired)) {
+                            flightState.reservation = reservation;
+                            flightState.node = node;
+                            network = transmitterNetwork;
+                            break;
+                        } else {
+                            reservation.release();
+                        }
+                    }
+                }
+            }
+            if (flightState.reservation == null) {
+                if (!starting && player.isFlying() && consumeBattery(player, powerRequired)) {
+                    continue;
+                }
+                stopHovering(player);
+                continue;
+            }
+
+            int battery = getBattery(player);
+            if (battery < MAX_BATTERY_TICKS && player.isFlying()) {
+                // optionally consume twice as much power to fill battery
+                PowerReservation reservation = network.tryReserve(flightState.node, powerPerTick);
+                if (reservation != null) {
+                    if (reservation.tryConsume(powerRequired)) {
+                        addBattery(player, powerRequired);
+                    }
+                    reservation.release();
+                }
+            }
+
+            if (starting) {
+                this.activePlayers.put(player.getUniqueId(), flightState);
                 player.setFlySpeed(FLY_SPEED);
                 player.setAllowFlight(true);
             }
         }
+    }
+
+    private int getBattery(Player player) {
+        ItemStack chestplate = player.getInventory().getChestplate();
+        if (chestplate == null) {
+            return 0;
+        }
+
+        return chestplate.getPersistentDataContainer().getOrDefault(new NamespacedKey(plugin, "battery"), PersistentDataType.INTEGER, 0);
+    }
+
+    private boolean consumeBattery(Player player, int battery) {
+        ItemStack chestplate = player.getInventory().getChestplate();
+        if (chestplate == null) {
+            return false;
+        }
+
+        int currentBattery = getBattery(player);
+
+        chestplate.editMeta(meta -> meta.getPersistentDataContainer()
+            .set(new NamespacedKey(plugin, "battery"), PersistentDataType.INTEGER, Math.max(0, currentBattery - battery)));
+
+        if (player.isFlying()) {
+            if (currentBattery >= battery) {
+                double seconds = currentBattery / (double) powerPerTick / 20;
+                DecimalFormat format = new DecimalFormat("0.00");
+                player.showTitle(Title.title(
+                    Component.text("Battery activated", NamedTextColor.GRAY, TextDecoration.BOLD),
+                    Component.text(format.format(seconds) + "s remaining ", NamedTextColor.RED),
+                    0,
+                    40,
+                    10
+                ));
+            } else {
+                player.showTitle(Title.title(
+                    Component.text("Hoverpack deactivated", NamedTextColor.GRAY, TextDecoration.BOLD),
+                    Component.text("No battery", NamedTextColor.RED),
+                    0,
+                    40,
+                    10
+                ));
+            }
+        }
+        return currentBattery >= battery;
+    }
+
+    private void addBattery(Player player, int battery) {
+        ItemStack chestplate = player.getInventory().getChestplate();
+        if (chestplate == null) {
+            return;
+        }
+
+        int currentBattery = getBattery(player);
+        chestplate.editMeta(meta -> meta.getPersistentDataContainer()
+            .set(new NamespacedKey(plugin, "battery"), PersistentDataType.INTEGER, currentBattery + battery));
     }
 
     private boolean canHover(final @NotNull Player player) {
@@ -79,10 +211,11 @@ public final class Hoverpack implements Listener {
         if (state == null) {
             return;
         }
-        player.setFlySpeed(state.flySpeed());
+        state.releaseReservation();
+        player.setFlySpeed(state.flySpeed);
         if (player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR) {
-            player.setFlying(state.flying());
-            player.setAllowFlight(state.allowFlight());
+            player.setFlying(false);
+            player.setAllowFlight(false);
         }
     }
 
@@ -112,6 +245,30 @@ public final class Hoverpack implements Listener {
         }
     }
 
-    private record FlightState(boolean allowFlight, boolean flying, float flySpeed) {
+    private static final class FlightState {
+
+        private final float flySpeed;
+        private ElectricityNode node;
+        private PowerReservation reservation;
+
+        private FlightState(float flySpeed) {
+            this.flySpeed = flySpeed;
+        }
+
+        private void releaseReservation() {
+            if (reservation != null) {
+                reservation.release();
+            }
+            reservation = null;
+            node = null;
+        }
+
+        private boolean consumeIfFlying(Player player, int power) {
+            if (player.isFlying()) {
+                return reservation.tryConsume(power);
+            } else {
+                return true;
+            }
+        }
     }
 }

@@ -49,7 +49,7 @@ public class Sorter extends Factory {
         LoggingUtils.log((p != null ? p.getName() : "Redstone") + "is attempting to activate " + getLogData());
         mbs.recheckComplete();
         if (mbs.isComplete()) {
-            if (pm.powerAvailable(1)) {
+            if (pm.powerAvailable(1, true, true)) {
                 if (sortableMaterialsAvailable()) {
                     FactoryActivateEvent fae = new FactoryActivateEvent(this, p);
                     Bukkit.getPluginManager().callEvent(fae);
@@ -100,7 +100,7 @@ public class Sorter extends Factory {
         final int nextPowerCounter = powerCounter + updateTime;
         int fuelCount = nextPowerCounter / pm.getPowerConsumptionInterval();
 
-        if (active && mbs.isComplete() && pm.powerAvailable(fuelCount) && sortableMaterialsAvailable()) {
+        if (active && mbs.isComplete() && pm.powerAvailable(fuelCount, true, true) && sortableMaterialsAvailable()) {
             if (runTime >= sortTime) {
                 mbs.recheckComplete();
                 if (!mbs.isComplete()) {

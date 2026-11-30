@@ -31,8 +31,10 @@ import net.civmc.zorweth.electricity.ElectricityChunkData;
 import net.civmc.zorweth.electricity.ElectricityCommand;
 import net.civmc.zorweth.electricity.ElectricityDao;
 import net.civmc.zorweth.electricity.ElectricityManager;
+import net.civmc.zorweth.electricity.ElectricityPermissions;
 import net.civmc.zorweth.electricity.GeneratorDefinition;
 import net.civmc.zorweth.electricity.data.ElectricityNode;
+import net.civmc.zorweth.electricity.data.HoverpackTransmitter;
 import net.civmc.zorweth.electricity.data.OilGenerator;
 import net.civmc.zorweth.electricity.Hoverpack;
 import net.civmc.zorweth.electricity.data.RefinedFuelGenerator;
@@ -116,6 +118,7 @@ public final class ZorwethPlugin extends JavaPlugin {
         ElectricPylon.registerCustomItem();
         ElectricConnector.registerCustomItem();
         OilGenerator.registerCustomItem();
+        HoverpackTransmitter.registerCustomItem();
     }
 
     @Override
@@ -156,7 +159,7 @@ public final class ZorwethPlugin extends JavaPlugin {
 
         loadOxygen();
         RainbowArmour.startTask(this);
-        this.hoverpack = new Hoverpack(this);
+        this.hoverpack = new Hoverpack(this, 1); // TODO config
         getServer().getPluginManager().registerEvents(this.hoverpack, this);
 
         double gravity = getConfig().getDouble("gravity");
@@ -164,6 +167,7 @@ public final class ZorwethPlugin extends JavaPlugin {
             getServer().getPluginManager().registerEvents(new GravityListener(gravity), this);
         }
 
+        ElectricityPermissions.register();
         this.electricityManager = new ElectricityManager();
         final CommandManager commandManager = new CommandManager(this);
         commandManager.init();

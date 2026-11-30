@@ -30,6 +30,7 @@ public class PowerReservation {
             // reservation was invalidated (due to e.g. network split)
             return false;
         }
+        // Consume equally between power generators
         SequencedMap<ElectricGenerator, ElectricityNode> currentGenerators = new TreeMap<>(Comparator.comparingInt(ElectricGenerator::getElectricityAvailable).thenComparing(ElectricGenerator::getId));
         currentGenerators.putAll(pointer.reservation.getGenerators());
         boolean wasRemoved;

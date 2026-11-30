@@ -101,18 +101,6 @@ public class ChunkCoord extends XZWCoord {
         }
     }
 
-    public void collectMemoryStats(final @NotNull Map<Short, ChunkMetaMemoryStats> statistics) {
-        final List<ChunkMeta<?>> values;
-        synchronized (chunkMetas) {
-            values = new ArrayList<>(chunkMetas.values());
-        }
-        for (final ChunkMeta<?> meta : values) {
-            if (meta instanceof BlockBasedChunkMeta<?, ?> blockMeta) {
-                statistics.merge(meta.getPluginID(), blockMeta.getMemoryStats(), ChunkMetaMemoryStats::add);
-            }
-        }
-    }
-
     private static void persistChunkMeta(ChunkMeta<?> chunkMeta) {
         switch (chunkMeta.getCacheState()) {
             case NORMAL:

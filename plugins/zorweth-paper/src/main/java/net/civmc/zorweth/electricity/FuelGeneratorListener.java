@@ -71,6 +71,10 @@ public final class FuelGeneratorListener implements Listener {
         if (node == null || !this.generatorType.isInstance(node.getComponent())) {
             return;
         }
+        if (!ElectricityPermissions.canView(player, node)) {
+            player.sendMessage(Component.text("You do not have permission to view this generator.", NamedTextColor.RED));
+            return;
+        }
         final Clipboard clipboard = this.definition.clipboard();
         final BlockVector3 offset = this.definition.offset();
         final Block origin = generator.getRelative(-offset.getX(), -offset.getY(), -offset.getZ());
@@ -187,6 +191,10 @@ public final class FuelGeneratorListener implements Listener {
         if (node == null || !this.generatorType.isInstance(node.getComponent())
             || !(node.getComponent() instanceof FuelGenerator)) {
             player.sendMessage(Component.text("This generator no longer exists.", NamedTextColor.RED));
+            return null;
+        }
+        if (!ElectricityPermissions.canUpdate(player, node)) {
+            player.sendMessage(Component.text("You do not have permission to update this generator.", NamedTextColor.RED));
             return null;
         }
         return node;

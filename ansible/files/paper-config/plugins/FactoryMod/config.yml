@@ -16,6 +16,49 @@ log_inventories: true
 force_include_default: true
 can_upgrade: true
 factories:
+  blast_furnace:
+    type: FCC
+    name: Blast Furnace
+    citadelBreakReduction: 1.0
+    setupcost:
+      essence:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: ENDER_EYE
+        amount: 32
+        meta:
+          meta-type: UNSPECIFIC
+          ==: ItemMeta
+          display-name: Player Essence
+          lore:
+            - Activity reward used to fuel pearls
+      iron_block:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: IRON_BLOCK
+        amount: 48
+      copper_block:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: COPPER_BLOCK
+        amount: 32
+      aluminium_ingot:
+        custom-key: aluminium_ingot
+        amount: 24
+    recipes:
+      - make_electrodes
+      - make_electrodes_scrap
+      - make_lithium_ingot
+      - make_basic_frames
+      - upgrade_to_zorweth_arc_furnace
+      - repair_blast_furnace
+  zorweth_arc_furnace:
+    type: FCCUPGRADE
+    name: Zorweth Arc Furnace
+    citadelBreakReduction: 1.0
+    recipes:
+      - build_crude_oil_generator
+      - repair_zorweth_arc_furnace
   generator_chassis:
     type: FCC
     name: Generator Chassis
@@ -20417,3 +20460,173 @@ recipes:
       armor_repair_kit:
         custom-key: armour_repair_kit
         amount: 1
+  make_electrodes_scrap:
+    production_time: 600s
+    fuel_consumption_intervall: 16s
+    name: Make Electrodes from Scrap
+    type: PRODUCTION
+    input:
+      scrap:
+        custom-key: scrap
+        amount: 32
+    output:
+      electrode:
+        custom-key: electrode
+        amount: 8
+  make_electrodes:
+    production_time: 2400s
+    fuel_consumption_intervall: 16s
+    name: Make Electrodes
+    type: PRODUCTION
+    input:
+      coal:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: COAL
+        amount: 256
+      iron:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: IRON_INGOT
+        amount: 32
+      gold:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: GOLD_INGOT
+        amount: 16
+    output:
+      electrode:
+        custom-key: electrode
+        amount: 4
+  make_lithium_ingot:
+    production_time: 600s
+    fuel_consumption_intervall: 16s
+    name: Smelt Lithium Ingot
+    type: PRODUCTION
+    input:
+      scrap:
+        ==: org.bukkit.inventory.ItemStack
+        v: 3839
+        type: FIREWORK_STAR
+        meta:
+          ==: ItemMeta
+          meta-type: UNSPECIFIC
+          display-name: Lithium
+          lore:
+            - Rare clay drop
+        amount: 6
+      filled_basic_oxygen_tank:
+        custom-key: filled_basic_oxygen_tank
+        amount: 1
+      aluminium_ingot:
+        custom-key: aluminium_ingot
+        amount: 1
+    output:
+      lithium_ingot:
+        custom-key: lithium_ingot
+        amount: 6
+      empty_basic_oxygen_tank:
+        custom-key: empty_basic_oxygen_tank
+        amount: 1
+  make_basic_frames:
+    production_time: 600s
+    fuel_consumption_intervall: 16s
+    name: Make Basic Frames
+    type: PRODUCTION
+    input:
+      aluminium_ingot:
+        custom-key: aluminium_ingot
+        amount: 32
+      electrode:
+        custom-key: electrode
+        amount: 2
+    output:
+      basic_frame:
+        custom-key: basic_frame
+        amount: 8
+  upgrade_to_zorweth_arc_furnace: # todo delete on main
+    production_time: 4s
+    name: Upgrade to Zorweth Arc Furnace
+    type: UPGRADE
+    factory: Zorweth Arc Furnace
+    input:
+      essence:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: ENDER_EYE
+        amount: 32
+        meta:
+          meta-type: UNSPECIFIC
+          ==: ItemMeta
+          display-name: Player Essence
+          lore:
+            - Activity reward used to fuel pearls
+      electrode:
+        custom-key: electrode
+        amount: 64
+      lithium_ingot:
+        custom-key: lithium_ingot
+        amount: 64
+      netherite_ingot:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: NETHERITE_INGOT
+        amount: 16
+  repair_blast_furnace:
+    production_time: 4s
+    name: Repair Factory
+    type: REPAIR
+    health_gained: 10000
+    input:
+      essence:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: ENDER_EYE
+        amount: 4
+        meta:
+          meta-type: UNSPECIFIC
+          ==: ItemMeta
+          display-name: Player Essence
+          lore:
+            - Activity reward used to fuel pearls
+      iron_block:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: IRON_BLOCK
+        amount: 6
+      copper_block:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: COPPER_BLOCK
+        amount: 4
+      aluminium_ingot:
+        custom-key: aluminium_ingot
+        amount: 3
+  repair_zorweth_arc_furnace:
+    production_time: 4s
+    name: Repair Factory
+    type: REPAIR
+    health_gained: 10000
+    input:
+      essence:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: ENDER_EYE
+        amount: 8
+        meta:
+          meta-type: UNSPECIFIC
+          ==: ItemMeta
+          display-name: Player Essence
+          lore:
+            - Activity reward used to fuel pearls
+      electrode:
+        custom-key: electrode
+        amount: 8
+      lithium_ingot:
+        custom-key: lithium_ingot
+        amount: 8
+      netherite_ingot:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: NETHERITE_INGOT
+        amount: 2

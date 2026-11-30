@@ -15,7 +15,7 @@ public interface IPowerManager {
     /**
      * @return Whether power for at least one further tick cycle is available
      */
-    boolean powerAvailable(int fuelCount);
+    boolean powerAvailable(int fuelCount, boolean allowElectricity, boolean allowBurning);
 
     /**
      * @return How often power should be consumed while the factory is running, in ticks

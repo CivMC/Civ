@@ -26,6 +26,7 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.type.Furnace;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -87,12 +88,16 @@ public class BuildGeneratorRecipe extends InputRecipe {
 
     @Override
     public EffectFeasibility evaluateEffectFeasibility(Inventory inputInv, Inventory outputInv, FurnCraftChestFactory fccf) {
-        if (!canRegisterGenerator(getGeneratorLocation(getNorthWestOrigin(fccf)))) {
+        Location generatorLocation = getGeneratorLocation(getNorthWestOrigin(fccf));
+        if (!canRegisterGenerator(generatorLocation)) {
             return new EffectFeasibility(false, "generator already exists");
         }
         if (!isEmpty(fccf)) {
             drawArea(fccf);
             return new EffectFeasibility(false, "build requires clear area");
+        }
+        if (!JavaPlugin.getPlugin(ZorwethPlugin.class).getOxygenManager().hasOxygen(generatorLocation.getBlock().getBiome())) {
+            return new EffectFeasibility(false, "area has no oxygen");
         }
 
         return new EffectFeasibility(true, null);

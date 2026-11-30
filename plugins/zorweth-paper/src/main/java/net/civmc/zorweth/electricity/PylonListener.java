@@ -43,13 +43,15 @@ public final class PylonListener implements Listener {
             return;
         }
 
-        // TODO require group access (and on generator) - check if citadel already does this first
-
         event.setCancelled(true);
         open(event.getPlayer(), node);
     }
 
     private void open(final @NotNull Player player, final @NotNull ElectricityNode node) {
+        if (!ElectricityPermissions.canView(player, node)) {
+            player.sendMessage(Component.text("You do not have permission to view this electricity network.", NamedTextColor.RED));
+            return;
+        }
         final ElectricityNetwork network = this.electricityManager.getNetwork(node);
         final ItemStack status = new ItemStack(Material.OAK_SIGN);
         status.editMeta(meta -> {

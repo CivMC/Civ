@@ -30,6 +30,7 @@ public abstract class InputRecipe implements IRecipe {
     protected int fuel_consumption_intervall = -1;
     protected String identifier;
     protected boolean repairKit = false;
+    protected boolean allowBurning = true;
 
     public InputRecipe(String identifier, String name, int productionTime, ItemMap input) {
         this.name = name;
@@ -133,6 +134,10 @@ public abstract class InputRecipe implements IRecipe {
 
     public void setRepairKit(boolean repairKit) {
         this.repairKit = repairKit;
+    }
+
+    public void setAllowBurning(boolean allowBurning) {
+        this.allowBurning = allowBurning;
     }
 
     @Override
@@ -260,4 +265,8 @@ public abstract class InputRecipe implements IRecipe {
         return result;
     }
 
+    @Override
+    public boolean allowBurning() {
+        return allowBurning;
+    }
 }
