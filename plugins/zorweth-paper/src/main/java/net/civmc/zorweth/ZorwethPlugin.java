@@ -23,6 +23,7 @@ import net.civmc.zorweth.database.RocketTransferDao;
 import net.civmc.zorweth.database.ZorwethDatabase;
 import net.civmc.zorweth.electricity.FuelGeneratorListener;
 import net.civmc.zorweth.electricity.PylonListener;
+import net.civmc.zorweth.electricity.RailCleanerListener;
 import net.civmc.zorweth.electricity.data.ElectricConnector;
 import net.civmc.zorweth.electricity.data.ElectricGenerator;
 import net.civmc.zorweth.electricity.data.ElectricPylon;
@@ -36,6 +37,7 @@ import net.civmc.zorweth.electricity.GeneratorDefinition;
 import net.civmc.zorweth.electricity.data.ElectricityNode;
 import net.civmc.zorweth.electricity.data.HoverpackTransmitter;
 import net.civmc.zorweth.electricity.data.OilGenerator;
+import net.civmc.zorweth.electricity.data.RailCleaner;
 import net.civmc.zorweth.electricity.Hoverpack;
 import net.civmc.zorweth.electricity.data.RefinedFuelGenerator;
 import net.civmc.zorweth.flight.FlightComputerGui;
@@ -100,6 +102,7 @@ public final class ZorwethPlugin extends JavaPlugin {
     private OxygenManager oxygenManager;
     private MenuSection settingsMenu;
     private Hoverpack hoverpack;
+    private RailCleanerListener railCleanerListener;
 
     private OilMechanics mechanics;
 
@@ -119,6 +122,7 @@ public final class ZorwethPlugin extends JavaPlugin {
         ElectricConnector.registerCustomItem();
         OilGenerator.registerCustomItem();
         HoverpackTransmitter.registerCustomItem();
+        RailCleaner.registerCustomItem();
     }
 
     @Override
@@ -180,6 +184,8 @@ public final class ZorwethPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(protector, this);
         getServer().getPluginManager().registerEvents(new ElectricBlockListener(this), this);
         getServer().getPluginManager().registerEvents(new PylonListener(this, this.electricityManager), this);
+        this.railCleanerListener = new RailCleanerListener(this, this.electricityManager);
+        getServer().getPluginManager().registerEvents(this.railCleanerListener, this);
         loadGenerators();
 
         getServer().getPluginManager().registerEvents(new FuelGeneratorListener(Objects.requireNonNull(this.getGeneratorDefinition("crude_oil")), OilGenerator.class, electricityManager), this);
@@ -280,6 +286,10 @@ public final class ZorwethPlugin extends JavaPlugin {
         if (this.hoverpack != null) {
             this.hoverpack.disable();
             this.hoverpack = null;
+        }
+        if (this.railCleanerListener != null) {
+            this.railCleanerListener.disable();
+            this.railCleanerListener = null;
         }
         if (this.researchDisplay != null) {
             this.researchDisplay.disable();

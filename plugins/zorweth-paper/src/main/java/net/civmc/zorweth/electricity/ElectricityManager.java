@@ -18,6 +18,7 @@ import java.util.function.Function;
 import net.civmc.zorweth.electricity.data.ElectricPylon;
 import net.civmc.zorweth.electricity.data.ElectricityNode;
 import net.civmc.zorweth.electricity.data.HoverpackTransmitter;
+import net.civmc.zorweth.electricity.data.RailCleaner;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -242,14 +243,31 @@ public class ElectricityManager {
             location.z() - range,
             location.x() + range,
             location.z() + range))) {
-            ElectricityNode nearbyNode = entry.value();
-            if (nearbyNode.getComponent() instanceof HoverpackTransmitter
-                && ElectricityPermissions.canUseHoverpack(player, nearbyNode)
-                && getNetwork(nearbyNode) != null) {
-                transmitters.add(nearbyNode);
+            ElectricityNode node = entry.value();
+            if (node.getComponent() instanceof HoverpackTransmitter
+                && node.getLocation().getBlockY() - location.getBlockY() <= range
+                && location.getBlockY() - node.getLocation().getBlockY() <= range * 8
+                && ElectricityPermissions.canUseHoverpack(player, node)
+                && getNetwork(node) != null) {
+                transmitters.add(node);
             }
         }
 
         return transmitters;
+    }
+
+    public @NotNull List<ElectricityNode> getRailCleaners(final @NotNull Location location, final int range) {
+        final List<ElectricityNode> cleaners = new ArrayList<>();
+        final RTree<ElectricityNode, Point> tree = getTree(location.getWorld());
+        for (final Entry<ElectricityNode, Point> entry : tree.search(RectangleDouble.create(
+            location.getBlockX() - range, location.getBlockZ() - range,
+            location.getBlockX() + range, location.getBlockZ() + range))) {
+            final ElectricityNode node = entry.value();
+            if (node.getComponent() instanceof RailCleaner
+                && Math.abs(node.getLocation().getBlockY() - location.getBlockY()) <= range) {
+                cleaners.add(node);
+            }
+        }
+        return cleaners;
     }
 }

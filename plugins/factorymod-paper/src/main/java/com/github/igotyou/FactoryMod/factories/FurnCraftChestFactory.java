@@ -28,6 +28,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
+import net.civmc.zorweth.ZorwethPlugin;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -41,6 +44,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.FurnaceInventory;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import vg.civcraft.mc.citadel.ReinforcementLogic;
 import vg.civcraft.mc.citadel.model.Reinforcement;
@@ -54,6 +59,8 @@ import vg.civcraft.mc.namelayer.permission.PermissionType;
  * which is used as inventory holder
  */
 public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvider {
+
+    private static final Component ZORWETH_ONLY = Component.text("This recipe can only run on Zorweth.", NamedTextColor.RED);
 
     protected int currentProductionTimer = 0;
     protected List<IRecipe> recipes;
@@ -317,6 +324,13 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
             }
         }
 
+        if (!canRunRecipeHere(currentRecipe)) {
+            if (p != null) {
+                p.sendMessage(ZORWETH_ONLY);
+            }
+            return;
+        }
+
         //ensure we have fuel
         if (!pm.powerAvailable(1, currentRecipe.allowElectricity(), currentRecipe.allowBurning())) {
             if (p != null) {
@@ -472,6 +486,14 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
     @Override
     public void run() {
         if (active && mbs.isComplete()) {
+            if (!canRunRecipeHere(currentRecipe)) {
+                final Player player = activator == null ? null : Bukkit.getPlayer(activator);
+                if (player != null) {
+                    player.sendMessage(ZORWETH_ONLY);
+                }
+                deactivate();
+                return;
+            }
             Block f = getFurnace();
             if (currentRecipe.mustBeLoaded() && !f.getWorld().isChunkLoaded(f.getLocation().getBlockX() >> 4, f.getLocation().getBlockZ() >> 4)) {
                 sendActivatorMessage(ChatColor.GOLD + name + " deactivated, because the chunk was unloaded");
@@ -708,6 +730,14 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
         return currentRecipe.enoughMaterialAvailable(getInputInventory());
     }
 
+    private boolean canRunRecipeHere(final @NotNull IRecipe recipe) {
+        if (recipe.allowBurning()) {
+            return true;
+        }
+        return Bukkit.getPluginManager().isPluginEnabled("Zorweth")
+            && JavaPlugin.getPlugin(ZorwethPlugin.class).getOxygenManager() != null;
+    }
+
     /**
      * Auto-selects a recipe which has enough materials to run given the current state of the factory.
      *
@@ -719,6 +749,7 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
             // Repairs are left to the player, so are the recipes marked as making repair kits
             .filter(it -> !rm.inDisrepair() && !(it instanceof RepairRecipe)
                 && !(it instanceof InputRecipe input && input.isRepairKit()))
+            .filter(this::canRunRecipeHere)
             .filter(it -> it.enoughMaterialAvailable(inputInventory))
             .findFirst()
             .orElse(null);
