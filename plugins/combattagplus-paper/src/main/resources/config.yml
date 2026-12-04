@@ -187,13 +187,9 @@ command-whitelist:
 # Configure how logger auto-pot works
 # logger-autopot-health is how much a health 1 potion will heal, and health 2+ will h*2^lvl...
 # TODO: Add throw as a type option - only consume is implemented for now
-# Overkill refers to massive amounts of damage like a tnt minecart or STR 2 Sharp 5 Neth sword that would definitely kill you
-# protect-overkill being true will autopot you before you get hit by an overkill, unless that damage exceeds max-overkill
 logger-autopot-enabled: false
 logger-autopot-health: 5.0
 logger-autopot-sound: true
 logger-autopot-threshold: 10.0
 logger-autopot-type: consume
 logger-autopot-cooldown-ms: 500
-logger-autopot-protect-overkill: true
-logger-autopot-max-overkill: 250
