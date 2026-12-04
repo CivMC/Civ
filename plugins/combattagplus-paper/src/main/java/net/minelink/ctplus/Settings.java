@@ -467,8 +467,8 @@ public final class Settings {
         return plugin.getConfig().getBoolean("logger-autopot-enabled", false);
     }
 
-    public boolean getLoggerAutopotSound() {
-        return plugin.getConfig().getBoolean("logger-autopot-sound", true);
+    public boolean getLoggerAutopotEffects() {
+        return plugin.getConfig().getBoolean("logger-autopot-effects", true);
     }
 
     public double getLoggerAutopotHealth() {

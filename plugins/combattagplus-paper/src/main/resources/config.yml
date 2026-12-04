@@ -189,7 +189,7 @@ command-whitelist:
 # TODO: Add throw as a type option - only consume is implemented for now
 logger-autopot-enabled: false
 logger-autopot-health: 5.0
-logger-autopot-sound: true
+logger-autopot-effects: true
 logger-autopot-threshold: 10.0
 logger-autopot-type: consume
 logger-autopot-cooldown-ms: 500

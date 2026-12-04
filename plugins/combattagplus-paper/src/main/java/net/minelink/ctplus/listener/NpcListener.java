@@ -14,8 +14,8 @@ import net.minelink.ctplus.event.NpcDespawnEvent;
 import net.minelink.ctplus.event.NpcDespawnReason;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Effect;
 import org.bukkit.Material;
-import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -52,7 +52,7 @@ public final class NpcListener implements Listener {
         // Spawn a new NPC
         Npc npc = plugin.getNpcManager().spawn(player);
         // They might have logged out when within the autopot threshold.
-        if (plugin.getSettings().getLoggerAutopotEnabled()) {
+        if (npc != null && plugin.getSettings().getLoggerAutopotEnabled()) {
             attemptAutopot(npc.getEntity(), 0);
         }
     }
@@ -248,8 +248,9 @@ public final class NpcListener implements Listener {
                 double newHealth = Math.min(maxHealth, npc.getHealth() + healthGained);
 
                 npc.setHealth(newHealth);
-                if (plugin.getSettings().getLoggerAutopotSound()) {
+                if (plugin.getSettings().getLoggerAutopotEffects()) {
                     npc.getWorld().playSound(npc.getLocation(), Sound.ENTITY_SPLASH_POTION_BREAK, 1.0f, 1.0f);
+                    npc.getWorld().playEffect(npc.getLocation(), Effect.INSTANT_POTION_BREAK, PotionEffectType.INSTANT_HEALTH.getColor());
                 }
             });
         } else if (plugin.getSettings().getLoggerAutopotType().equalsIgnoreCase("throw")) {
