@@ -185,10 +185,9 @@ command-whitelist:
   - ctpluslogout
 
 # Configure how logger auto-pot works
-logger-autopot:
-  enabled: true
-  heal_hp: 10.0
-  sound: true
-  type: consume # consume only for now, TODO: or throw
-  cooldown-ms: 500
+logger-autopot-enabled: true
+logger-autopot-heal_hp: 10.0
+logger-autopot-sound: true
+logger-autopot-type: consume # consume only for now, TODO: or throw
+logger-autopot-cooldown-ms: 500
 
