@@ -59,6 +59,7 @@ factories:
     recipes:
       - arc_make_electrodes
       - arc_make_lithium_ingot
+      - arc_make_lithium_pickaxe
       - arc_make_basic_frames
       - make_purified_aluminium
       - make_infused_fuel
@@ -20160,7 +20161,7 @@ recipes:
     output:
       oxygen_filters:
         custom-key: oxygen_filters
-        amount: 8
+        amount: 6
   advanced_refill_oxygen_tank:
     production_time: 1024s
     fuel_consumption_intervall: 16s
@@ -20187,6 +20188,9 @@ recipes:
     output:
       filled_advanced_oxygen_tank:
         custom-key: filled_advanced_oxygen_tank
+        amount: 1
+      argon_gas_canister:
+        custom-key: argon_gas_canister
         amount: 1
   repair_basic_oxygen_tank:
     production_time: 4s
@@ -20630,6 +20634,7 @@ recipes:
         amount: 3
   repair_zorweth_arc_furnace:
     production_time: 4s
+    fuel_consumption_intervall: 16s
     name: Repair Factory
     type: REPAIR
     allow_burning: false
@@ -20714,6 +20719,28 @@ recipes:
       empty_basic_oxygen_tank:
         custom-key: empty_basic_oxygen_tank
         amount: 1
+  arc_make_lithium_pickaxe:
+    production_time: 30m
+    fuel_consumption_intervall: 16s
+    name: Make Lithium-Tipped Pickaxe
+    type: PRODUCTION
+    allow_burning: false
+    input:
+      lithium_ingot:
+        custom-key: lithium_ingot
+        amount: 8
+      argon_gas_canister:
+        custom-key: argon_gas_canister
+        amount: 2
+      netherite_pickaxe:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: NETHERITE_PICKAXE
+        amount: 1
+    output:
+      lithium_pickaxe:
+        custom-key: lithium_pickaxe
+        amount: 1
   arc_make_basic_frames:
     production_time: 10m
     fuel_consumption_intervall: 16s
@@ -20732,8 +20759,8 @@ recipes:
         custom-key: basic_frame
         amount: 8
   make_purified_aluminium:
-    production_time: 10m
-    fuel_consumption_intervall: 16s
+    production_time: 2m
+    fuel_consumption_intervall: 0.25s
     name: Make Purified Aluminium
     type: PRODUCTION
     allow_burning: false

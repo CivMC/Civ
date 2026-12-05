@@ -72,6 +72,10 @@ public final class ElectricBlockListener implements Listener {
         }
         final BlockDataObjectLoadStatus<SimpleDataObject> status =
             plugin.getChunkMetaView().getIfLoaded(event.getBlockPlaced());
+        if (status == null) {
+            return;
+        }
+
         if (!status.isLoaded) {
             event.setCancelled(true);
             event.getPlayer().sendMessage(Component.text("Electricity data is not ready here. Try again shortly.", NamedTextColor.RED));

@@ -4,6 +4,8 @@ import com.github.igotyou.FactoryMod.FactoryMod;
 import com.github.igotyou.FactoryMod.FactoryModManager;
 import com.github.igotyou.FactoryMod.eggs.FurnCraftChestEgg;
 import com.github.igotyou.FactoryMod.eggs.IFactoryEgg;
+import com.github.igotyou.FactoryMod.powerManager.ElectricityPowerManager;
+import com.github.igotyou.FactoryMod.powerManager.PowerManagerFactory;
 import com.github.igotyou.FactoryMod.recipes.IRecipe;
 import com.github.igotyou.FactoryMod.recipes.InputRecipe;
 import com.github.igotyou.FactoryMod.recipes.Upgraderecipe;
@@ -14,10 +16,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
+import net.civmc.zorweth.electricity.ElectricityFormatting;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import vg.civcraft.mc.civmodcore.inventory.gui.DecorationStack;
 import vg.civcraft.mc.civmodcore.inventory.gui.IClickable;
 import vg.civcraft.mc.civmodcore.inventory.gui.LClickable;
@@ -165,17 +173,31 @@ public class FactoryModGUI {
         return new LClickable(is, p -> showFactoryCreation(factory, true));
     }
 
-    private DecorationStack getFuelClick(FurnCraftChestEgg factory, InputRecipe recipe) {
-        if (factory == null || recipe == null) {
-            ItemStack is = new ItemStack(factory.getFuel().clone());
-            ItemUtils.setDisplayName(is, ChatColor.GOLD + "Fuel setup cost for this factory");
-            ItemUtils.addLore(is, ChatColor.AQUA + "No fuel setup cost");
-            return new DecorationStack(is);
+    private DecorationStack getFuelClick(final @NotNull FurnCraftChestEgg factory, final @Nullable InputRecipe recipe) {
+        final ItemStack icon = factory.getFuel().clone();
+        final List<Component> lore = new ArrayList<>();
+        if (recipe == null) {
+            lore.add(Component.text("No fuel setup cost", NamedTextColor.AQUA));
+        } else {
+            if (recipe.allowBurning()) {
+                lore.add(Component.text("- " + recipe.getTotalFuelConsumed() + " ", NamedTextColor.AQUA)
+                    .append(Component.translatable(icon.getType())));
+            }
+            if (recipe.allowElectricity() && PowerManagerFactory.supportsElectricity(icon)) {
+                final int recipeInterval = recipe.getFuelConsumptionIntervall();
+                final int fuelInterval = recipeInterval > 0 ? recipeInterval : factory.getFuelConsumptionInterval();
+                final int updateTime = factory.getUpdateTime();
+                final long chargedTicks = (long) Math.ceilDiv(recipe.getProductionTime(), updateTime) * updateTime;
+                final long joules = chargedTicks * ElectricityPowerManager.getPowerPerTick(fuelInterval);
+                lore.add(Component.text("- Electricity: " + ElectricityFormatting.energy(joules), NamedTextColor.AQUA));
+            }
         }
-        ItemStack is = factory.getFuel().clone();
-        ItemUtils.setDisplayName(is, ChatColor.GOLD + "Fuel cost for recipe");
-        ItemUtils.addLore(is, ChatColor.AQUA + "- " + recipe.getTotalFuelConsumed() + " " + ItemUtils.getItemName(is.getType()));
-        return new DecorationStack(is);
+        icon.editMeta(meta -> {
+            meta.displayName(Component.text(recipe == null ? "Fuel setup cost for this factory" : "Fuel cost for recipe",
+                NamedTextColor.GOLD).decoration(TextDecoration.ITALIC, false));
+            meta.lore(lore.stream().map(line -> line.decoration(TextDecoration.ITALIC, false)).toList());
+        });
+        return new DecorationStack(icon);
     }
 
     private IClickable getBackClick() {
@@ -245,6 +267,7 @@ public class FactoryModGUI {
         }
         InventoryComponent updatedTopHalf;
         int rows;
+        this.currentFactory = factory;
         if (recipe == null) {
             updatedTopHalf = constructFactoryCreationComponent(factory);
             rows = 6;
@@ -252,7 +275,6 @@ public class FactoryModGUI {
             updatedTopHalf = constructDetailedRecipeComponent(recipe);
             rows = 5;
         }
-        this.currentFactory = factory;
         if (this.topHalfComponent != null && this.topHalfComponent.getSize() == updatedTopHalf.getSize()) {
             // recipe before already, so keep recipe selector at bottom in current state
             inventory.removeComponent(this.topHalfComponent);
@@ -295,7 +317,8 @@ public class FactoryModGUI {
         inputSection.setBackwardsClickSlot(3);
         section.addComponent(inputSection, SlotPredicates.rectangle(6, 4));
 
-        IClickable fuelClick = getFuelClick(factory, getUpgradeRecipe(factory, getParent(factory)));
+        final FurnCraftChestEgg parent = getParent(factory);
+        IClickable fuelClick = getFuelClick(parent == null ? factory : parent, getUpgradeRecipe(factory, parent));
         IClickable setupClick = getSetupClick(factory);
         IClickable backClick = getBackClick();
         IClickable mainMenuClick = getMainMenuClick();
@@ -328,7 +351,10 @@ public class FactoryModGUI {
         // top right corner
         inputSection.setBackwardsClickSlot(3);
         section.addComponent(inputSection, SlotPredicates.rectangle(5, 4));
-        IClickable fuelClick = getFuelClick(this.currentFactory, recipe);
+        final FurnCraftChestEgg parent = getParent(this.currentFactory);
+        final FurnCraftChestEgg fuelFactory = parent != null && recipe == getUpgradeRecipe(this.currentFactory, parent)
+            ? parent : this.currentFactory;
+        IClickable fuelClick = getFuelClick(fuelFactory, recipe);
         IClickable setupClick = getSetupClick(this.currentFactory);
         IClickable backClick = getBackClick();
         IClickable recSumSup = new DecorationStack(recipe.getRecipeRepresentation());

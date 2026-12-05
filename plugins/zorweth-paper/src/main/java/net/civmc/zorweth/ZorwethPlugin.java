@@ -72,6 +72,7 @@ import vg.civcraft.mc.civmodcore.players.settings.PlayerSettingAPI;
 import vg.civcraft.mc.civmodcore.players.settings.gui.MenuSection;
 import vg.civcraft.mc.civmodcore.world.locations.chunkmeta.api.BlockBasedChunkMetaView;
 import vg.civcraft.mc.civmodcore.world.locations.chunkmeta.api.ChunkMetaAPI;
+import vg.civcraft.mc.civmodcore.world.locations.chunkmeta.block.BlockDataObjectLoadStatus;
 import vg.civcraft.mc.civmodcore.world.locations.chunkmeta.block.simple.SimpleDataObject;
 import vg.civcraft.mc.civmodcore.world.locations.chunkmeta.block.simple.SimpleStorageEngine;
 
@@ -104,6 +105,7 @@ public final class ZorwethPlugin extends JavaPlugin {
     private MenuSection settingsMenu;
     private Hoverpack hoverpack;
     private RailCleanerListener railCleanerListener;
+    private ArmourRepairKitListener armourRepairKitListener;
 
     private OilMechanics mechanics;
 
@@ -150,7 +152,10 @@ public final class ZorwethPlugin extends JavaPlugin {
             getServer().getPluginManager().registerEvents(new RocketCombatLogListener(), this);
         }
         getServer().getPluginManager().registerEvents(new FlightComputerGui(this), this);
-        getServer().getPluginManager().registerEvents(new ArmourRepairKitListener(this), this);
+        final ArmourRepairKitListener repairKitListener = new ArmourRepairKitListener(this);
+        repairKitListener.registerRecipe(this);
+        this.armourRepairKitListener = repairKitListener;
+        getServer().getPluginManager().registerEvents(repairKitListener, this);
         getServer().getPluginManager().registerEvents(new PhantomMembraneLoreListener(), this);
         getServer().getPluginManager().registerEvents(new DestinationTransferListener(this), this);
         getServer().getPluginManager().registerEvents(new CrossServerOttArrivalListener(this, this.crossServerOttManager), this);
@@ -182,7 +187,10 @@ public final class ZorwethPlugin extends JavaPlugin {
         dao.updateDatabase();
         this.chunkMetaView = ChunkMetaAPI.registerBlockBasedPlugin(this, () -> new ElectricityChunkData(false, dao), dao, false);
         final BlockProtector protector = new BlockProtector();
-        protector.addPredicate(location -> this.chunkMetaView.getIfLoaded(location).data != null);
+        protector.addPredicate(location -> {
+            BlockDataObjectLoadStatus<SimpleDataObject> meta = this.chunkMetaView.getIfLoaded(location);
+            return meta != null && meta.data != null;
+        });
         getServer().getPluginManager().registerEvents(protector, this);
         getServer().getPluginManager().registerEvents(new ElectricBlockListener(this), this);
         getServer().getPluginManager().registerEvents(new PylonListener(this, this.electricityManager), this);
@@ -285,6 +293,10 @@ public final class ZorwethPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (this.armourRepairKitListener != null) {
+            this.armourRepairKitListener.unregisterRecipe(this);
+            this.armourRepairKitListener = null;
+        }
         if (this.hoverpack != null) {
             this.hoverpack.disable();
             this.hoverpack = null;

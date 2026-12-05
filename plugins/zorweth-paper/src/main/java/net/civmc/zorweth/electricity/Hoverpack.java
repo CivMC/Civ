@@ -48,7 +48,6 @@ public final class Hoverpack implements Listener {
     private final BukkitTask task;
     private final int powerPerTick;
 
-
     public Hoverpack(final @NotNull ZorwethPlugin plugin, int powerPerTick) {
         this.plugin = plugin;
         this.powerPerTick = powerPerTick;
@@ -245,11 +244,20 @@ public final class Hoverpack implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onToggleFlight(final @NotNull PlayerToggleFlightEvent event) {
         final Player player = event.getPlayer();
-        if (this.activePlayers.containsKey(player.getUniqueId()) && canHover(player)) {
-            player.setFlySpeed(event.isFlying() ? FLY_SPEED : DEFAULT_FLY_SPEED);
-            player.sendActionBar(Component.text(event.isFlying() ? "Hoverpack enabled" : "Hoverpack disabled",
-                event.isFlying() ? NamedTextColor.AQUA : NamedTextColor.GRAY));
+        final FlightState state = this.activePlayers.get(player.getUniqueId());
+        if (state == null || !canHover(player)) {
+            return;
         }
+        final boolean flying = event.isFlying();
+        // Setting fly speed sends an abilities packet. Wait until Paper applies the new flight state.
+        Bukkit.getScheduler().runTask(this.plugin, () -> {
+            if (this.activePlayers.get(player.getUniqueId()) != state || !canHover(player) || player.isFlying() != flying) {
+                return;
+            }
+            player.setFlySpeed(flying ? FLY_SPEED : DEFAULT_FLY_SPEED);
+            player.sendActionBar(Component.text(flying ? "Hoverpack enabled" : "Hoverpack disabled",
+                flying ? NamedTextColor.AQUA : NamedTextColor.GRAY));
+        });
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

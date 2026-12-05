@@ -1,7 +1,6 @@
 package net.civmc.zorweth.electricity.data;
 
 import java.util.UUID;
-import net.civmc.zorweth.electricity.EnergyConsumption;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
@@ -9,12 +8,11 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import vg.civcraft.mc.civmodcore.inventory.CustomItem;
 
-public final class RailCleaner implements ElectricityConsumptionComponent {
+public final class RailCleaner implements ElectricNetworkComponent {
 
     public static final String CUSTOM_ITEM = "rail_cleaner";
 
     private final UUID id;
-    private final EnergyConsumption consumption = new EnergyConsumption();
 
     public RailCleaner(final @NotNull UUID id) {
         this.id = id;
@@ -29,15 +27,5 @@ public final class RailCleaner implements ElectricityConsumptionComponent {
     @Override
     public @NotNull UUID getId() {
         return this.id;
-    }
-
-    @Override
-    public void recordConsumption(final int joules) {
-        this.consumption.record(joules);
-    }
-
-    @Override
-    public long getConsumptionWatts() {
-        return this.consumption.getWatts();
     }
 }
