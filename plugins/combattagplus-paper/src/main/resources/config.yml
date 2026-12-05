@@ -1,5 +1,5 @@
 # Don't touch this. It's here to determine whether you need to refresh your config.
-config-version: 25
+config-version: 26
 
 # The duration in seconds that both the attacker and victim should be tagged in combat.
 tag-duration: 15
@@ -183,3 +183,13 @@ command-whitelist:
   - logout
   - ctlogout
   - ctpluslogout
+
+# Configure how logger auto-pot works
+# logger-autopot-health is how much a health 1 potion will heal, and health 2+ will h*2^lvl...
+# TODO: Add throw as a type option - only consume is implemented for now
+logger-autopot-enabled: false
+logger-autopot-health: 5.0
+logger-autopot-effects: true
+logger-autopot-threshold: 10.0
+logger-autopot-type: consume
+logger-autopot-cooldown-ms: 500
