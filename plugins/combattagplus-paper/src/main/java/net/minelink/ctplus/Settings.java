@@ -47,7 +47,8 @@ public final class Settings {
         Path path = Paths.get(plugin.getDataFolder().getAbsolutePath() + File.separator + "config.yml");
 
         // Iterate through new config
-        YamlConfiguration defaultConfig = YamlConfiguration.loadConfiguration(new InputStreamReader(plugin.getResource("config.yml")));
+        YamlConfiguration defaultConfig = YamlConfiguration
+                .loadConfiguration(new InputStreamReader(plugin.getResource("config.yml")));
         for (String key : defaultConfig.getKeys(true)) {
             // Convert key to correct format for a single line
             String oneLineKey = StringUtils.repeat("  ", key.split(".").length) + key + ": ";
@@ -86,14 +87,17 @@ public final class Settings {
                 // Iterate through current config cache
                 for (Map<String, Object> section : config) {
                     // Do nothing if key is not valid
-                    if (section.get("key") == null) continue;
+                    if (section.get("key") == null)
+                        continue;
 
                     // Do nothing if there are no comments to assign
-                    if (comments.isEmpty()) continue;
+                    if (comments.isEmpty())
+                        continue;
 
                     // Do nothing if current line doesn't start with this key
                     String key = section.get("key").toString();
-                    if (!current.startsWith(key.substring(0, key.length() - 1))) continue;
+                    if (!current.startsWith(key.substring(0, key.length() - 1)))
+                        continue;
 
                     // Add comment to config cache
                     section.put("comments", new ArrayList<>(comments));
@@ -119,10 +123,12 @@ public final class Settings {
                 Map<String, Object> section = config.get(i);
 
                 // Do nothing if key is invalid
-                if (section.get("key") == null) continue;
+                if (section.get("key") == null)
+                    continue;
 
                 // Do nothing if value is invalid
-                if (section.get("value") == null) continue;
+                if (section.get("value") == null)
+                    continue;
 
                 // Write the comments if they are valid
                 Object comments = section.get("comments");
@@ -438,7 +444,7 @@ public final class Settings {
 
     public String formatDuration(long seconds) {
         List<String> parts = new ArrayList<>();
-        for (TimeUnit timeUnit : new TimeUnit[]{DAYS, HOURS, MINUTES, SECONDS}) {
+        for (TimeUnit timeUnit : new TimeUnit[] { DAYS, HOURS, MINUTES, SECONDS }) {
             long duration = seconds / SECONDS.convert(1, timeUnit);
             if (duration > 0) {
                 seconds -= SECONDS.convert(duration, timeUnit);
@@ -455,5 +461,29 @@ public final class Settings {
         }
 
         return formatted;
+    }
+
+    public boolean getLoggerAutopotEnabled() {
+        return plugin.getConfig().getBoolean("logger-autopot-enabled", false);
+    }
+
+    public boolean getLoggerAutopotEffects() {
+        return plugin.getConfig().getBoolean("logger-autopot-effects", true);
+    }
+
+    public double getLoggerAutopotHealth() {
+        return plugin.getConfig().getDouble("logger-autopot-health", 5.0);
+    }
+
+    public double getLoggerAutopotThreshold() {
+        return plugin.getConfig().getDouble("logger-autopot-threshold", 10.0);
+    }
+
+    public int getLoggerAutopotCooldown() {
+        return plugin.getConfig().getInt("logger-autopot-cooldown-ms", 500);
+    }
+
+    public String getLoggerAutopotType() {
+        return plugin.getConfig().getString("logger-autopot-type", "consume");
     }
 }
