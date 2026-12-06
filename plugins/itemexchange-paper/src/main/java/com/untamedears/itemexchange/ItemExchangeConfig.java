@@ -24,6 +24,7 @@ public final class ItemExchangeConfig extends ConfigParser {
     private static final ItemStack RULE_ITEM = new ItemStack(Material.STONE_BUTTON);
     private static boolean CREATE_FROM_SHOP = true;
     private static final Set<Material> ITEMS_CAN_REPAIR = new HashSet<>();
+    private static final Set<Material> PASSTHROUGH_BLOCKS = new HashSet<>();
     private static final Set<Material> RELAY_COMPATIBLE_BLOCKS = new HashSet<>();
     private static int RELAY_RECURSION_LIMIT;
     private static int RELAY_REACH_DISTANCE;
@@ -41,6 +42,7 @@ public final class ItemExchangeConfig extends ConfigParser {
         parseRuleItem(config.getString("ruleItem"));
         parseCreateFromShop(config.getBoolean("createShopFromChest", true));
         parseRepairableItems(config.getStringList("repairables"));
+        parsePassthroughBlocks(config.getStringList("passthroughBlocks"));
         parseShopRelay(config.getConfigurationSection("shopRelay"));
         return true;
     }
@@ -51,6 +53,7 @@ public final class ItemExchangeConfig extends ConfigParser {
         RULE_ITEM.setType(Material.STONE_BUTTON);
         CREATE_FROM_SHOP = true;
         ITEMS_CAN_REPAIR.clear();
+        PASSTHROUGH_BLOCKS.clear();
         RELAY_COMPATIBLE_BLOCKS.clear();
         RELAY_RECURSION_LIMIT = 0;
         RELAY_REACH_DISTANCE = 0;
@@ -150,6 +153,18 @@ public final class ItemExchangeConfig extends ConfigParser {
             }
             LOGGER.info("Repairable material parsed: " + material.name());
             ITEMS_CAN_REPAIR.add(material);
+        }
+    }
+
+    private void parsePassthroughBlocks(final List<String> config) {
+        for (final String raw : config) {
+            final Material material = MaterialUtils.getMaterial(raw);
+            if (material == null || !material.isBlock()) {
+                LOGGER.warn("Could not parse passthrough block material: " + raw);
+                continue;
+            }
+            LOGGER.info("Passthrough block material parsed: " + material.name());
+            PASSTHROUGH_BLOCKS.add(material);
         }
     }
 
@@ -261,6 +276,10 @@ public final class ItemExchangeConfig extends ConfigParser {
 
     public static boolean canRepairItem(Material material) {
         return ITEMS_CAN_REPAIR.contains(material);
+    }
+
+    public static boolean hasPassthroughBlock(final Material material) {
+        return PASSTHROUGH_BLOCKS.contains(material);
     }
 
     public static Set<Material> getRelayCompatibleBlocks() {

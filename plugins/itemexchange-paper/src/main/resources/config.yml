@@ -91,6 +91,33 @@ repairables:
   - "SHIELD"
   - "ENCHANTED_BOOK"
 
+# Blocks attached to a shop that can be punched instead of the shop itself (must be directional).
+passthroughBlocks:
+  - "ACACIA_WALL_SIGN"
+  - "BAMBOO_WALL_SIGN"
+  - "BIRCH_WALL_SIGN"
+  - "CHERRY_WALL_SIGN"
+  - "CRIMSON_WALL_SIGN"
+  - "DARK_OAK_WALL_SIGN"
+  - "JUNGLE_WALL_SIGN"
+  - "MANGROVE_WALL_SIGN"
+  - "OAK_WALL_SIGN"
+  - "PALE_OAK_WALL_SIGN"
+  - "SPRUCE_WALL_SIGN"
+  - "WARPED_WALL_SIGN"
+  - "ACACIA_SHELF"
+  - "BAMBOO_SHELF"
+  - "BIRCH_SHELF"
+  - "CHERRY_SHELF"
+  - "CRIMSON_SHELF"
+  - "DARK_OAK_SHELF"
+  - "JUNGLE_SHELF"
+  - "MANGROVE_SHELF"
+  - "OAK_SHELF"
+  - "PALE_OAK_SHELF"
+  - "SPRUCE_SHELF"
+  - "WARPED_SHELF"
+
 shopRelay:
   # The blocks that can be used as shop relay blocks (must be valid block materials and distinct from shop blocks)
   relayBlocks:
