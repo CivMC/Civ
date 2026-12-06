@@ -3,6 +3,7 @@ package com.github.igotyou.FactoryMod.utility;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.DoubleChest;
+import org.bukkit.craftbukkit.inventory.CraftInventoryDoubleChest;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
@@ -99,6 +100,7 @@ public class MultiInventoryWrapper implements Inventory {
         HashMap<Integer, ItemStack> result = null;
         for (int invi = 0; invi < wrapped.length; invi++) {
             result = wrapped[invi].addItem(itemStacks);
+            markChanged(wrapped[invi]);
             itemStacks = new ItemStack[result.size()];
             int itemi = 0;
             Iterator<Map.Entry<Integer, ItemStack>> eit = result.entrySet().iterator();
@@ -115,6 +117,7 @@ public class MultiInventoryWrapper implements Inventory {
         HashMap<Integer, ItemStack> result = null;
         for (int invi = 0; invi < wrapped.length; invi++) {
             result = wrapped[invi].removeItem(itemStacks);
+            markChanged(wrapped[invi]);
             if (result.isEmpty()) {
                 break;
             }
@@ -134,6 +137,7 @@ public class MultiInventoryWrapper implements Inventory {
         HashMap<Integer, ItemStack> result = null;
         for (int i = 0; i < wrapped.length; i++) {
             result = wrapped[i].removeItemAnySlot(itemStacks);
+            markChanged(wrapped[i]);
             itemStacks = new ItemStack[result.size()];
             int index = 0;
             Iterator<Map.Entry<Integer, ItemStack>> eit = result.entrySet().iterator();
@@ -345,6 +349,12 @@ public class MultiInventoryWrapper implements Inventory {
     @Override
     public @Nullable Location getLocation() {
         return null;
+    }
+
+    private static void markChanged(Inventory inv) {
+        if (inv instanceof CraftInventoryDoubleChest doubleChest) {
+            doubleChest.getInventory().setChanged();
+        }
     }
 
     private static Inventory[] uniquify(List<Inventory> wrapped) {
