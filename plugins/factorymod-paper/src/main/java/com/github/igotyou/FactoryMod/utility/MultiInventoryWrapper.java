@@ -3,6 +3,7 @@ package com.github.igotyou.FactoryMod.utility;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.DoubleChest;
+import org.bukkit.craftbukkit.inventory.CraftInventory;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
@@ -99,6 +100,9 @@ public class MultiInventoryWrapper implements Inventory {
         HashMap<Integer, ItemStack> result = null;
         for (int invi = 0; invi < wrapped.length; invi++) {
             result = wrapped[invi].addItem(itemStacks);
+            if (wrapped[invi] instanceof CraftInventory inv) {
+                inv.getInventory().setChanged();
+            }
             itemStacks = new ItemStack[result.size()];
             int itemi = 0;
             Iterator<Map.Entry<Integer, ItemStack>> eit = result.entrySet().iterator();
@@ -115,6 +119,9 @@ public class MultiInventoryWrapper implements Inventory {
         HashMap<Integer, ItemStack> result = null;
         for (int invi = 0; invi < wrapped.length; invi++) {
             result = wrapped[invi].removeItem(itemStacks);
+            if (wrapped[invi] instanceof CraftInventory inv) {
+                inv.getInventory().setChanged();
+            }
             if (result.isEmpty()) {
                 break;
             }
@@ -134,6 +141,9 @@ public class MultiInventoryWrapper implements Inventory {
         HashMap<Integer, ItemStack> result = null;
         for (int i = 0; i < wrapped.length; i++) {
             result = wrapped[i].removeItemAnySlot(itemStacks);
+            if (wrapped[i] instanceof CraftInventory inv) {
+                inv.getInventory().setChanged();
+            }
             itemStacks = new ItemStack[result.size()];
             int index = 0;
             Iterator<Map.Entry<Integer, ItemStack>> eit = result.entrySet().iterator();
