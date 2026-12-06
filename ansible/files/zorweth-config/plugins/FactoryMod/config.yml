@@ -15,6 +15,10 @@ use_recipe_yamlidentifiers: true
 log_inventories: true
 force_include_default: true
 can_upgrade: true
+renames:
+  infused_fuel_generator:
+    oldName: Refined Fuel Generator
+    newName: infused fuel generator
 factories:
   blast_furnace:
     type: FCC
@@ -49,6 +53,7 @@ factories:
       - make_electrodes
       - make_lithium_ingot
       - make_basic_frames
+      - blast_make_infused_fuel
       - upgrade_to_zorweth_arc_furnace
       - repair_blast_furnace
   zorweth_arc_furnace:
@@ -98,38 +103,33 @@ factories:
       - make_hoverpack_transmitter
       - make_hoverpack
       - make_rail_cleaners
+      - make_generator_chassis
       - repair_manufacturing_plant
-  generator_chassis:
-    type: FCC
-    name: Generator Chassis
-    citadelBreakReduction: 1.0
-    setupcost:
-      essence:
-        v: 3839
-        ==: org.bukkit.inventory.ItemStack
-        type: ENDER_EYE
-        amount: 1
-        meta:
-          meta-type: UNSPECIFIC
-          ==: ItemMeta
-          display-name: Player Essence
-          lore:
-            - Activity reward used to fuel pearls
-    recipes:
-      - upgrade_to_crude_oil_generator
-      - upgrade_to_refined_fuel_generator
-      - repair_generator
   crude_oil_generator:
-    type: FCCUPGRADE
+    type: FCC
     name: Crude Oil Generator
     citadelBreakReduction: 1.0
+    setupcost:
+      generator_chassis:
+        custom-key: generator_chassis
+        amount: 1
+      basic_frame:
+        custom-key: basic_frame
+        amount: 1
     recipes:
       - build_crude_oil_generator
       - repair_generator
   refined_fuel_generator:
-    type: FCCUPGRADE
-    name: Refined Fuel Generator
+    type: FCC
+    name: Infused Fuel Generator
     citadelBreakReduction: 1.0
+    setupcost:
+      generator_chassis:
+        custom-key: generator_chassis
+        amount: 1
+      advanced_frame:
+        custom-key: advanced_frame
+        amount: 1
     recipes:
       - build_refined_fuel_generator
       - repair_generator
@@ -2178,57 +2178,34 @@ factories:
       - repair_copper_workshop_kit
 #RECIPES
 recipes:
-  repair_generator:
-    production_time: 4s
-    name: Repair Factory
-    type: REPAIR
-    health_gained: 10000
+  make_generator_chassis:
+    production_time: 1m
+    name: Make Generator Chassis
+    type: PRODUCTION
     input:
+      iron_block:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: IRON_BLOCK
+        amount: 16
+      lithium_ingot:
+        custom-key: lithium_ingot
+        amount: 8
       essence:
         v: 3839
         ==: org.bukkit.inventory.ItemStack
         type: ENDER_EYE
-        amount: 1
+        amount: 16
         meta:
           meta-type: UNSPECIFIC
           ==: ItemMeta
           display-name: Player Essence
           lore:
             - Activity reward used to fuel pearls
-  upgrade_to_crude_oil_generator:
-    production_time: 4s
-    name: Upgrade to Crude Oil Generator
-    type: UPGRADE
-    factory: Crude Oil Generator
-    input:
-      essence:
-        v: 3839
-        ==: org.bukkit.inventory.ItemStack
-        type: ENDER_EYE
+    output:
+      generator_chassis:
+        custom-key: generator_chassis
         amount: 1
-        meta:
-          meta-type: UNSPECIFIC
-          ==: ItemMeta
-          display-name: Player Essence
-          lore:
-            - Activity reward used to fuel pearls
-  upgrade_to_refined_fuel_generator:
-    production_time: 4s
-    name: Upgrade to Refined Fuel Generator
-    type: UPGRADE
-    factory: Refined Fuel Generator
-    input:
-      essence:
-        v: 3839
-        ==: org.bukkit.inventory.ItemStack
-        type: ENDER_EYE
-        amount: 1
-        meta:
-          meta-type: UNSPECIFIC
-          ==: ItemMeta
-          display-name: Player Essence
-          lore:
-            - Activity reward used to fuel pearls
   build_crude_oil_generator:
     production_time: 4s
     name: Build Crude Oil Generator
@@ -2236,23 +2213,37 @@ recipes:
     generator: crude_oil
     levelIntervalTicks: 15
     input:
-      essence:
+      basic_frame:
+        custom-key: basic_frame
+        amount: 12
+      redstone_block:
         v: 3839
         ==: org.bukkit.inventory.ItemStack
-        type: ENDER_EYE
-        amount: 1
-        meta:
-          meta-type: UNSPECIFIC
-          ==: ItemMeta
-          display-name: Player Essence
-          lore:
-            - Activity reward used to fuel pearls
+        type: REDSTONE_BLOCK
+        amount: 8
   build_refined_fuel_generator:
     production_time: 4s
-    name: Build Refined Fuel Generator
+    name: Build Infused Fuel Generator
     type: BUILD_GENERATOR
     generator: refined_fuel
     levelIntervalTicks: 15
+    input:
+      lithium_ingot:
+        custom-key: lithium_ingot
+        amount: 8
+      advanced_frame:
+        custom-key: advanced_frame
+        amount: 16
+      redstone_block:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: REDSTONE_BLOCK
+        amount: 24
+  repair_generator:
+    production_time: 4s
+    name: Repair Factory
+    type: REPAIR
+    health_gained: 10000
     input:
       essence:
         v: 3839
@@ -20392,7 +20383,7 @@ recipes:
         v: 3839
         ==: org.bukkit.inventory.ItemStack
         type: ENDER_EYE
-        amount: 16
+        amount: 12
         meta:
           meta-type: UNSPECIFIC
           ==: ItemMeta
@@ -20578,6 +20569,7 @@ recipes:
     production_time: 4s
     name: Upgrade to Zorweth Arc Furnace
     type: UPGRADE
+    allow_burning: false
     factory: Zorweth Arc Furnace
     input:
       essence:
@@ -20759,8 +20751,8 @@ recipes:
         custom-key: basic_frame
         amount: 8
   make_purified_aluminium:
-    production_time: 2m
-    fuel_consumption_intervall: 0.25s
+    production_time: 1m
+    fuel_consumption_intervall: 1t
     name: Make Purified Aluminium
     type: PRODUCTION
     allow_burning: false
@@ -20775,7 +20767,7 @@ recipes:
         ==: org.bukkit.inventory.ItemStack
         v: 3839
         type: QUARTZ
-        amount: 2
+        amount: 8
         meta:
           ==: ItemMeta
           meta-type: UNSPECIFIC
@@ -20785,7 +20777,7 @@ recipes:
     output:
       purified_aluminium:
         custom-key: purified_aluminium
-        amount: 32
+        amount: 24
   make_infused_fuel:
     production_time: 5m
     fuel_consumption_intervall: 16s
@@ -20795,12 +20787,12 @@ recipes:
     input:
       crude_oil:
         custom-key: crude_oil
-        amount: 48
+        amount: 96
       cryolite:
         ==: org.bukkit.inventory.ItemStack
         v: 3839
         type: QUARTZ
-        amount: 4
+        amount: 1
         meta:
           ==: ItemMeta
           meta-type: UNSPECIFIC
@@ -20810,7 +20802,31 @@ recipes:
     output:
       infused_fuel:
         custom-key: infused_fuel
-        amount: 16
+        amount: 32
+  blast_make_infused_fuel:
+    production_time: 10m
+    fuel_consumption_intervall: 16s
+    name: Make Infused Fuel
+    type: PRODUCTION
+    input:
+      crude_oil:
+        custom-key: crude_oil
+        amount: 96
+      cryolite:
+        ==: org.bukkit.inventory.ItemStack
+        v: 3839
+        type: QUARTZ
+        amount: 1
+        meta:
+          ==: ItemMeta
+          meta-type: UNSPECIFIC
+          display-name: Cryolite
+          lore:
+            - Rock found on Zorweth
+    output:
+      infused_fuel:
+        custom-key: infused_fuel
+        amount: 32
   make_advanced_frames:
     production_time: 30m
     fuel_consumption_intervall: 16s

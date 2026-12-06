@@ -12,6 +12,7 @@ import org.bukkit.inventory.meta.components.ToolComponent;
 import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.NotNull;
 import vg.civcraft.mc.civmodcore.inventory.CustomItem;
+import java.util.List;
 
 public final class ManufacturingMaterials {
 
@@ -23,6 +24,7 @@ public final class ManufacturingMaterials {
         register("lithium_ingot", "Lithium Ingot", "resin_brick");
         register("basic_frame", "Basic Frame", "iron_bars");
         register("advanced_frame", "Advanced Frame", "heavy_core");
+        register("generator_chassis", "Generator Chassis", "blast_furnace");
         register("purified_aluminium", "Purified Aluminium", "iron_nautilus_armor");
         register("argon_gas_canister", "Argon Gas Canister", "glass_bottle");
         registerLithiumPickaxe();
@@ -32,6 +34,9 @@ public final class ManufacturingMaterials {
         final ItemStack pickaxe = new ItemStack(Material.GOLDEN_PICKAXE);
         final Damageable meta = (Damageable) pickaxe.getItemMeta();
         meta.itemName(Component.text("Lithium-Tipped Pickaxe", NamedTextColor.AQUA));
+        meta.lore(List.of(
+            Component.text("Breaks obsidian faster,", NamedTextColor.WHITE),
+            Component.text("and otherwise equivalent to diamond", NamedTextColor.WHITE)));
         meta.setMaxDamage(600);
 
         final ToolComponent tool = meta.getTool();

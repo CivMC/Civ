@@ -17,28 +17,22 @@ public class RefinedFuelGenerator implements FuelGenerator {
     public static final Material TYPE = Material.BLAST_FURNACE;
     public static final String CUSTOM_ITEM = "refined_fuel_generator";
 
-    public static final int ELECTRICITY_UNITS_PER_FUEL = 256 * 10 * 20;
+    public static final int BASE_ELECTRICITY_UNITS_PER_FUEL = 64 * 5 * 10 * 20;
     private static final int POWER_CAP = 256 * 8;
     //public static final long WARMUP_MILLIS = 15 * 60 * 1000L;
     public static final long WARMUP_MILLIS = 15 * 1000L; // For testing
 
     private final UUID id;
+    private final int electricityUnitsPerFuel;
     private int fuelUnits;
     private long turnedOnAt;
     private final EnergyConsumption consumption = new EnergyConsumption();
 
-    public RefinedFuelGenerator(final @NotNull UUID id) {
-        this(id, 0);
-    }
-
-    public RefinedFuelGenerator(final @NotNull UUID id, final int fuelUnits) {
-        this(id, fuelUnits, 0);
-    }
-
-    public RefinedFuelGenerator(final @NotNull UUID id, final int fuelUnits, final long turnedOnAt) {
+    public RefinedFuelGenerator(final @NotNull UUID id, final int fuelUnits, final long turnedOnAt, final int electricityUnitsPerFuel) {
         this.id = id;
         this.fuelUnits = fuelUnits;
         this.turnedOnAt = turnedOnAt;
+        this.electricityUnitsPerFuel = electricityUnitsPerFuel;
     }
 
     @Override
@@ -75,7 +69,7 @@ public class RefinedFuelGenerator implements FuelGenerator {
 
     public static void registerCustomItem() {
         final ItemStack item = new ItemStack(TYPE);
-        item.editMeta(meta -> meta.itemName(Component.text("Refined Fuel Generator", NamedTextColor.AQUA)));
+        item.editMeta(meta -> meta.itemName(Component.text("Infused Fuel Generator", NamedTextColor.AQUA)));
         CustomItem.registerCustomItem(CUSTOM_ITEM, item);
     }
 
@@ -96,13 +90,13 @@ public class RefinedFuelGenerator implements FuelGenerator {
 
     @Override
     public int getElectricityUnitsPerFuel() {
-        return ELECTRICITY_UNITS_PER_FUEL;
+        return this.electricityUnitsPerFuel;
     }
 
     @Override
     public int addFuel(final int fuel) {
         final int accepted = Math.min(Math.max(0, fuel), getRemainingFuelCapacity());
-        this.fuelUnits += accepted * ELECTRICITY_UNITS_PER_FUEL;
+        this.fuelUnits += accepted * this.electricityUnitsPerFuel;
         return accepted;
     }
 
@@ -113,10 +107,10 @@ public class RefinedFuelGenerator implements FuelGenerator {
 
     @Override
     public boolean removeFuel(final int fuel) {
-        if (fuel < 0 || fuel > this.fuelUnits / ELECTRICITY_UNITS_PER_FUEL) {
+        if (fuel < 0 || fuel > this.fuelUnits / this.electricityUnitsPerFuel) {
             return false;
         }
-        this.fuelUnits -= fuel * ELECTRICITY_UNITS_PER_FUEL;
+        this.fuelUnits -= fuel * this.electricityUnitsPerFuel;
         if (this.fuelUnits == 0) {
             turnOff();
         }

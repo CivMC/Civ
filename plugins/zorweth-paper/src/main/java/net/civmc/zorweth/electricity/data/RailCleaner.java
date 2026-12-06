@@ -10,6 +10,7 @@ import vg.civcraft.mc.civmodcore.inventory.CustomItem;
 
 public final class RailCleaner implements ElectricNetworkComponent {
 
+    public static final int RANGE = 16;
     public static final String CUSTOM_ITEM = "rail_cleaner";
 
     private final UUID id;

@@ -16,29 +16,22 @@ public class OilGenerator implements FuelGenerator {
     public static final Material TYPE = Material.BLAST_FURNACE;
     public static final String CUSTOM_ITEM = "oil_generator";
 
-    // TODO make this higher on zorweth
-    private static final int ELECTRICITY_UNITS_PER_OIL = 64 * 10 * 20;
+    public static final int BASE_ELECTRICITY_UNITS_PER_OIL = 64 * 10 * 20;
     private static final int POWER_CAP = 64 * 8;
 //    public static final long WARMUP_MILLIS = 15 * 60 * 1000L;
     public static final long WARMUP_MILLIS = 15 * 1000L; // For testing
 
     private final UUID id;
+    private final int electricityUnitsPerOil;
     private int oilUnits;
     private long turnedOnAt;
     private final EnergyConsumption consumption = new EnergyConsumption();
 
-    public OilGenerator(final @NotNull UUID id) {
-        this(id, 0);
-    }
-
-    public OilGenerator(final @NotNull UUID id, final int oilUnits) {
-        this(id, oilUnits, 0);
-    }
-
-    public OilGenerator(final @NotNull UUID id, final int oilUnits, final long turnedOnAt) {
+    public OilGenerator(final @NotNull UUID id, final int oilUnits, final long turnedOnAt, final int electricityUnitsPerOil) {
         this.id = id;
         this.oilUnits = oilUnits;
         this.turnedOnAt = turnedOnAt;
+        this.electricityUnitsPerOil = electricityUnitsPerOil;
     }
 
     @Override
@@ -74,11 +67,10 @@ public class OilGenerator implements FuelGenerator {
     }
 
     public boolean removeOil(final int oil) {
-        final int units = oil * ELECTRICITY_UNITS_PER_OIL;
-        if (oil < 0 || this.oilUnits < units) {
+        if (oil < 0 || oil > this.oilUnits / this.electricityUnitsPerOil) {
             return false;
         }
-        this.oilUnits -= units;
+        this.oilUnits -= oil * this.electricityUnitsPerOil;
         if (this.oilUnits == 0) {
             turnOff();
         }
@@ -113,13 +105,13 @@ public class OilGenerator implements FuelGenerator {
 
     @Override
     public int getElectricityUnitsPerFuel() {
-        return ELECTRICITY_UNITS_PER_OIL;
+        return this.electricityUnitsPerOil;
     }
 
     @Override
     public int addFuel(final int fuel) {
         final int accepted = Math.min(Math.max(0, fuel), getRemainingFuelCapacity());
-        this.oilUnits += accepted * ELECTRICITY_UNITS_PER_OIL;
+        this.oilUnits += accepted * this.electricityUnitsPerOil;
         return accepted;
     }
 

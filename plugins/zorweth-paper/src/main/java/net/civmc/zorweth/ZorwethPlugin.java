@@ -35,6 +35,7 @@ import net.civmc.zorweth.electricity.ElectricityManager;
 import net.civmc.zorweth.electricity.ElectricityPermissions;
 import net.civmc.zorweth.electricity.GeneratorDefinition;
 import net.civmc.zorweth.electricity.data.ElectricityNode;
+import net.civmc.zorweth.electricity.data.FuelGenerator;
 import net.civmc.zorweth.electricity.data.HoverpackTransmitter;
 import net.civmc.zorweth.electricity.data.OilGenerator;
 import net.civmc.zorweth.electricity.data.RailCleaner;
@@ -183,7 +184,10 @@ public final class ZorwethPlugin extends JavaPlugin {
         final CommandManager commandManager = new CommandManager(this);
         commandManager.init();
         commandManager.registerCommand(new ElectricityCommand(this.electricityManager));
-        ElectricityDao dao = new ElectricityDao(getLogger(), dataSource, electricityManager);
+        final double powerMultiplier = loadPowerMultiplier();
+        final int electricityUnitsPerOil = (int) Math.round(OilGenerator.BASE_ELECTRICITY_UNITS_PER_OIL * powerMultiplier);
+        final int electricityUnitsPerRefinedFuel = (int) Math.round(RefinedFuelGenerator.BASE_ELECTRICITY_UNITS_PER_FUEL * powerMultiplier);
+        ElectricityDao dao = new ElectricityDao(getLogger(), dataSource, electricityManager, electricityUnitsPerOil, electricityUnitsPerRefinedFuel);
         dao.updateDatabase();
         this.chunkMetaView = ChunkMetaAPI.registerBlockBasedPlugin(this, () -> new ElectricityChunkData(false, dao), dao, false);
         final BlockProtector protector = new BlockProtector();
@@ -196,13 +200,13 @@ public final class ZorwethPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new PylonListener(this, this.electricityManager), this);
         this.railCleanerListener = new RailCleanerListener(this, this.electricityManager);
         getServer().getPluginManager().registerEvents(this.railCleanerListener, this);
-        loadGenerators();
+        loadGenerators(electricityUnitsPerOil, electricityUnitsPerRefinedFuel);
 
         getServer().getPluginManager().registerEvents(new FuelGeneratorListener(Objects.requireNonNull(this.getGeneratorDefinition("crude_oil")), OilGenerator.class, electricityManager), this);
         getServer().getPluginManager().registerEvents(new FuelGeneratorListener(Objects.requireNonNull(this.getGeneratorDefinition("refined_fuel")), RefinedFuelGenerator.class, electricityManager), this);
     }
 
-    private void loadGenerators() {
+    private void loadGenerators(final int electricityUnitsPerOil, final int electricityUnitsPerRefinedFuel) {
         final ConfigurationSection section = getConfig().getConfigurationSection("generators");
         if (section == null) {
             return;
@@ -233,9 +237,9 @@ public final class ZorwethPlugin extends JavaPlugin {
 
                 Supplier<? extends ElectricGenerator> supplier;
                 if (key.equals("crude_oil")) {
-                    supplier = () -> new OilGenerator(UUID.randomUUID());
+                    supplier = () -> new OilGenerator(UUID.randomUUID(), 0, 0, electricityUnitsPerOil);
                 } else if (key.equals("refined_fuel")) {
-                    supplier = () -> new RefinedFuelGenerator(UUID.randomUUID());
+                    supplier = () -> new RefinedFuelGenerator(UUID.randomUUID(), 0, 0, electricityUnitsPerRefinedFuel);
                 } else {
                     throw new IllegalArgumentException("Unknown generator: " + key);
                 }
@@ -381,6 +385,17 @@ public final class ZorwethPlugin extends JavaPlugin {
         this.researchDisableProgressUntil = getConfig().getLong("research.disable-progress-until", 0L);
         this.mechanicsEnabled = getConfig().getBoolean("mechanics.enabled", false);
         this.mechanicsWorld = getConfig().getString("mechanics.world");
+    }
+
+    private double loadPowerMultiplier() {
+        final double multiplier = getConfig().getDouble("power-multiplier", 1.0);
+        final long oilUnits = Math.round(OilGenerator.BASE_ELECTRICITY_UNITS_PER_OIL * multiplier);
+        final long refinedFuelUnits = Math.round(RefinedFuelGenerator.BASE_ELECTRICITY_UNITS_PER_FUEL * multiplier);
+        if (oilUnits < 1 || refinedFuelUnits > Integer.MAX_VALUE / FuelGenerator.MAX_FUEL_ITEMS) {
+            getLogger().warning("Invalid power-multiplier, using 1.0");
+            return 1.0;
+        }
+        return multiplier;
     }
 
     private int loadPositiveInt(final String path, final int defaultValue) {

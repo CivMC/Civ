@@ -20,13 +20,16 @@ public final class OilGeneratorStorage extends ComponentStorage<OilGenerator> {
     private static final Field<Integer> OIL = DSL.field(DSL.name("electricity_oil_generators", "oil"), Integer.class);
     private static final Field<Long> TURNED_ON_AT = DSL.field(DSL.name("electricity_oil_generators", "turned_on_at"), Long.class);
 
-    public OilGeneratorStorage() {
+    private final int electricityUnitsPerOil;
+
+    public OilGeneratorStorage(final int electricityUnitsPerOil) {
         super("oil_generator", OilGenerator.class);
+        this.electricityUnitsPerOil = electricityUnitsPerOil;
     }
 
     @Override
     public void registerMigrations(final @NotNull Migrator migrator) {
-        migrator.registerMigration("electricity_oil_generator", 1, """
+        migrator.registerMigration("electricity", 3, """
             CREATE TABLE IF NOT EXISTS electricity_oil_generators (
                 uuid CHAR(36) NOT NULL,
                 oil INT NOT NULL,
@@ -55,7 +58,7 @@ public final class OilGeneratorStorage extends ComponentStorage<OilGenerator> {
         if (turnedOnAt == null) {
             throw new DataAccessException("Missing oil generator switch state for " + id);
         }
-        return new OilGenerator(id, oil, turnedOnAt);
+        return new OilGenerator(id, oil, turnedOnAt, this.electricityUnitsPerOil);
     }
 
     @Override

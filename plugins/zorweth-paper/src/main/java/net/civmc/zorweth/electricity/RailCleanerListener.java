@@ -5,6 +5,7 @@ import java.util.Iterator;
 import java.util.Map;
 import net.civmc.zorweth.ZorwethPlugin;
 import net.civmc.zorweth.electricity.data.ElectricityNode;
+import net.civmc.zorweth.electricity.data.RailCleaner;
 import org.bukkit.Effect;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -24,7 +25,6 @@ import org.jetbrains.annotations.Nullable;
 
 public final class RailCleanerListener implements Listener {
 
-    private static final int RANGE = 16;
     private static final int POWER_PER_TICK = 1; // TODO review this
     private static final int CLEANING_TICKS = 5 * 20;
 
@@ -81,7 +81,7 @@ public final class RailCleanerListener implements Listener {
         if (previousStage(copper.getType()) == null || this.cleaning.containsKey(copper)) {
             return;
         }
-        for (final ElectricityNode cleaner : this.electricityManager.getRailCleaners(copper.getLocation(), RANGE)) {
+        for (final ElectricityNode cleaner : this.electricityManager.getRailCleaners(copper.getLocation(), RailCleaner.RANGE)) {
             final ElectricityNetwork network = this.electricityManager.getNetwork(cleaner);
             if (network == null) {
                 continue;

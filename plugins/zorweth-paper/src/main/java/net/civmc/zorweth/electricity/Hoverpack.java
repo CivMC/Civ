@@ -58,6 +58,7 @@ public final class Hoverpack implements Listener {
         final ItemStack item = new ItemStack(Material.LEATHER_CHESTPLATE);
         item.editMeta(LeatherArmorMeta.class, meta -> {
             meta.itemName(Component.text("Hoverpack", NamedTextColor.AQUA));
+            meta.lore(List.of(Component.text("Allows flight near a hoverpack transmitter at 33% speed", NamedTextColor.WHITE)));
             meta.setColor(Color.fromRGB(0x56999C));
             meta.setEnchantmentGlintOverride(true);
             meta.setUnbreakable(true);

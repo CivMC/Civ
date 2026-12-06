@@ -44,14 +44,6 @@ import vg.civcraft.mc.civmodcore.world.locations.chunkmeta.block.simple.SimpleSt
 
 public class ElectricityDao extends SimpleStorageEngine<ElectricityNode> {
 
-    private static final List<ComponentStorage<?>> COMPONENT_TYPES = List.of(
-        new EmptyStorage<>("connector", ElectricConnector.class, ElectricConnector::new),
-        new EmptyStorage<>("pylon", ElectricPylon.class, ElectricPylon::new),
-        new EmptyStorage<>("hoverpack_transmitter", HoverpackTransmitter.class, HoverpackTransmitter::new),
-        new EmptyStorage<>("rail_cleaner", RailCleaner.class, RailCleaner::new),
-        new OilGeneratorStorage(),
-        new RefinedGeneratorStorage());
-
     private static final Table<Record> NODES = DSL.table(DSL.name("electricity_nodes"));
     private static final Field<String> ID = DSL.field(DSL.name("electricity_nodes", "uuid"), String.class);
     private static final Field<Integer> CHUNK_X = DSL.field(DSL.name("electricity_nodes", "chunk_x"), Integer.class);
@@ -65,12 +57,22 @@ public class ElectricityDao extends SimpleStorageEngine<ElectricityNode> {
 
     private final ElectricityManager manager;
     private final DataSource db;
+    private final List<ComponentStorage<?>> componentTypes;
 
-    public ElectricityDao(final @NotNull Logger logger, final @NotNull DataSource source, ElectricityManager manager) {
+    public ElectricityDao(final @NotNull Logger logger, final @NotNull DataSource source,
+                          final @NotNull ElectricityManager manager, final int electricityUnitsPerOil,
+                          final int electricityUnitsPerRefinedFuel) {
         super(logger);
 
         this.db = source;
         this.manager = manager;
+        this.componentTypes = List.of(
+            new EmptyStorage<>("connector", ElectricConnector.class, ElectricConnector::new),
+            new EmptyStorage<>("pylon", ElectricPylon.class, ElectricPylon::new),
+            new EmptyStorage<>("hoverpack_transmitter", HoverpackTransmitter.class, HoverpackTransmitter::new),
+            new EmptyStorage<>("rail_cleaner", RailCleaner.class, RailCleaner::new),
+            new OilGeneratorStorage(electricityUnitsPerOil),
+            new RefinedGeneratorStorage(electricityUnitsPerRefinedFuel));
     }
 
     @Override
@@ -111,7 +113,7 @@ public class ElectricityDao extends SimpleStorageEngine<ElectricityNode> {
                 CONSTRAINT electricity_node_location UNIQUE (chunk_x, chunk_z, x_offset, y, z_offset, world_id)
             ) ENGINE=InnoDB
             """);
-        for (final ComponentStorage<?> storage : COMPONENT_TYPES) {
+        for (final ComponentStorage<?> storage : this.componentTypes) {
             storage.registerMigrations(migrator);
         }
         try (final Connection connection = db.getConnection()) {
@@ -195,7 +197,7 @@ public class ElectricityDao extends SimpleStorageEngine<ElectricityNode> {
             query.addSelect(ID, X_OFFSET, Y, Z_OFFSET, COMPONENT_TYPE, GROUP);
             query.addFrom(NODES);
             query.addConditions(CHUNK_X.eq(coord.getX()).and(CHUNK_Z.eq(coord.getZ())).and(WORLD_ID.eq(coord.getWorldID())));
-            for (final ComponentStorage<?> storage : COMPONENT_TYPES) {
+            for (final ComponentStorage<?> storage : this.componentTypes) {
                 storage.join(query, ID);
             }
             for (final Record record : query.fetch()) {
@@ -224,8 +226,8 @@ public class ElectricityDao extends SimpleStorageEngine<ElectricityNode> {
         });
     }
 
-    private static @NotNull ComponentStorage<?> componentStorage(final @NotNull ElectricNetworkComponent component) {
-        for (final ComponentStorage<?> storage : COMPONENT_TYPES) {
+    private @NotNull ComponentStorage<?> componentStorage(final @NotNull ElectricNetworkComponent component) {
+        for (final ComponentStorage<?> storage : this.componentTypes) {
             if (storage.getComponentClass().isInstance(component)) {
                 return storage;
             }
@@ -233,8 +235,8 @@ public class ElectricityDao extends SimpleStorageEngine<ElectricityNode> {
         throw new IllegalArgumentException("Unsupported electricity component: " + component.getClass().getName());
     }
 
-    private static @NotNull ComponentStorage<?> componentStorage(final @NotNull String type) {
-        for (final ComponentStorage<?> storage : COMPONENT_TYPES) {
+    private @NotNull ComponentStorage<?> componentStorage(final @NotNull String type) {
+        for (final ComponentStorage<?> storage : this.componentTypes) {
             if (storage.getType().equals(type)) {
                 return storage;
             }

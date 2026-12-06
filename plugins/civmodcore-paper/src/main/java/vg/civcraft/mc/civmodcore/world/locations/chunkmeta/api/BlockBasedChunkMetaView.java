@@ -48,7 +48,11 @@ public class BlockBasedChunkMetaView<T extends BlockBasedChunkMeta<D, S>, D exte
 
     private void loadAll() {
         for (XZWCoord coord : storageEngine.getAllDataChunks()) {
-            T meta = getOrCreateChunkMeta(worldIdManager.getWorldByInternalID(coord.getWorldID()), coord.getX(), coord.getZ());
+            World worldByInternalID = worldIdManager.getWorldByInternalID(coord.getWorldID());
+            if (worldByInternalID == null) {
+                continue;
+            }
+            T meta = getOrCreateChunkMeta(worldByInternalID, coord.getX(), coord.getZ());
             meta.populate(); // TODO bulk load
         }
     }

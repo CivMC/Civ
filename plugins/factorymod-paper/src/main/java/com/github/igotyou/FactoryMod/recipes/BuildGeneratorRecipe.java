@@ -12,6 +12,7 @@ import net.civmc.zorweth.ZorwethPlugin;
 import net.civmc.zorweth.electricity.GeneratorDefinition;
 import net.civmc.zorweth.electricity.data.ElectricityNode;
 import net.civmc.zorweth.electricity.data.OilGenerator;
+import net.civmc.zorweth.oxygen.OxygenManager;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -96,7 +97,8 @@ public class BuildGeneratorRecipe extends InputRecipe {
             drawArea(fccf);
             return new EffectFeasibility(false, "build requires clear area");
         }
-        if (!JavaPlugin.getPlugin(ZorwethPlugin.class).getOxygenManager().hasOxygen(generatorLocation.getBlock().getBiome())) {
+        OxygenManager oxygenMan = JavaPlugin.getPlugin(ZorwethPlugin.class).getOxygenManager();
+        if (oxygenMan != null && !oxygenMan.hasOxygen(generatorLocation.getBlock().getBiome())) {
             return new EffectFeasibility(false, "area has no oxygen");
         }
 
@@ -260,7 +262,7 @@ public class BuildGeneratorRecipe extends InputRecipe {
                         }
                         final Location location = northWestOrigin.getLocation().add(
                             getBoundaryOffset(width, this.width - 1),
-                            height,
+                            getBoundaryOffset(height, this.height - 1),
                             getBoundaryOffset(depth, this.depth - 1)
                         );
                         world.spawnParticle(Particle.DUST, location, 1, RED_DUST);

@@ -8,6 +8,7 @@ world-radius: 9850
 rocket-centre-x: 0
 rocket-centre-z: 0
 delta-v-meters-per-second: 10000
+power-multiplier: 1
 
 generators:
   crude_oil:
@@ -15,7 +16,7 @@ generators:
     file: crude_oil_generator.schem
     offset: [2, 0, 6]
   refined_fuel:
-    name: Refined Fuel Generator
+    name: Infused Fuel Generator
     file: refined_fuel_generator.schem
     offset: [4, 0, 4]
 

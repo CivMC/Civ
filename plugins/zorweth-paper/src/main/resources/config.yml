@@ -8,6 +8,9 @@ pioneer-end-timestamp: 0
 world-radius: 10000
 delta-v-meters-per-second: 10000
 
+# Scales the electricity gained from each item of crude oil or infused fuel.
+power-multiplier: 1
+
 # Offsets are relative to each schematic's minimum corner. Set these to the generator block.
 generators:
   crude_oil:
@@ -15,7 +18,7 @@ generators:
     file: crude_oil_generator.schem
     offset: [0, 0, 0]
   refined_fuel:
-    name: Refined Fuel Generator
+    name: Infused Fuel Generator
     file: refined_fuel_generator.schem
     offset: [0, 0, 0]
 

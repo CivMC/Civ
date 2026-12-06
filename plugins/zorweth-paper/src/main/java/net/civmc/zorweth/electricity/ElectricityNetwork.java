@@ -7,12 +7,16 @@ import java.util.Map;
 import java.util.SequencedMap;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.civmc.zorweth.electricity.data.ElectricGenerator;
 import net.civmc.zorweth.electricity.data.ElectricityNode;
 import org.jetbrains.annotations.NotNull;
 
 public class ElectricityNetwork {
 
+    private static final AtomicInteger NEXT_ID = new AtomicInteger();
+
+    private final int id = NEXT_ID.incrementAndGet();
     private final SequencedMap<ElectricGenerator, ElectricityNode> generators = new TreeMap<>(Comparator.comparingInt(ElectricGenerator::getElectricityAvailable).thenComparing(ElectricGenerator::getId));
     private final Set<ElectricityNode> nodes = new HashSet<>();
 
@@ -104,6 +108,10 @@ public class ElectricityNetwork {
         }
 
         return false;
+    }
+
+    public int getId() {
+        return this.id;
     }
 
     public Set<ElectricityNode> getNodes() {

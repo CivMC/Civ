@@ -20,13 +20,16 @@ public final class RefinedGeneratorStorage extends ComponentStorage<RefinedFuelG
     private static final Field<Integer> FUEL = DSL.field(DSL.name("electricity_refined_generators", "fuel"), Integer.class);
     private static final Field<Long> TURNED_ON_AT = DSL.field(DSL.name("electricity_refined_generators", "turned_on_at"), Long.class);
 
-    public RefinedGeneratorStorage() {
+    private final int electricityUnitsPerFuel;
+
+    public RefinedGeneratorStorage(final int electricityUnitsPerFuel) {
         super("refined_generator", RefinedFuelGenerator.class);
+        this.electricityUnitsPerFuel = electricityUnitsPerFuel;
     }
 
     @Override
     public void registerMigrations(final @NotNull Migrator migrator) {
-        migrator.registerMigration("electricity_refined_generator", 1, """
+        migrator.registerMigration("electricity", 2, """
             CREATE TABLE IF NOT EXISTS electricity_refined_generators (
                 uuid CHAR(36) NOT NULL,
                 fuel INT NOT NULL,
@@ -55,7 +58,7 @@ public final class RefinedGeneratorStorage extends ComponentStorage<RefinedFuelG
         if (turnedOnAt == null) {
             throw new DataAccessException("Missing oil generator switch state for " + id);
         }
-        return new RefinedFuelGenerator(id, fuel, turnedOnAt);
+        return new RefinedFuelGenerator(id, fuel, turnedOnAt, this.electricityUnitsPerFuel);
     }
 
     @Override
