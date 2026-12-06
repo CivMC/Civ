@@ -22,10 +22,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
-import org.bukkit.Tag;
 import org.bukkit.block.Block;
-import org.bukkit.block.BlockFace;
-import org.bukkit.block.data.type.WallSign;
+import org.bukkit.block.data.Directional;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
@@ -81,11 +79,10 @@ public final class ItemExchangeListener implements Listener {
         if (!WorldUtils.isValidBlock(clicked)) {
             return;
         }
-        // Allow an interaction to pass through a sign attached to a shop
-        if (Tag.WALL_SIGNS.isTagged(clicked.getType())) {
-            WallSign sign = (WallSign) clicked.getBlockData();
-            BlockFace attached = sign.getFacing().getOppositeFace();
-            clicked = clicked.getRelative(attached);
+        // Allow an interaction to pass through a block attached to a shop, such as a sign
+        if (ItemExchangeConfig.hasPassthroughBlock(clicked.getType())
+            && clicked.getBlockData() instanceof Directional directional) {
+            clicked = clicked.getRelative(directional.getFacing().getOppositeFace());
         }
         // Block must be a supported block type
         if (!ItemExchangeConfig.canBeInteractedWith(clicked.getType())) {
