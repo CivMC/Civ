@@ -2,6 +2,7 @@ package com.programmerdan.minecraft.simpleadminhacks.hacks.basic;
 
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.BukkitCommandCompletionContext;
+import co.aikar.commands.CommandCompletions;
 import co.aikar.commands.InvalidCommandArgument;
 import co.aikar.commands.annotation.CommandAlias;
 import co.aikar.commands.annotation.CommandCompletion;
@@ -15,10 +16,8 @@ import com.programmerdan.minecraft.simpleadminhacks.framework.BasicHack;
 import com.programmerdan.minecraft.simpleadminhacks.framework.BasicHackConfig;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.apache.commons.lang3.StringUtils;
@@ -32,6 +31,7 @@ import org.bukkit.event.server.PluginDisableEvent;
 import org.bukkit.event.server.PluginEnableEvent;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.RegisteredListener;
+import org.jetbrains.annotations.NotNull;
 import vg.civcraft.mc.civmodcore.commands.CommandManager;
 
 public final class EventHandlerList extends BasicHack {
@@ -46,6 +46,11 @@ public final class EventHandlerList extends BasicHack {
             @Override
             public void registerCommands() {
                 registerCommand(new HandlersCommand(handlers));
+            }
+            @Override
+            public void registerCompletions(@NotNull CommandCompletions<BukkitCommandCompletionContext> completions) {
+                super.registerCompletions(completions);
+                completions.registerCompletion("handlers", (_) -> handlers.getHandlerCache().keySet().stream().map(Class::getName).toList());
             }
         };
     }
@@ -99,18 +104,6 @@ public final class EventHandlerList extends BasicHack {
                 }
             }
             sender.sendMessage(ChatColor.AQUA + "End of handlers.");
-        }
-
-        public List<String> tabCompleteEvents(final BukkitCommandCompletionContext context) {
-            final List<String> results = new ArrayList<>();
-            for (final Class<? extends Event> clazz : this.handlers.getHandlerCache().keySet()) {
-                final String path = clazz.getName();
-                if (!StringUtils.startsWith(path, context.getInput())) {
-                    continue;
-                }
-                results.add(path);
-            }
-            return results;
         }
 
     }
