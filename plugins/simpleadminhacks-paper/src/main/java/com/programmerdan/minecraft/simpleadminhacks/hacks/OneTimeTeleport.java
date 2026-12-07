@@ -256,7 +256,7 @@ public final class OneTimeTeleport extends SimpleHack<OneTimeTeleportConfig> imp
             }
         }
 
-        public static final String REQUESTS_TAB_COMPLETE = "sah_ott_requests";
+        public static final String REQUESTS_TAB_COMPLETE = "@sah_ott_requests";
         public List<String> getRequestsToMe(
             final @NotNull BukkitCommandCompletionContext context
         ) {
