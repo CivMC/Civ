@@ -83,7 +83,7 @@ public final class PlayerStatistics extends BasicHack {
         @CommandAlias(StatsCommand.ALIAS)
         @Description("Sets the statistic for a player.")
         @Syntax("<player> <statistic> <value>")
-        @CommandCompletion("@players @stats @nothing")
+        @CommandCompletion("@players * @nothing")
         public void setPlayerStatistic(final CommandSender sender,
                                        final String playerName,
                                        final Statistic statistic,
