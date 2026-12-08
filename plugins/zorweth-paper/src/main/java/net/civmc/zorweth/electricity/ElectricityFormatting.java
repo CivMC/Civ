@@ -18,7 +18,7 @@ public final class ElectricityFormatting {
     }
 
     private static @NotNull String format(final long value, final @NotNull String unit) {
-        if (value > -1000 && value < 1000) {
+        if (value >= -10_000 && value <= 10_000) {
             return value + " " + unit;
         }
         return BigDecimal.valueOf(value, 3).setScale(2, RoundingMode.HALF_UP)

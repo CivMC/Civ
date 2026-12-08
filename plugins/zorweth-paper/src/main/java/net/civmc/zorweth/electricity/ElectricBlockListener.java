@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import net.civmc.zorweth.ZorwethPlugin;
+import net.civmc.zorweth.electricity.data.ElectricCapacitor;
 import net.civmc.zorweth.electricity.data.ElectricConnector;
 import net.civmc.zorweth.electricity.data.ElectricNetworkComponent;
 import net.civmc.zorweth.electricity.data.ElectricPylon;
@@ -16,11 +17,14 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.block.Block;
+import org.bukkit.block.data.Directional;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.BlockRedstoneEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import vg.civcraft.mc.citadel.Citadel;
@@ -43,6 +47,8 @@ public final class ElectricBlockListener implements Listener {
         NODES_CUSTOM_ITEM.put(ElectricPylon.class, ElectricPylon.CUSTOM_ITEM);
         CUSTOM_ITEM_NODES.put(ElectricConnector.CUSTOM_ITEM, () -> new ElectricConnector(UUID.randomUUID()));
         NODES_CUSTOM_ITEM.put(ElectricConnector.class, ElectricConnector.CUSTOM_ITEM);
+        CUSTOM_ITEM_NODES.put(ElectricCapacitor.CUSTOM_ITEM, () -> new ElectricCapacitor(UUID.randomUUID()));
+        NODES_CUSTOM_ITEM.put(ElectricCapacitor.class, ElectricCapacitor.CUSTOM_ITEM);
         CUSTOM_ITEM_NODES.put(HoverpackTransmitter.CUSTOM_ITEM, () -> new HoverpackTransmitter(UUID.randomUUID()));
         NODES_CUSTOM_ITEM.put(HoverpackTransmitter.class, HoverpackTransmitter.CUSTOM_ITEM);
         CUSTOM_ITEM_NODES.put(RailCleaner.CUSTOM_ITEM, () -> new RailCleaner(UUID.randomUUID()));
@@ -68,6 +74,13 @@ public final class ElectricBlockListener implements Listener {
         }
         CreateNode createNode = CUSTOM_ITEM_NODES.get(key);
         if (createNode == null) {
+            return;
+        }
+        if (ElectricCapacitor.CUSTOM_ITEM.equals(key)
+            && event.getBlockPlaced().getBlockData() instanceof Directional observer
+            && observer.getFacing().getModY() != 0) {
+            event.setCancelled(true);
+            event.getPlayer().sendMessage(Component.text("Place the capacitor facing sideways.", NamedTextColor.RED));
             return;
         }
         final BlockDataObjectLoadStatus<SimpleDataObject> status =
@@ -135,6 +148,7 @@ public final class ElectricBlockListener implements Listener {
         if (node == null || Objects.equals(node.getGroup(), group)) {
             return;
         }
+        manager.invalidateCapacitorLinks(node);
         manager.removeNode(node);
         node.setGroup(group);
         manager.addNode(node);
@@ -142,7 +156,15 @@ public final class ElectricBlockListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBreak(final @NotNull BlockBreakEvent event) {
-        if (getNode(event.getBlock().getLocation()) != null) {
+        final Block block = event.getBlock();
+        final ElectricityNode node = getNode(block.getLocation());
+        if (node != null) {
+            if (node.getComponent() instanceof ElectricCapacitor
+                && plugin.getElectricityManager().hasMountedConnector(block)) {
+                event.setCancelled(true);
+                event.getPlayer().sendMessage(Component.text("Remove the Electric Connectors first.", NamedTextColor.RED));
+                return;
+            }
             event.setDropItems(false);
         }
     }
@@ -154,6 +176,7 @@ public final class ElectricBlockListener implements Listener {
             return;
         }
         ElectricNetworkComponent component = node.getComponent();
+        plugin.getElectricityManager().invalidateCapacitorLinks(node);
         plugin.getChunkMetaView().remove(node);
         plugin.getElectricityManager().removeNode(node);
         String item = NODES_CUSTOM_ITEM.get(component.getClass());
@@ -163,6 +186,16 @@ public final class ElectricBlockListener implements Listener {
         if (event.getPlayer().getGameMode() != GameMode.CREATIVE) {
             event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation().add(0.5, 0.5, 0.5),
                 CustomItem.getCustomItem(item));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onCapacitorRedstone(final @NotNull BlockRedstoneEvent event) {
+        if (event.getNewCurrent() > 0 && event.getBlock().getType() == ElectricCapacitor.TYPE) {
+            final ElectricityNode node = getNode(event.getBlock().getLocation());
+            if (node != null && node.getComponent() instanceof ElectricCapacitor) {
+                event.setNewCurrent(0);
+            }
         }
     }
 

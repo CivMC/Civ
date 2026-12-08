@@ -18,6 +18,7 @@ import net.civmc.zorweth.electricity.data.ElectricPylon;
 import net.civmc.zorweth.electricity.data.ElectricityNode;
 import net.civmc.zorweth.electricity.data.HoverpackTransmitter;
 import net.civmc.zorweth.electricity.data.RailCleaner;
+import net.civmc.zorweth.electricity.storage.CapacitorStorage;
 import net.civmc.zorweth.electricity.storage.ComponentStorage;
 import net.civmc.zorweth.electricity.storage.EmptyStorage;
 import net.civmc.zorweth.electricity.storage.OilGeneratorStorage;
@@ -72,7 +73,8 @@ public class ElectricityDao extends SimpleStorageEngine<ElectricityNode> {
             new EmptyStorage<>("hoverpack_transmitter", HoverpackTransmitter.class, HoverpackTransmitter::new),
             new EmptyStorage<>("rail_cleaner", RailCleaner.class, RailCleaner::new),
             new OilGeneratorStorage(electricityUnitsPerOil),
-            new RefinedGeneratorStorage(electricityUnitsPerRefinedFuel));
+            new RefinedGeneratorStorage(electricityUnitsPerRefinedFuel),
+            new CapacitorStorage());
     }
 
     @Override

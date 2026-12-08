@@ -100,6 +100,7 @@ factories:
     recipes:
       - make_electricity_pylons
       - make_electricity_connectors
+      - make_electricity_capacitor
       - make_hoverpack_transmitter
       - make_hoverpack
       - make_rail_cleaners
@@ -20898,6 +20899,24 @@ recipes:
       electricity_connector:
         custom-key: electricity_connector
         amount: 2
+  make_electricity_capacitor:
+    production_time: 1m
+    name: Make Electric Capacitor
+    type: PRODUCTION
+    input:
+      purified_aluminium:
+        custom-key: purified_aluminium
+        amount: 2
+      electrode:
+        custom-key: electrode
+        amount: 4
+      lithium_ingot:
+        custom-key: lithium_ingot
+        amount: 8
+    output:
+      electricity_capacitor:
+        custom-key: electricity_capacitor
+        amount: 1
   make_hoverpack_transmitter:
     production_time: 1m
     name: Make Hoverpack Transmitter

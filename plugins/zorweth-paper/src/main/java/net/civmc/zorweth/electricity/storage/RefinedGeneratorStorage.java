@@ -2,7 +2,7 @@ package net.civmc.zorweth.electricity.storage;
 
 import java.util.UUID;
 import net.civmc.nameapi.Migrator;
-import net.civmc.zorweth.electricity.data.RefinedFuelGenerator;
+import net.civmc.zorweth.electricity.data.InfusedFuelGenerator;
 import org.jetbrains.annotations.NotNull;
 import org.jooq.DSLContext;
 import org.jooq.Field;
@@ -13,7 +13,7 @@ import org.jooq.Table;
 import org.jooq.exception.DataAccessException;
 import org.jooq.impl.DSL;
 
-public final class RefinedGeneratorStorage extends ComponentStorage<RefinedFuelGenerator> {
+public final class RefinedGeneratorStorage extends ComponentStorage<InfusedFuelGenerator> {
 
     private static final Table<Record> TABLE = DSL.table(DSL.name("electricity_refined_generators"));
     private static final Field<String> ID = DSL.field(DSL.name("electricity_refined_generators", "uuid"), String.class);
@@ -23,7 +23,7 @@ public final class RefinedGeneratorStorage extends ComponentStorage<RefinedFuelG
     private final int electricityUnitsPerFuel;
 
     public RefinedGeneratorStorage(final int electricityUnitsPerFuel) {
-        super("refined_generator", RefinedFuelGenerator.class);
+        super("refined_generator", InfusedFuelGenerator.class);
         this.electricityUnitsPerFuel = electricityUnitsPerFuel;
     }
 
@@ -49,7 +49,7 @@ public final class RefinedGeneratorStorage extends ComponentStorage<RefinedFuelG
     }
 
     @Override
-    public @NotNull RefinedFuelGenerator read(final @NotNull UUID id, final @NotNull Record record) {
+    public @NotNull InfusedFuelGenerator read(final @NotNull UUID id, final @NotNull Record record) {
         final Integer fuel = record.get(FUEL);
         if (fuel == null) {
             throw new DataAccessException("Missing oil generator data for " + id);
@@ -58,11 +58,11 @@ public final class RefinedGeneratorStorage extends ComponentStorage<RefinedFuelG
         if (turnedOnAt == null) {
             throw new DataAccessException("Missing oil generator switch state for " + id);
         }
-        return new RefinedFuelGenerator(id, fuel, turnedOnAt, this.electricityUnitsPerFuel);
+        return new InfusedFuelGenerator(id, fuel, turnedOnAt, this.electricityUnitsPerFuel);
     }
 
     @Override
-    protected void insertComponent(final @NotNull DSLContext context, final @NotNull RefinedFuelGenerator component) {
+    protected void insertComponent(final @NotNull DSLContext context, final @NotNull InfusedFuelGenerator component) {
         context.insertInto(TABLE)
             .set(ID, component.getId().toString())
             .set(FUEL, component.getStoredEnergyJoules())
@@ -71,7 +71,7 @@ public final class RefinedGeneratorStorage extends ComponentStorage<RefinedFuelG
     }
 
     @Override
-    protected void updateComponent(final @NotNull DSLContext context, final @NotNull RefinedFuelGenerator component) {
+    protected void updateComponent(final @NotNull DSLContext context, final @NotNull InfusedFuelGenerator component) {
         context.update(TABLE)
             .set(FUEL, component.getStoredEnergyJoules())
             .set(TURNED_ON_AT, component.getTurnedOnAt())

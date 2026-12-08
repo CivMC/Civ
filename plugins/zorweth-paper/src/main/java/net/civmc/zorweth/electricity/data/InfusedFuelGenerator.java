@@ -12,14 +12,14 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import vg.civcraft.mc.civmodcore.inventory.CustomItem;
 
-public class RefinedFuelGenerator implements FuelGenerator {
+public class InfusedFuelGenerator implements FuelGenerator {
 
     public static final Material TYPE = Material.BLAST_FURNACE;
-    public static final String CUSTOM_ITEM = "refined_fuel_generator";
+    public static final String CUSTOM_ITEM = "infused_fuel_generator";
 
     public static final int BASE_ELECTRICITY_UNITS_PER_FUEL = 64 * 5 * 10 * 20;
     private static final int POWER_CAP = 256 * 8;
-    private static final int IDLE_BURN_WATTS = 128; // Placeholder balance value
+    private static final int IDLE_BURN_WATTS = 4;
     //public static final long WARMUP_MILLIS = 15 * 60 * 1000L;
     public static final long WARMUP_MILLIS = 15 * 1000L; // For testing
 
@@ -29,7 +29,7 @@ public class RefinedFuelGenerator implements FuelGenerator {
     private long turnedOnAt;
     private final EnergyConsumption consumption = new EnergyConsumption();
 
-    public RefinedFuelGenerator(final @NotNull UUID id, final int fuelUnits, final long turnedOnAt, final int electricityUnitsPerFuel) {
+    public InfusedFuelGenerator(final @NotNull UUID id, final int fuelUnits, final long turnedOnAt, final int electricityUnitsPerFuel) {
         this.id = id;
         this.fuelUnits = fuelUnits;
         this.turnedOnAt = turnedOnAt;
@@ -172,7 +172,7 @@ public class RefinedFuelGenerator implements FuelGenerator {
 
     @Override
     public boolean equals(final @Nullable Object obj) {
-        return obj instanceof RefinedFuelGenerator generator && Objects.equals(generator.id, this.id);
+        return obj instanceof InfusedFuelGenerator generator && Objects.equals(generator.id, this.id);
     }
 
     @Override

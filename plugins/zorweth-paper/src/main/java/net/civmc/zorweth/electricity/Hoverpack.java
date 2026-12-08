@@ -41,14 +41,14 @@ public final class Hoverpack implements Listener {
     private static final float FLY_SPEED = 0.033f;
     private static final float DEFAULT_FLY_SPEED = 0.1f;
     private final int TICK_PERIOD = 10;
-    private static final int MAX_BATTERY_TICKS = 80;
+    private static final int BATTERY_CAPACITY_JOULES = 10_000;
 
     private final Map<UUID, FlightState> activePlayers = new HashMap<>();
     private final ZorwethPlugin plugin;
     private final BukkitTask task;
     private final int powerPerTick;
 
-    public Hoverpack(final @NotNull ZorwethPlugin plugin, int powerPerTick) {
+    public Hoverpack(final @NotNull ZorwethPlugin plugin, final int powerPerTick) {
         this.plugin = plugin;
         this.powerPerTick = powerPerTick;
         this.task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 2L, TICK_PERIOD);
@@ -129,13 +129,13 @@ public final class Hoverpack implements Listener {
                 continue;
             }
 
-            int battery = getBattery(player);
-            if (battery < MAX_BATTERY_TICKS && player.isFlying()) {
-                // optionally consume twice as much power to fill battery
-                PowerReservation reservation = network.tryReserve(flightState.node, powerPerTick);
+            final int recharge = Math.min(powerRequired, BATTERY_CAPACITY_JOULES - getBattery(player));
+            if (recharge > 0 && player.isFlying()) {
+                // Draw spare power to recharge at up to the flight draw.
+                final PowerReservation reservation = network.tryReserve(flightState.node, Math.ceilDiv(recharge, TICK_PERIOD));
                 if (reservation != null) {
-                    if (reservation.tryConsume(powerRequired)) {
-                        addBattery(player, powerRequired);
+                    if (reservation.tryConsume(recharge)) {
+                        addBattery(player, recharge);
                     }
                     reservation.release();
                 }

@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
 import vg.civcraft.mc.civmodcore.inventory.CustomItem;
 
 /**
- * Connects an electricity network to a factory
+ * Connects an electricity network to a factory or capacitor
  */
 public class ElectricConnector implements ElectricNetworkComponent {
 

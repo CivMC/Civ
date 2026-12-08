@@ -3,7 +3,7 @@ package net.civmc.zorweth.electricity.data;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-public interface FuelGenerator extends ElectricGenerator {
+public interface FuelGenerator extends ElectricGeneratorSource {
 
     int MAX_FUEL_ITEMS = 2048;
 

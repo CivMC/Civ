@@ -8,7 +8,9 @@ world-radius: 6850
 rocket-centre-x: 0
 rocket-centre-z: -20000
 delta-v-meters-per-second: 6000
-power-multiplier: 1.2
+power-multiplier: 1.6
+hoverpack:
+  power-watts: 2000
 
 generators:
   crude_oil:
