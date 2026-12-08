@@ -1,4 +1,4 @@
-package com.programmerdan.minecraft.simpleadminhacks.hacks;
+package com.programmerdan.minecraft.simpleadminhacks.hacks.basic;
 
 import com.destroystokyo.paper.MaterialTags;
 import com.programmerdan.minecraft.simpleadminhacks.SimpleAdminHacks;
