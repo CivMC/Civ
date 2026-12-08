@@ -212,7 +212,9 @@ public final class EnchantUtils {
                                          @NotNull final Enchantment enchantment,
                                          final int level,
                                          final boolean onlyAllowSafeEnchantments) {
-        return item.editMeta((meta) -> meta.addEnchant(enchantment, level, !onlyAllowSafeEnchantments));
+        return item.getItemMeta() instanceof final ItemMeta meta
+            && meta.addEnchant(enchantment, level, !onlyAllowSafeEnchantments)
+            && item.setItemMeta(meta);
     }
 
     /**
@@ -224,7 +226,7 @@ public final class EnchantUtils {
      */
     public static boolean removeEnchantment(@NotNull final ItemStack item,
                                             @Nullable final Enchantment enchant) {
-        return enchant == null || item.editMeta((meta) -> meta.removeEnchant(enchant));
+        return enchant == null || item.removeEnchantment(enchant) != 0;
     }
 
     /**
