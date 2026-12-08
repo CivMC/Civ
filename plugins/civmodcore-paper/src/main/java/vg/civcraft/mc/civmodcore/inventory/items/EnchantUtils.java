@@ -4,7 +4,6 @@ import com.google.common.base.Strings;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import com.google.common.collect.ImmutableMap;
-import io.papermc.paper.datacomponent.DataComponentTypes;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -16,6 +15,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import vg.civcraft.mc.civmodcore.chat.ChatUtils;
@@ -233,7 +233,7 @@ public final class EnchantUtils {
      * @param item The item to clear enchantment from.
      */
     public static void clearEnchantments(@NotNull final ItemStack item) {
-        item.unsetData(DataComponentTypes.ENCHANTMENTS);
+        item.editMeta(ItemMeta::removeEnchantments);
     }
 
 }
