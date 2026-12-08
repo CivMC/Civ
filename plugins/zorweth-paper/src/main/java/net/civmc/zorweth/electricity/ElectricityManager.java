@@ -17,6 +17,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import net.civmc.zorweth.electricity.data.ElectricPylon;
 import net.civmc.zorweth.electricity.data.ElectricityNode;
+import net.civmc.zorweth.electricity.data.FuelGenerator;
 import net.civmc.zorweth.electricity.data.HoverpackTransmitter;
 import net.civmc.zorweth.electricity.data.RailCleaner;
 import org.bukkit.Location;
@@ -30,6 +31,7 @@ public class ElectricityManager {
     private final Map<UUID, RTree<ElectricityNode, Point>> nodes = new HashMap<>();
 
     private final Map<ElectricityNode, ElectricityNetwork> networks = new HashMap<>();
+    private final Map<ElectricityNode, FuelGenerator> fuelGenerators = new HashMap<>();
 
     private RTree<ElectricityNode, Point> getTree(World world) {
         return nodes.computeIfAbsent(world.getUID(), _ -> RTree.star().create());
@@ -44,6 +46,10 @@ public class ElectricityManager {
     public boolean addNode(ElectricityNode node) {
         RTree<ElectricityNode, Point> updated = updateTree(node.getLocation().getWorld(), tree ->
             tree.add(node, PointDouble.create(node.getLocation().getBlockX(), node.getLocation().getBlockZ())));
+
+        if (node.getComponent() instanceof FuelGenerator generator) {
+            this.fuelGenerators.put(node, generator);
+        }
 
         if (node.getComponent() instanceof ElectricPylon) {
             connectFromPylon(node, updated);
@@ -141,6 +147,7 @@ public class ElectricityManager {
     }
 
     public void removeNode(final @NotNull ElectricityNode node) {
+        this.fuelGenerators.remove(node);
         final Location location = node.getLocation();
         final RTree<ElectricityNode, Point> tree = updateTree(location.getWorld(), current ->
             current.delete(node, PointDouble.create(location.getBlockX(), location.getBlockZ())));
@@ -194,6 +201,20 @@ public class ElectricityManager {
         // Nodes outside every remaining pylon's range are isolated from one another.
         for (final ElectricityNode isolated : remaining) {
             networks.put(isolated, network.splitOff(Set.of(isolated)));
+        }
+    }
+
+    public void tickIdleFuel() {
+        for (final Map.Entry<ElectricityNode, FuelGenerator> entry : this.fuelGenerators.entrySet()) {
+            final FuelGenerator generator = entry.getValue();
+            if (!generator.isOn()) {
+                continue;
+            }
+            final ElectricityNode node = entry.getKey();
+            final Location location = node.getLocation();
+            if (location.isWorldLoaded() && location.isChunkLoaded() && generator.burnIdleFuel()) {
+                node.setDirty();
+            }
         }
     }
 

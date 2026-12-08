@@ -15,6 +15,11 @@ public interface FuelGenerator extends ElectricGenerator {
 
     int getElectricityUnitsPerFuel();
 
+    int getIdleBurnWatts();
+
+    /** Burns one second of idle fuel while switched on, including during warm-up. */
+    boolean burnIdleFuel();
+
     default int getRemainingFuelCapacity() {
         final int unitsPerItem = getElectricityUnitsPerFuel();
         return (int) Math.max(0, (MAX_FUEL_ITEMS * (long) unitsPerItem - getStoredEnergyJoules()) / unitsPerItem);

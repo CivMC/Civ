@@ -113,6 +113,8 @@ public final class FuelGeneratorListener implements Listener {
                         .decoration(TextDecoration.ITALIC, false),
                     Component.text("Consumption: " + ElectricityFormatting.power(fuelGenerator.getConsumptionWatts()), NamedTextColor.GRAY)
                         .decoration(TextDecoration.ITALIC, false),
+                    Component.text("Idle fuel burn: " + ElectricityFormatting.power(fuelGenerator.getIdleBurnWatts()), NamedTextColor.GRAY)
+                        .decoration(TextDecoration.ITALIC, false),
                     Component.text("Capacity: " + ElectricityFormatting.power(fuelGenerator.getMaxPowerPerTick() * 20L), NamedTextColor.GRAY)
                         .decoration(TextDecoration.ITALIC, false)
                 ));

@@ -204,6 +204,7 @@ public final class ZorwethPlugin extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new FuelGeneratorListener(Objects.requireNonNull(this.getGeneratorDefinition("crude_oil")), OilGenerator.class, electricityManager), this);
         getServer().getPluginManager().registerEvents(new FuelGeneratorListener(Objects.requireNonNull(this.getGeneratorDefinition("refined_fuel")), RefinedFuelGenerator.class, electricityManager), this);
+        getServer().getScheduler().runTaskTimer(this, this.electricityManager::tickIdleFuel, 20L, 20L);
     }
 
     private void loadGenerators(final int electricityUnitsPerOil, final int electricityUnitsPerRefinedFuel) {
