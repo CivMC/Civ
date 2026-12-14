@@ -266,7 +266,10 @@ public class DonumDAO {
     public void insertLogoutInventory(UUID uuid, ItemMap items) {
         try (Connection connection = db.getConnection();
              PreparedStatement ps = connection
-                 .prepareStatement("insert into logoutInventories (uuid,inventory,hash) values(?,?,?);")) {
+                 .prepareStatement("insert into logoutInventories (uuid,inventory,hash) values(?,?,?) "
+                     // Two logouts in the same second share a key: keep the later one, which the next login
+                     // is compared against
+                     + "on duplicate key update inventory=values(inventory), hash=values(hash);")) {
             ps.setString(1, uuid.toString());
             ps.setBytes(2, ItemMapBlobHandling.turnItemMapIntoBlob(items));
             ps.setInt(3, items.hashCode());
@@ -313,7 +316,8 @@ public class DonumDAO {
                 while (rs.next()) {
                     int id = rs.getInt(1);
                     ItemMap im = ItemMapBlobHandling.turnBlobIntoItemMap(rs.getBytes(2));
-                    Date date = rs.getDate(3);
+                    // getTimestamp, not getDate: getDate drops the time of day
+                    Date date = rs.getTimestamp(3);
                     boolean returned = rs.getBoolean(4);
                     inventories.add(new DeathInventory(id, uuid, im, returned, date));
                 }
