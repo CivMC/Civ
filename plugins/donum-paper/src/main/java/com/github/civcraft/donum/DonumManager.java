@@ -275,10 +275,25 @@ public class DonumManager {
         database.insertInconsistency(player, diff);
     }
 
-    public void returnDeathInventory(DeathInventory inv) {
-        inv.setReturned(true);
-        DonumAPI.deliverItem(inv.getOwner(), inv.getInventory());
-        submit(inv.getOwner(), () -> database.updateDeathInventoryReturnStatus(inv.getID(), true));
+    /**
+     * Returns a death inventory to its owner's delivery inventory, unless it was already returned.
+     *
+     * @param inv            Death inventory to return
+     * @param evenIfReturned Whether to return it even if it was already returned before
+     * @param onDone         Called on the main thread with whether the items were returned
+     */
+    public void returnDeathInventory(DeathInventory inv, boolean evenIfReturned, Consumer<Boolean> onDone) {
+        submit(inv.getOwner(), () -> {
+            // Mark first and only hand out items if that worked, so they can't be handed out twice
+            boolean marked = database.markDeathInventoryReturned(inv.getID(), evenIfReturned);
+            Bukkit.getScheduler().runTask(Donum.getInstance(), () -> {
+                if (marked) {
+                    inv.setReturned(true);
+                    DonumAPI.deliverItem(inv.getOwner(), inv.getInventory());
+                }
+                onDone.accept(marked);
+            });
+        });
     }
 
     /**

@@ -123,24 +123,77 @@ public class DeathInventoryGUI {
                 }, 49);
                 ItemStack returnStack = new ItemStack(Material.ANVIL);
                 ItemUtils.setDisplayName(returnStack, ChatColor.GOLD + "Return items");
-                ItemUtils.addLore(
-                    returnStack,
-                    ChatColor.GOLD
+                if (i.wasReturned()) {
+                    ItemUtils.addLore(returnStack, ChatColor.GOLD
                         + "This inventory was already returned previously. You may return it again, if you know what you are doing");
+                } else {
+                    ItemUtils.addLore(returnStack,
+                        ChatColor.AQUA + "Adds these items to the player's delivery inventory");
+                }
                 ItemUtils.addLore(returnStack, ChatColor.RED + "You can not undo this!");
                 ci.setSlot(new Clickable(returnStack) {
 
                     @Override
                     public void clicked(Player p) {
-                        Donum.getManager().returnDeathInventory(i);
-                        Donum.getInstance().info(p.getName() + " returned inventory " + i.getID() + " to delivery inventory of " + NameLayerAPI.getCurrentName(viewer));
-                        p.sendMessage(ChatColor.GREEN + "Successfully returned inventory with id " + i.getID()
-                            + " with a total of " + i.getInventory().getTotalItemAmount() + " items");
-                        showScreen();
+                        if (i.wasReturned()) {
+                            showConfirmReturnAgain(p, i);
+                        } else {
+                            returnInventory(p, i, false);
+                        }
                     }
                 }, 53);
                 ci.showInventory(p);
             }
         };
+    }
+
+    /**
+     * Asks for confirmation before deliberately returning an inventory that was already returned.
+     */
+    private void showConfirmReturnAgain(Player p, DeathInventory i) {
+        ClickableInventory ci = new ClickableInventory(27, "Return again?");
+        ItemStack info = new ItemStack(Material.PAPER);
+        ItemUtils.setDisplayName(info, ChatColor.GOLD + "Inventory " + i.getID() + " was already returned");
+        ItemUtils.addLore(info, ChatColor.GOLD + "Returning it again gives the player these items a second time");
+        ci.setSlot(new DecorationStack(info), 13);
+
+        ItemStack confirm = new ItemStack(Material.LIME_WOOL);
+        ItemUtils.setDisplayName(confirm, ChatColor.GREEN + "Return it again");
+        ItemUtils.addLore(confirm, ChatColor.RED + "You can not undo this!");
+        ci.setSlot(new Clickable(confirm) {
+
+            @Override
+            public void clicked(Player clicker) {
+                returnInventory(clicker, i, true);
+            }
+        }, 11);
+
+        ItemStack cancel = new ItemStack(Material.RED_WOOL);
+        ItemUtils.setDisplayName(cancel, ChatColor.RED + "Cancel");
+        ci.setSlot(new Clickable(cancel) {
+
+            @Override
+            public void clicked(Player clicker) {
+                showScreen();
+            }
+        }, 15);
+        ci.showInventory(p);
+    }
+
+    private void returnInventory(Player p, DeathInventory i, boolean evenIfReturned) {
+        // Close the screen right away, so a double click can't hit the button again while this is in progress
+        ClickableInventory.forceCloseInventory(p);
+        Donum.getManager().returnDeathInventory(i, evenIfReturned, returned -> {
+            if (returned) {
+                Donum.getInstance().info(p.getName() + " returned inventory " + i.getID()
+                    + " to delivery inventory of " + NameLayerAPI.getCurrentName(i.getOwner()));
+                p.sendMessage(ChatColor.GREEN + "Successfully returned inventory with id " + i.getID()
+                    + " with a total of " + i.getInventory().getTotalItemAmount() + " items");
+            } else {
+                p.sendMessage(ChatColor.RED + "Inventory " + i.getID() + " was not returned: it was already "
+                    + "returned, possibly by someone else. Run /deliverdeath again to see its current state");
+            }
+            showScreen();
+        });
     }
 }

@@ -334,14 +334,25 @@ public class DonumDAO {
         return inventories;
     }
 
-    public void updateDeathInventoryReturnStatus(int id, boolean returnStatus) {
+    /**
+     * Marks a death inventory as returned, in one step, so the same inventory can't be returned twice by accident
+     * (two admins at once, or an outdated screen).
+     *
+     * @param id             ID of the death inventory
+     * @param evenIfReturned Whether to mark it even if it was already returned, for deliberately returning it again
+     * @return Whether it was marked, which is when its items should be handed out
+     */
+    public boolean markDeathInventoryReturned(int id, boolean evenIfReturned) {
+        String sql = evenIfReturned
+            ? "update deathInventories set returned=true where id=?;"
+            : "update deathInventories set returned=true where id=? and returned=false;";
         try (Connection connection = db.getConnection();
-             PreparedStatement ps = connection.prepareStatement("update deathInventories set returned=? where id=?;")) {
-            ps.setBoolean(1, returnStatus);
-            ps.setInt(2, id);
-            ps.executeUpdate();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            return ps.executeUpdate() == 1;
         } catch (SQLException e) {
             Donum.getInstance().warning("Failed to update death inventory with id " + id + " ; " + e);
+            return false;
         }
     }
 }
