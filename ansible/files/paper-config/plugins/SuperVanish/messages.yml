@@ -27,8 +27,8 @@
 Messages:
   NoPermission: '&4Denied access! You are not allowed to do this.'
   InvalidUsage: '&cInvalid usage, you can use &6/sv help&c for a list of commands.'
-  VanishMessage: '&f%p% &eleft the game'
-  ReappearMessage: '&f%p% &ejoined the game'
+  VanishMessage: '&f%p% &ehas left the game'
+  ReappearMessage: '&f%p% &ehas joined the game'
   VanishMessageWithPermission: '&a[SV] %p% vanished.'
   ReappearMessageWithPermission: '&a[SV] %p% reappeared.'
   OnVanish: '&aYou are now invisible!'
