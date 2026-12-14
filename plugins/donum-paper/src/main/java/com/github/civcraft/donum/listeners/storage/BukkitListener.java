@@ -9,13 +9,13 @@ import com.github.civcraft.donum.Donum;
 
 public class BukkitListener implements Listener {
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler
     public void playerJoin(PlayerJoinEvent e) {
-        Donum.getManager().loadPlayerData(e.getPlayer().getUniqueId(), e.getPlayer().getInventory());
+        Donum.getManager().handleJoin(e.getPlayer());
     }
 
     @EventHandler
     public void playerQuit(PlayerQuitEvent e) {
-        Donum.getManager().savePlayerData(e.getPlayer().getUniqueId(), e.getPlayer().getInventory(), true);
+        Donum.getManager().handleQuit(e.getPlayer());
     }
 }
