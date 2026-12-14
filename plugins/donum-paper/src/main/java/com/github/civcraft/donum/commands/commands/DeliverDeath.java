@@ -9,14 +9,15 @@ import co.aikar.commands.annotation.Optional;
 import co.aikar.commands.annotation.Syntax;
 import com.github.civcraft.donum.Donum;
 import com.github.civcraft.donum.gui.DeathInventoryGUI;
-import com.github.civcraft.donum.inventories.DeathInventory;
-import java.util.List;
 import java.util.UUID;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.entity.Player;
 import vg.civcraft.mc.namelayer.NameLayerAPI;
 
 public class DeliverDeath extends BaseCommand {
+
+    // Each one is a full inventory loaded from the database, so keep it to what the GUI can reasonably page through
+    private static final int MAX_INVENTORIES = 200;
 
     @CommandAlias("deliverdeath")
     @Syntax("<player> [inventoriesToGet]")
@@ -40,8 +41,14 @@ public class DeliverDeath extends BaseCommand {
         } else {
             amountToRetrieve = 25;
         }
-        List<DeathInventory> inventories = Donum.getManager().getDeathInventories(delUUID, amountToRetrieve);
-        DeathInventoryGUI gui = new DeathInventoryGUI(player.getUniqueId(), inventories);
-        gui.showScreen();
+        if (amountToRetrieve < 1 || amountToRetrieve > MAX_INVENTORIES) {
+            player.sendMessage(ChatColor.RED + "Please choose between 1 and " + MAX_INVENTORIES + " inventories");
+            return;
+        }
+        UUID viewer = player.getUniqueId();
+        Donum.getManager().loadDeathInventories(delUUID, amountToRetrieve, inventories -> {
+            // showScreen() does nothing if the viewer went offline meanwhile
+            new DeathInventoryGUI(viewer, inventories).showScreen();
+        });
     }
 }
