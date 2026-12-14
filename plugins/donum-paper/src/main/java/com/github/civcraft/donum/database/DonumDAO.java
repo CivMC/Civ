@@ -224,13 +224,19 @@ public class DonumDAO {
     public ItemMap checkForInventoryInconsistency(UUID uuid, int hash) {
         try (Connection connection = db.getConnection();
              PreparedStatement ps = connection.prepareStatement(
-                 "select inventory, hash from logoutInventories where uuid=? and creationTime="
-                     + "(select max(creationTime) from logoutInventories where uuid=?);")) {
+                 "select l.inventory, exists(select 1 from deathInventories d where d.uuid=l.uuid "
+                     + "and d.creationTime>=l.creationTime) from logoutInventories l where l.uuid=? "
+                     + "order by l.creationTime desc limit 1;")) {
             ps.setString(1, uuid.toString());
-            ps.setString(2, uuid.toString());
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) {
                     Donum.getInstance().debug("Found no logout inventory for " + uuid + ", login hash: " + hash);
+                    return null;
+                }
+                if (rs.getBoolean(2)) {
+                    // Died since logging out, for example their combat log NPC was killed, so the inventory is
+                    // expected to differ
+                    Donum.getInstance().debug("Skipping inventory check for " + uuid + ", died since logging out");
                     return null;
                 }
                 ItemMap im = ItemMapBlobHandling.turnBlobIntoItemMap(rs.getBytes(1));

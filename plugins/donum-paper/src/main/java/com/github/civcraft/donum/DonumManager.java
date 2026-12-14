@@ -13,6 +13,7 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.Bukkit;
@@ -260,6 +261,10 @@ public class DonumManager {
                 diff.addItemAmount(is, oldAmount - newAmount);
             }
         }
+        if (diff.getTotalUniqueItemAmount() == 0) {
+            // Nothing is missing, only gained (warned about above)
+            return;
+        }
         database.insertInconsistency(player, diff);
     }
 
@@ -269,8 +274,15 @@ public class DonumManager {
         submit(inv.getOwner(), () -> database.updateDeathInventoryReturnStatus(inv.getID(), true));
     }
 
-    public List<DeathInventory> getDeathInventories(UUID player, int limit) {
-        return database.getLastDeathInventories(player, limit);
+    /**
+     * Loads the player's most recent death inventories off the main thread, then passes them to the callback on the
+     * main thread.
+     */
+    public void loadDeathInventories(UUID player, int limit, Consumer<List<DeathInventory>> onLoaded) {
+        submit(player, () -> {
+            List<DeathInventory> inventories = database.getLastDeathInventories(player, limit);
+            Bukkit.getScheduler().runTask(Donum.getInstance(), () -> onLoaded.accept(inventories));
+        });
     }
 
     /**
