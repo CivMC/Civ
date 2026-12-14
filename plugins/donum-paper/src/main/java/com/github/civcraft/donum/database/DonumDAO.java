@@ -53,6 +53,9 @@ public class DonumDAO {
                 + "index loggedInconsistenciesState (state), primary key(id));",
             "create table if not exists deathInventories (id int not null auto_increment, uuid varchar(36), inventory blob not null, returned boolean not null default false, "
                 + "creationTime datetime not null default now(), primary key(id), index deathInventoriesUuidIndex (uuid));");
+        // Records when a death inventory was (last) returned. Null for inventories returned before this existed
+        db.registerMigration(2, false,
+            "alter table deathInventories add column returnedTime datetime null;");
         return db.updateDatabase();
     }
 
@@ -314,7 +317,7 @@ public class DonumDAO {
         List<DeathInventory> inventories = new LinkedList<>();
         try (Connection connection = db.getConnection();
              PreparedStatement ps = connection.prepareStatement(
-                 "select id, inventory, creationTime, returned from deathInventories where uuid=? "
+                 "select id, inventory, creationTime, returned, returnedTime from deathInventories where uuid=? "
                      + "order by creationTime desc limit ?;")) {
             ps.setString(1, uuid.toString());
             ps.setInt(2, limit);
@@ -325,7 +328,8 @@ public class DonumDAO {
                     // getTimestamp, not getDate: getDate drops the time of day
                     Date date = rs.getTimestamp(3);
                     boolean returned = rs.getBoolean(4);
-                    inventories.add(new DeathInventory(id, uuid, im, returned, date));
+                    Date returnedTime = rs.getTimestamp(5);
+                    inventories.add(new DeathInventory(id, uuid, im, returned, date, returnedTime));
                 }
             }
         } catch (SQLException e) {
@@ -344,8 +348,8 @@ public class DonumDAO {
      */
     public boolean markDeathInventoryReturned(int id, boolean evenIfReturned) {
         String sql = evenIfReturned
-            ? "update deathInventories set returned=true where id=?;"
-            : "update deathInventories set returned=true where id=? and returned=false;";
+            ? "update deathInventories set returned=true, returnedTime=now() where id=?;"
+            : "update deathInventories set returned=true, returnedTime=now() where id=? and returned=false;";
         try (Connection connection = db.getConnection();
              PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, id);

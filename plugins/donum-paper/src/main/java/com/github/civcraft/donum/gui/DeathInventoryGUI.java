@@ -98,7 +98,7 @@ public class DeathInventoryGUI {
         ItemUtils.addLore(is, ChatColor.GOLD + "Died at " + dateFormat.format(i.getDeathTime()));
         ItemUtils.addLore(is, ChatColor.LIGHT_PURPLE + "Unique ID: " + i.getID());
         if (i.wasReturned()) {
-            ItemUtils.addLore(is, ChatColor.RED + "This inventory was already returned");
+            ItemUtils.addLore(is, ChatColor.RED + returnedText(i));
         } else {
             ItemUtils.addLore(is, ChatColor.AQUA + "This inventory was not returned yet");
         }
@@ -125,7 +125,7 @@ public class DeathInventoryGUI {
                 ItemUtils.setDisplayName(returnStack, ChatColor.GOLD + "Return items");
                 if (i.wasReturned()) {
                     ItemUtils.addLore(returnStack, ChatColor.GOLD
-                        + "This inventory was already returned previously. You may return it again, if you know what you are doing");
+                        + returnedText(i) + ". You may return it again, if you know what you are doing");
                 } else {
                     ItemUtils.addLore(returnStack,
                         ChatColor.AQUA + "Adds these items to the player's delivery inventory");
@@ -147,6 +147,14 @@ public class DeathInventoryGUI {
         };
     }
 
+    private String returnedText(DeathInventory i) {
+        if (i.getReturnedTime() == null) {
+            // Returned before return times were recorded
+            return "This inventory was already returned";
+        }
+        return "Returned at " + dateFormat.format(i.getReturnedTime());
+    }
+
     /**
      * Asks for confirmation before deliberately returning an inventory that was already returned.
      */
@@ -154,6 +162,7 @@ public class DeathInventoryGUI {
         ClickableInventory ci = new ClickableInventory(27, "Return again?");
         ItemStack info = new ItemStack(Material.PAPER);
         ItemUtils.setDisplayName(info, ChatColor.GOLD + "Inventory " + i.getID() + " was already returned");
+        ItemUtils.addLore(info, ChatColor.GOLD + returnedText(i));
         ItemUtils.addLore(info, ChatColor.GOLD + "Returning it again gives the player these items a second time");
         ci.setSlot(new DecorationStack(info), 13);
 

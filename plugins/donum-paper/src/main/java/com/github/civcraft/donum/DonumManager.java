@@ -288,7 +288,7 @@ public class DonumManager {
             boolean marked = database.markDeathInventoryReturned(inv.getID(), evenIfReturned);
             Bukkit.getScheduler().runTask(Donum.getInstance(), () -> {
                 if (marked) {
-                    inv.setReturned(true);
+                    inv.markReturned();
                     DonumAPI.deliverItem(inv.getOwner(), inv.getInventory());
                 }
                 onDone.accept(marked);
