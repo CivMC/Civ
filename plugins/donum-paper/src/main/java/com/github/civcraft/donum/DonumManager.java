@@ -147,6 +147,8 @@ public class DonumManager {
         if (session.pendingAdditions.getTotalUniqueItemAmount() > 0) {
             inventory.getInventory().merge(session.pendingAdditions);
             inventory.setDirty(true);
+            Donum.getInstance().info("Delivered held " + session.pendingAdditions + " to the delivery inventory of "
+                + uuid);
         }
         session.inventory = inventory;
         Donum.getInstance().debug("Loaded " + inventory.getInventory() + " for " + uuid);
@@ -220,9 +222,12 @@ public class DonumManager {
         } else if (session.inventory != null) {
             session.inventory.getInventory().merge(items);
             session.inventory.setDirty(true);
+            Donum.getInstance().info("Delivered " + items + " to the loaded delivery inventory of " + uuid);
         } else {
             // Still loading, or loading failed: hold on to it until loading finishes or the player leaves
             session.pendingAdditions.merge(items);
+            Donum.getInstance().info("Holding delivery of " + items + " for " + uuid + " until their delivery "
+                + "inventory has loaded");
         }
     }
 
@@ -230,6 +235,8 @@ public class DonumManager {
         submit(uuid, () -> {
             try {
                 database.stageDeliveryAddition(uuid, items);
+                Donum.getInstance().info("Stored delivery of " + items + " for " + uuid + ", to be added on their "
+                    + "next login");
             } catch (SQLException e) {
                 Donum.getInstance().severe("Failed to stage delivery for " + uuid
                     + ". Items that should have been delivered: " + items, e);
