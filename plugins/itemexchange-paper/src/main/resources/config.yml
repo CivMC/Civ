@@ -91,7 +91,9 @@ repairables:
   - "SHIELD"
   - "ENCHANTED_BOOK"
 
-# Blocks attached to a shop that can be punched instead of the shop itself (must be directional).
+# Blocks attacked to the shop-block that can be punched as well as the shop-block itself. Must be a type whose
+# `org.bukkit.block.data.BlockData` implements `org.bukkit.block.data.Directional`. The punch only passes to the block
+# it's attached to.
 passthroughBlocks:
   - "ACACIA_WALL_SIGN"
   - "BAMBOO_WALL_SIGN"
