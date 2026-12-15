@@ -23,6 +23,10 @@ out of scope - unless there is some obvious benefit - without calling out why.
 In your description, you should list a summary of your changes and *why* you have made those changes. This helps put
 it in context for us to review.
 
+**Important:** All PRs must target the `contributors` branch, not the `main` branch. PRs which target the wrong branch
+may not be reviewed until this has been corrected. Please be aware that re-targeting your PR may cause it to carry-over
+commits from the `main` branch: make sure to interactively-rebase to drop those commits, then force-push.
+
 **Important:** We have a strict LLM disclosure policy. Please disclose whether you used LLMs and which model you used
 in your PR description. Failure to do this will cause your PR to be closed and you to be blocked from contributing
 to the repository.
