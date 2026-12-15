@@ -1,12 +1,8 @@
 package vg.civcraft.mc.civmodcore;
 
 import java.io.File;
-import java.util.HashSet;
 import java.util.Objects;
-import java.util.Set;
 import java.util.logging.Level;
-import org.bukkit.configuration.serialization.ConfigurationSerializable;
-import org.bukkit.configuration.serialization.ConfigurationSerialization;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.server.PluginDisableEvent;
@@ -16,9 +12,6 @@ import org.bukkit.plugin.java.JavaPluginLoader;
 import org.jetbrains.annotations.NotNull;
 
 public abstract class ACivMod extends JavaPlugin {
-
-    private final Set<Class<? extends ConfigurationSerializable>> configClasses = new HashSet<>(0);
-
     protected ACivMod() {
         super();
     }
@@ -38,11 +31,6 @@ public abstract class ACivMod extends JavaPlugin {
         });
     }
 
-    @Override
-    public void onDisable() {
-        this.configClasses.forEach(ConfigurationSerialization::unregisterClass);
-    }
-
     /**
      * Registers a listener class with this plugin.
      *
@@ -51,18 +39,6 @@ public abstract class ACivMod extends JavaPlugin {
     public void registerListener(@NotNull final Listener listener) {
         getServer().getPluginManager().registerEvents(
             Objects.requireNonNull(listener, "Cannot register a listener if it's null, you dummy"), this);
-    }
-
-    /**
-     * Convenience method you can use to register {@link ConfigurationSerializable} classes, which will be
-     * automatically un-registered when this plugin is disabled.
-     *
-     * @param clazz The serializable class to register and automatically unregister upon disable.
-     */
-    public void registerConfigClass(@NotNull final Class<? extends ConfigurationSerializable> clazz) {
-        Objects.requireNonNull(clazz, "Cannot register a config class if it's null, you dummy");
-        ConfigurationSerialization.registerClass(clazz);
-        this.configClasses.add(clazz);
     }
 
     /**
