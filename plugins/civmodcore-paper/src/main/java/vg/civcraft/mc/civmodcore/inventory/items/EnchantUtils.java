@@ -5,7 +5,6 @@ import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import com.google.common.collect.ImmutableMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
@@ -212,8 +211,9 @@ public final class EnchantUtils {
                                          @NotNull final Enchantment enchantment,
                                          final int level,
                                          final boolean onlyAllowSafeEnchantments) {
-        return ItemUtils.handleItemMeta(Objects.requireNonNull(item), (ItemMeta meta) ->
-            meta.addEnchant(enchantment, level, !onlyAllowSafeEnchantments));
+        return item.getItemMeta() instanceof final ItemMeta meta
+            && meta.addEnchant(enchantment, level, !onlyAllowSafeEnchantments)
+            && item.setItemMeta(meta);
     }
 
     /**
@@ -225,9 +225,7 @@ public final class EnchantUtils {
      */
     public static boolean removeEnchantment(@NotNull final ItemStack item,
                                             @Nullable final Enchantment enchant) {
-        return enchant == null
-            || ItemUtils.handleItemMeta(Objects.requireNonNull(item),
-            (ItemMeta meta) -> meta.removeEnchant(enchant));
+        return enchant == null || item.removeEnchantment(enchant) != 0;
     }
 
     /**
@@ -236,10 +234,7 @@ public final class EnchantUtils {
      * @param item The item to clear enchantment from.
      */
     public static void clearEnchantments(@NotNull final ItemStack item) {
-        ItemUtils.handleItemMeta(Objects.requireNonNull(item), (ItemMeta meta) -> {
-            meta.getEnchants().forEach((key, value) -> meta.removeEnchant(key));
-            return true;
-        });
+        item.editMeta(ItemMeta::removeEnchantments);
     }
 
 }
