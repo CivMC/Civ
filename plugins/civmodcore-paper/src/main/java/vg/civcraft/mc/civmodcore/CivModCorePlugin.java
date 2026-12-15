@@ -41,9 +41,13 @@ public class CivModCorePlugin extends ACivMod {
     private SkinCache skinCache;
 
     @Override
+    public void onLoad() {
+        ConfigurationSerialization.registerClass(DatabaseCredentials.class);
+    }
+
+    @Override
     public void onEnable() {
         instance = this;
-        registerConfigClass(DatabaseCredentials.class);
         super.onEnable();
         // Load Config
         this.config = new CivModCoreConfig(this);
@@ -100,7 +104,6 @@ public class CivModCorePlugin extends ACivMod {
         }
         DialogManager.clearCallbacks();
         PlayerSettingAPI.saveAll();
-        ConfigurationSerialization.unregisterClass(DatabaseCredentials.class);
         if (this.commands != null) {
             this.commands.reset();
             this.commands = null;
