@@ -6,8 +6,11 @@ import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.regions.Region;
 import com.sk89q.worldedit.world.block.BlockState;
+import isaac.bastion.Bastion;
+import isaac.bastion.Permissions;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 import net.civmc.zorweth.ZorwethPlugin;
 import net.civmc.zorweth.electricity.GeneratorDefinition;
 import net.civmc.zorweth.electricity.data.ElectricityNode;
@@ -36,6 +39,7 @@ import vg.civcraft.mc.citadel.model.Reinforcement;
 import vg.civcraft.mc.civmodcore.inventory.items.ItemMap;
 import vg.civcraft.mc.civmodcore.world.locations.chunkmeta.block.BlockDataObjectLoadStatus;
 import vg.civcraft.mc.civmodcore.world.locations.chunkmeta.block.simple.SimpleDataObject;
+import vg.civcraft.mc.namelayer.permission.PermissionType;
 
 public class BuildGeneratorRecipe extends InputRecipe {
 
@@ -121,9 +125,28 @@ public class BuildGeneratorRecipe extends InputRecipe {
         return true;
     }
 
+    private boolean canBuild(final @NotNull Block origin, final @NotNull UUID activator) {
+        final Region region = this.clipboard.getRegion();
+        final BlockVector3 minimum = region.getMinimumPoint();
+        final PermissionType permission = PermissionType.getPermission(Permissions.BASTION_PLACE);
+        for (final BlockVector3 position : region) {
+            if (this.clipboard.getBlock(position).getBlockType().getMaterial().isAir()) {
+                continue;
+            }
+            final BlockVector3 relative = position.subtract(minimum);
+            final Location target = origin.getRelative(relative.getX(), relative.getY(), relative.getZ()).getLocation();
+            if (Bastion.getBastionManager().getBlockingBastionsWithoutPermission(target, activator, permission).stream()
+                .anyMatch(bastion -> !bastion.getType().isOnlyDirectDestruction())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     @Override
     public boolean applyEffect(final Inventory inputInv, final Inventory outputInv, final FurnCraftChestFactory fccf) {
-        if (!input.isContainedIn(inputInv)) {
+        final UUID activator = fccf.getActivator();
+        if (activator == null || !input.isContainedIn(inputInv)) {
             return false;
         } else if (!isEmpty(fccf)) {
             return false;
@@ -131,7 +154,7 @@ public class BuildGeneratorRecipe extends InputRecipe {
 
         final Block northWestOrigin = getNorthWestOrigin(fccf);
         final Location generatorLocation = getGeneratorLocation(northWestOrigin);
-        if (!canRegisterGenerator(generatorLocation)) {
+        if (!canRegisterGenerator(generatorLocation) || !canBuild(northWestOrigin, activator)) {
             return false;
         }
         final Reinforcement reinforcement = Citadel.getInstance().getReinforcementManager()
@@ -159,6 +182,9 @@ public class BuildGeneratorRecipe extends InputRecipe {
                     continue;
                 }
                 final BlockState block = clipboard.getBlock(position);
+                if (block.getBlockType().getMaterial().isAir()) {
+                    continue;
+                }
                 final Block target = northWestOrigin.getRelative(relative.getX(), relative.getY(), relative.getZ());
 
                 if (!target.getType().isAir()) {
@@ -166,13 +192,10 @@ public class BuildGeneratorRecipe extends InputRecipe {
                 }
 
                 final BlockData data = Bukkit.createBlockData(block.getAsString());
-
                 target.setBlockData(data, false);
-                if (!data.getMaterial().isAir()) {
-                    target.getWorld().spawnParticle(Particle.BLOCK, target.getLocation().add(0.5, 0.5, 0.5), 16,
-                        0.25, 0.25, 0.25, 0.0, data);
-                    world.playSound(target.getLocation(), Sound.BLOCK_STONE_PLACE, .8f, 1);
-                }
+                target.getWorld().spawnParticle(Particle.BLOCK, target.getLocation().add(0.5, 0.5, 0.5), 16,
+                    0.25, 0.25, 0.25, 0.0, data);
+                world.playSound(target.getLocation(), Sound.BLOCK_STONE_PLACE, .8f, 1);
             }
             currentLayer[0]++;
         }, 0, levelIntervalTicks);

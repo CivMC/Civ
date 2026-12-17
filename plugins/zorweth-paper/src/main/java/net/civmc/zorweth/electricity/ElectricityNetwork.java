@@ -92,13 +92,17 @@ public class ElectricityNetwork {
     }
 
     public @Nullable PowerReservation tryReserveFromSources(final @NotNull ElectricityNode node, final int powerPerTick) {
-        int available = -this.reservedPerTick;
+        return getSpareSourcePowerPerTick() >= powerPerTick ? reserve(node, powerPerTick) : null;
+    }
+
+    public long getSpareSourcePowerPerTick() {
+        long available = -this.reservedPerTick;
         for (final ElectricGenerator generator : this.generators.keySet()) {
             if (generator instanceof ElectricGeneratorSource) {
                 available += generator.getMaxPowerPerTick();
             }
         }
-        return available >= powerPerTick ? reserve(node, powerPerTick) : null;
+        return Math.max(0, available);
     }
 
     private @NotNull PowerReservation reserve(final @NotNull ElectricityNode node, final int powerPerTick) {

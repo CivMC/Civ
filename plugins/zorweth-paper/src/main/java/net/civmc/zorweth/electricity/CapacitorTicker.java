@@ -36,11 +36,15 @@ public final class CapacitorTicker {
             if (source == null) {
                 continue;
             }
-            final PowerReservation reservation = source.tryReserveFromSources(input, Math.ceilDiv(request, TICK_PERIOD));
+            final int charge = (int) Math.min(request, source.getSpareSourcePowerPerTick() * TICK_PERIOD);
+            if (charge <= 0) {
+                continue;
+            }
+            final PowerReservation reservation = source.tryReserveFromSources(input, Math.ceilDiv(charge, TICK_PERIOD));
             if (reservation == null) {
                 continue;
             }
-            final int charged = reservation.consumeFromSourcesUpTo(request);
+            final int charged = reservation.consumeFromSourcesUpTo(charge);
             if (charged > 0) {
                 // Hold grid capacity until the next charging update.
                 this.reservations.add(reservation);

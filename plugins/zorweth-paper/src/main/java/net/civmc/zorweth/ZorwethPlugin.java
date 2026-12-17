@@ -194,7 +194,8 @@ public final class ZorwethPlugin extends JavaPlugin {
         final double powerMultiplier = loadPowerMultiplier();
         final int electricityUnitsPerOil = (int) Math.round(OilGenerator.BASE_ELECTRICITY_UNITS_PER_OIL * powerMultiplier);
         final int electricityUnitsPerRefinedFuel = (int) Math.round(InfusedFuelGenerator.BASE_ELECTRICITY_UNITS_PER_FUEL * powerMultiplier);
-        ElectricityDao dao = new ElectricityDao(getLogger(), dataSource, electricityManager, electricityUnitsPerOil, electricityUnitsPerRefinedFuel);
+        ElectricityDao dao = new ElectricityDao(getLogger(), dataSource, this.serverName, electricityManager,
+            electricityUnitsPerOil, electricityUnitsPerRefinedFuel);
         dao.updateDatabase();
         this.chunkMetaView = ChunkMetaAPI.registerBlockBasedPlugin(this, () -> new ElectricityChunkData(false, dao), dao, false);
         final BlockProtector protector = new BlockProtector();

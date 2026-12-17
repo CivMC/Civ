@@ -48,6 +48,7 @@ public class ElectricityDao extends SimpleStorageEngine<ElectricityNode> {
 
     private static final Table<Record> NODES = DSL.table(DSL.name("electricity_nodes"));
     private static final Field<String> ID = DSL.field(DSL.name("electricity_nodes", "uuid"), String.class);
+    private static final Field<String> SERVER_NAME = DSL.field(DSL.name("electricity_nodes", "server_name"), String.class);
     private static final Field<Integer> CHUNK_X = DSL.field(DSL.name("electricity_nodes", "chunk_x"), Integer.class);
     private static final Field<Integer> CHUNK_Z = DSL.field(DSL.name("electricity_nodes", "chunk_z"), Integer.class);
     private static final Field<Short> WORLD_ID = DSL.field(DSL.name("electricity_nodes", "world_id"), Short.class);
@@ -59,14 +60,16 @@ public class ElectricityDao extends SimpleStorageEngine<ElectricityNode> {
 
     private final ElectricityManager manager;
     private final DataSource db;
+    private final String serverName;
     private final List<ComponentStorage<?>> componentTypes;
 
     public ElectricityDao(final @NotNull Logger logger, final @NotNull DataSource source,
-                          final @NotNull ElectricityManager manager, final int electricityUnitsPerOil,
+                          final @NotNull String serverName, final @NotNull ElectricityManager manager, final int electricityUnitsPerOil,
                           final int electricityUnitsPerRefinedFuel) {
         super(logger);
 
         this.db = source;
+        this.serverName = serverName;
         this.manager = manager;
         this.componentTypes = List.of(
             new EmptyStorage<>("connector", ElectricConnector.class, ElectricConnector::new),
@@ -91,6 +94,7 @@ public class ElectricityDao extends SimpleStorageEngine<ElectricityNode> {
             return DSL.using(connection, SQLDialect.MARIADB)
                 .selectDistinct(CHUNK_X, CHUNK_Z, WORLD_ID)
                 .from(NODES)
+                .where(SERVER_NAME.eq(this.serverName))
                 .fetch(record -> new XZWCoord(record.get(CHUNK_X), record.get(CHUNK_Z), record.get(WORLD_ID)));
         } catch (final SQLException | DataAccessException exception) {
             throw failure("Failed to select electricity chunks", exception);
@@ -107,14 +111,15 @@ public class ElectricityDao extends SimpleStorageEngine<ElectricityNode> {
         migrator.registerMigration("electricity", 1, """
             CREATE TABLE IF NOT EXISTS electricity_nodes (
                 uuid CHAR(36) NOT NULL,
+                server_name VARCHAR(64) NOT NULL,
                 chunk_x INT NOT NULL, chunk_z INT NOT NULL,
                 world_id SMALLINT UNSIGNED NOT NULL,
                 x_offset TINYINT UNSIGNED NOT NULL, y SMALLINT NOT NULL, z_offset TINYINT UNSIGNED NOT NULL,
                 component_type VARCHAR(32) NOT NULL,
                 `group` VARCHAR(255),
-                INDEX chunk (chunk_x, chunk_z, world_id),
                 PRIMARY KEY (uuid),
-                CONSTRAINT electricity_node_location UNIQUE (chunk_x, chunk_z, x_offset, y, z_offset, world_id)
+                CONSTRAINT electricity_node_server_location UNIQUE
+                    (server_name, world_id, chunk_x, chunk_z, x_offset, y, z_offset)
             ) ENGINE=InnoDB
             """);
         for (final ComponentStorage<?> storage : this.componentTypes) {
@@ -138,6 +143,7 @@ public class ElectricityDao extends SimpleStorageEngine<ElectricityNode> {
                 final DSLContext context = DSL.using(configuration);
                 context.insertInto(NODES)
                     .set(ID, id)
+                    .set(SERVER_NAME, this.serverName)
                     .set(CHUNK_X, coord.getX())
                     .set(CHUNK_Z, coord.getZ())
                     .set(WORLD_ID, coord.getWorldID())
@@ -171,7 +177,7 @@ public class ElectricityDao extends SimpleStorageEngine<ElectricityNode> {
                     .set(X_OFFSET, BlockBasedChunkMeta.modulo(location.getBlockX()))
                     .set(Y, location.getBlockY())
                     .set(Z_OFFSET, BlockBasedChunkMeta.modulo(location.getBlockZ()))
-                    .where(ID.eq(id))
+                    .where(ID.eq(id).and(SERVER_NAME.eq(this.serverName)))
                     .execute();
                 storage.update(context, component);
             });
@@ -184,7 +190,7 @@ public class ElectricityDao extends SimpleStorageEngine<ElectricityNode> {
     public void delete(final @NotNull ElectricityNode node, final @NotNull XZWCoord coord) {
         try (final Connection connection = db.getConnection()) {
             DSL.using(connection, SQLDialect.MARIADB).deleteFrom(NODES)
-                .where(ID.eq(node.getComponent().getId().toString()))
+                .where(ID.eq(node.getComponent().getId().toString()).and(SERVER_NAME.eq(this.serverName)))
                 .execute();
         } catch (final SQLException | DataAccessException exception) {
             throw failure("Failed to delete electricity node", exception);
@@ -200,7 +206,8 @@ public class ElectricityDao extends SimpleStorageEngine<ElectricityNode> {
             final SelectQuery<Record> query = DSL.using(connection, SQLDialect.MARIADB).selectQuery();
             query.addSelect(ID, X_OFFSET, Y, Z_OFFSET, COMPONENT_TYPE, GROUP);
             query.addFrom(NODES);
-            query.addConditions(CHUNK_X.eq(coord.getX()).and(CHUNK_Z.eq(coord.getZ())).and(WORLD_ID.eq(coord.getWorldID())));
+            query.addConditions(SERVER_NAME.eq(this.serverName).and(WORLD_ID.eq(coord.getWorldID()))
+                .and(CHUNK_X.eq(coord.getX())).and(CHUNK_Z.eq(coord.getZ())));
             for (final ComponentStorage<?> storage : this.componentTypes) {
                 storage.join(query, ID);
             }
