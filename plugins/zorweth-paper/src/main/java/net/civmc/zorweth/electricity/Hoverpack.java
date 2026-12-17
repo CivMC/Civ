@@ -1,6 +1,7 @@
 package net.civmc.zorweth.electricity;
 
 import java.text.DecimalFormat;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,6 +45,7 @@ public final class Hoverpack implements Listener {
     private static final int BATTERY_CAPACITY_JOULES = 10_000;
 
     private final Map<UUID, FlightState> activePlayers = new HashMap<>();
+    private final List<PowerReservation> rechargeReservations = new ArrayList<>();
     private final ZorwethPlugin plugin;
     private final BukkitTask task;
     private final int powerPerTick;
@@ -69,7 +71,9 @@ public final class Hoverpack implements Listener {
     }
 
     private void tick() {
-        int powerRequired = powerPerTick * TICK_PERIOD;
+        releaseRechargeReservations();
+        final int powerRequired = powerPerTick * TICK_PERIOD;
+        final List<Player> rechargingPlayers = new ArrayList<>();
 
         for (final Player player : Bukkit.getOnlinePlayers()) {
             if (!canHover(player)) {
@@ -81,12 +85,10 @@ public final class Hoverpack implements Listener {
             ElectricityManager electricityManager = plugin.getElectricityManager();
             List<ElectricityNode> transmitters = electricityManager.getTransmitters(player, RANGE);
             ElectricityNode transmitterNode = null;
-            ElectricityNetwork network = null;
 
             for (ElectricityNode iteratedNode : transmitters) {
                 if (flightState != null && iteratedNode == flightState.node) {
                     transmitterNode = iteratedNode;
-                    network = electricityManager.getNetwork(iteratedNode);
                 }
             }
 
@@ -113,7 +115,6 @@ public final class Hoverpack implements Listener {
                         if (!player.isFlying() || reservation.tryConsume(powerRequired)) {
                             flightState.reservation = reservation;
                             flightState.node = node;
-                            network = transmitterNetwork;
                             break;
                         } else {
                             reservation.release();
@@ -129,16 +130,8 @@ public final class Hoverpack implements Listener {
                 continue;
             }
 
-            final int recharge = Math.min(powerRequired, BATTERY_CAPACITY_JOULES - getBattery(player));
-            if (recharge > 0 && player.isFlying()) {
-                // Draw spare power to recharge at up to the flight draw.
-                final PowerReservation reservation = network.tryReserve(flightState.node, Math.ceilDiv(recharge, TICK_PERIOD));
-                if (reservation != null) {
-                    if (reservation.tryConsume(recharge)) {
-                        addBattery(player, recharge);
-                    }
-                    reservation.release();
-                }
+            if (player.isFlying()) {
+                rechargingPlayers.add(player);
             }
 
             if (starting) {
@@ -149,6 +142,43 @@ public final class Hoverpack implements Listener {
                 player.setAllowFlight(true);
             }
         }
+
+        // Give every pilot a chance to reserve flight power before using spare capacity for charging.
+        for (final Player player : rechargingPlayers) {
+            rechargeBattery(player, powerRequired);
+        }
+    }
+
+    private void rechargeBattery(final @NotNull Player player, final int powerRequired) {
+        final int recharge = Math.min(powerRequired, BATTERY_CAPACITY_JOULES - getBattery(player));
+        final FlightState state = this.activePlayers.get(player.getUniqueId());
+        if (recharge <= 0 || state == null || state.node == null) {
+            return;
+        }
+        final ElectricityNetwork network = this.plugin.getElectricityManager().getNetwork(state.node);
+        if (network == null) {
+            return;
+        }
+        final int charge = (int) Math.min(recharge, network.getSparePowerPerTick() * TICK_PERIOD);
+        if (charge <= 0) {
+            return;
+        }
+        final PowerReservation reservation = network.tryReserve(state.node, Math.ceilDiv(charge, TICK_PERIOD));
+        if (reservation == null) {
+            return;
+        }
+        final int charged = reservation.consumeUpTo(charge);
+        if (charged > 0) {
+            this.rechargeReservations.add(reservation);
+            addBattery(player, charged);
+        } else {
+            reservation.release();
+        }
+    }
+
+    private void releaseRechargeReservations() {
+        this.rechargeReservations.forEach(PowerReservation::release);
+        this.rechargeReservations.clear();
     }
 
     private int getBattery(Player player) {
@@ -273,6 +303,7 @@ public final class Hoverpack implements Listener {
 
     public void disable() {
         this.task.cancel();
+        releaseRechargeReservations();
         for (final Player player : Bukkit.getOnlinePlayers()) {
             stopHovering(player);
         }

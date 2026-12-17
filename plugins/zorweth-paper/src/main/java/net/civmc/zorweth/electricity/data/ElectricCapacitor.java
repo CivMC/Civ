@@ -24,15 +24,18 @@ public final class ElectricCapacitor implements ElectricGenerator {
     private final EnergyConsumption consumption = new EnergyConsumption();
     private @Nullable Link link;
     private int storedJoules;
+    private long lifetimeConsumptionJoules;
 
     public ElectricCapacitor(final @NotNull UUID id) {
-        this(id, null, 0);
+        this(id, null, 0, 0);
     }
 
-    public ElectricCapacitor(final @NotNull UUID id, final @Nullable Link link, final int storedJoules) {
+    public ElectricCapacitor(final @NotNull UUID id, final @Nullable Link link, final int storedJoules,
+                             final long lifetimeConsumptionJoules) {
         this.id = id;
         this.link = link;
         this.storedJoules = storedJoules;
+        this.lifetimeConsumptionJoules = lifetimeConsumptionJoules;
     }
 
     public static void registerCustomItem() {
@@ -41,7 +44,8 @@ public final class ElectricCapacitor implements ElectricGenerator {
             meta.itemName(Component.text("Electric Capacitor", NamedTextColor.AQUA));
             meta.lore(List.of(
                 Component.text("Input: observer face. Output: red dot.", NamedTextColor.WHITE),
-                Component.text("Mount connectors from different groups on both ends.", NamedTextColor.WHITE),
+                Component.text("Reinforce the capacitor and input connector to the same group.", NamedTextColor.WHITE),
+                Component.text("Reinforce the output connector to a different group.", NamedTextColor.WHITE),
                 Component.text("Right-click with an empty hand to view power stats.", NamedTextColor.WHITE)));
         });
         CustomItem.registerCustomItem(CUSTOM_ITEM, item);
@@ -71,7 +75,12 @@ public final class ElectricCapacitor implements ElectricGenerator {
 
     public void charge(final int joules) {
         this.storedJoules += joules;
+        this.lifetimeConsumptionJoules += joules;
         this.charging.record(joules);
+    }
+
+    public long getLifetimeConsumptionJoules() {
+        return this.lifetimeConsumptionJoules;
     }
 
     public long getChargingWatts() {

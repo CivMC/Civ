@@ -74,6 +74,7 @@ factories:
     type: FCC
     name: Manufacturing Plant
     citadelBreakReduction: 1.0
+    fuel_consumption_intervall: 4s
     setupcost:
       lithium_ingot:
         custom-key: lithium_ingot
@@ -20872,9 +20873,6 @@ recipes:
       electrode:
         custom-key: electrode
         amount: 4
-      lithium_ingot:
-        custom-key: lithium_ingot
-        amount: 1
     output:
       electricity_pylon:
         custom-key: electricity_pylon
@@ -20892,15 +20890,12 @@ recipes:
       electrode:
         custom-key: electrode
         amount: 2
-      lithium_ingot:
-        custom-key: lithium_ingot
-        amount: 1
     output:
       electricity_connector:
         custom-key: electricity_connector
         amount: 2
   make_electricity_capacitor:
-    production_time: 1m
+    production_time: 2m
     name: Make Electric Capacitor
     type: PRODUCTION
     input:
@@ -20953,7 +20948,7 @@ recipes:
         amount: 4
       lithium_ingot:
         custom-key: lithium_ingot
-        amount: 4
+        amount: 16
       netherite_ingot:
         v: 3839
         ==: org.bukkit.inventory.ItemStack
@@ -20964,7 +20959,7 @@ recipes:
         custom-key: hoverpack
         amount: 1
   make_rail_cleaners:
-    production_time: 1m
+    production_time: 4m
     name: Make Rail Cleaners
     type: PRODUCTION
     input:
@@ -20972,17 +20967,17 @@ recipes:
         v: 3839
         ==: org.bukkit.inventory.ItemStack
         type: DIAMOND
-        amount: 4
+        amount: 8
       electrode:
         custom-key: electrode
-        amount: 1
+        amount: 2
       lithium_ingot:
         custom-key: lithium_ingot
         amount: 1
     output:
       rail_cleaner:
         custom-key: rail_cleaner
-        amount: 2
+        amount: 4
   repair_manufacturing_plant:
     production_time: 4s
     name: Repair Factory

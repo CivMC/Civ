@@ -57,3 +57,5 @@ oxygen:
   enabled: false
   tank_break_chance: 0.05
   offline_consumption_seconds: 300
+  # Joules per unit of oxygen as displayed to players.
+  bastion_joules_per_oxygen: 1

@@ -11,6 +11,7 @@ import net.civmc.zorweth.electricity.data.ElectricNetworkComponent;
 import net.civmc.zorweth.electricity.data.ElectricPylon;
 import net.civmc.zorweth.electricity.data.ElectricityNode;
 import net.civmc.zorweth.electricity.data.HoverpackTransmitter;
+import net.civmc.zorweth.electricity.data.InfinityGenerator;
 import net.civmc.zorweth.electricity.data.RailCleaner;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -53,7 +54,9 @@ public final class ElectricBlockListener implements Listener {
         NODES_CUSTOM_ITEM.put(HoverpackTransmitter.class, HoverpackTransmitter.CUSTOM_ITEM);
         CUSTOM_ITEM_NODES.put(RailCleaner.CUSTOM_ITEM, () -> new RailCleaner(UUID.randomUUID()));
         NODES_CUSTOM_ITEM.put(RailCleaner.class, RailCleaner.CUSTOM_ITEM);
-        // Generators do NOT drop and cannot be placed, so are absent here.
+        CUSTOM_ITEM_NODES.put(InfinityGenerator.CUSTOM_ITEM, () -> new InfinityGenerator(UUID.randomUUID()));
+        NODES_CUSTOM_ITEM.put(InfinityGenerator.class, InfinityGenerator.CUSTOM_ITEM);
+        // Fuel generators are factory components, not placeable items.
     }
 
     private interface CreateNode {

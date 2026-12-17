@@ -1,6 +1,8 @@
 package net.civmc.zorweth.electricity;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import net.civmc.zorweth.ZorwethPlugin;
 import net.civmc.zorweth.electricity.data.ElectricCapacitor;
 import net.civmc.zorweth.electricity.data.ElectricityNode;
@@ -88,7 +90,8 @@ public final class CapacitorListener implements Listener {
         inventory.setSlot(createSideStatus(player, node, true, capacitor.getChargingWatts()), 2);
         inventory.setSlot(status(ElectricCapacitor.TYPE, "Electric Capacitor", List.of(
             stat("Transfer capacity: " + ElectricityFormatting.power(ElectricCapacitor.POWER_PER_TICK * 20L)),
-            stat("Charge: " + capacitor.getStoredEnergyJoules() + " / " + capacitor.getStorageCapacityJoules() + " J"))), 4);
+            stat("Charge: " + capacitor.getStoredEnergyJoules() + " / " + capacitor.getStorageCapacityJoules() + " J"),
+            stat("Lifetime consumption: " + ElectricityFormatting.energy(capacitor.getLifetimeConsumptionJoules())))), 4);
         inventory.setSlot(createSideStatus(player, node, false, capacitor.getConsumptionWatts()), 6);
     }
 
@@ -108,10 +111,15 @@ public final class CapacitorListener implements Listener {
             return status(material, title, List.of(stat("Connector is not attached to a pylon network.")));
         }
         final String transfer = input ? "Capacitor charging draw: " : "Capacitor output draw: ";
-        return status(material, title, List.of(
+        final List<Component> lore = new ArrayList<>(List.of(
             stat("Network draw: " + ElectricityFormatting.power(network.getConsumptionWatts())),
             stat("Available energy: " + ElectricityFormatting.energy(network.getAvailableEnergyJoules())),
             stat(transfer + ElectricityFormatting.power(capacitorWatts))));
+        if (input && !Objects.equals(node.getGroup(), connector.getGroup())) {
+            lore.add(Component.text("The capacitor must be on the input group.", NamedTextColor.RED)
+                .decoration(TextDecoration.ITALIC, false));
+        }
+        return status(material, title, lore);
     }
 
     private static @NotNull DecorationStack status(final @NotNull Material material, final @NotNull String title,

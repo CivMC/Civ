@@ -29,6 +29,7 @@ import net.civmc.zorweth.electricity.data.ElectricConnector;
 import net.civmc.zorweth.electricity.data.ElectricGenerator;
 import net.civmc.zorweth.electricity.data.ElectricPylon;
 import net.civmc.zorweth.electricity.CapacitorListener;
+import net.civmc.zorweth.electricity.CapacitorTicker;
 import net.civmc.zorweth.electricity.ElectricBlockListener;
 import net.civmc.zorweth.electricity.ElectricityChunkData;
 import net.civmc.zorweth.electricity.ElectricityCommand;
@@ -39,6 +40,7 @@ import net.civmc.zorweth.electricity.GeneratorDefinition;
 import net.civmc.zorweth.electricity.data.ElectricityNode;
 import net.civmc.zorweth.electricity.data.FuelGenerator;
 import net.civmc.zorweth.electricity.data.HoverpackTransmitter;
+import net.civmc.zorweth.electricity.data.InfinityGenerator;
 import net.civmc.zorweth.electricity.data.OilGenerator;
 import net.civmc.zorweth.electricity.data.RailCleaner;
 import net.civmc.zorweth.electricity.Hoverpack;
@@ -108,6 +110,7 @@ public final class ZorwethPlugin extends JavaPlugin {
     private MenuSection settingsMenu;
     private Hoverpack hoverpack;
     private RailCleanerListener railCleanerListener;
+    private CapacitorTicker capacitorTicker;
     private ArmourRepairKitListener armourRepairKitListener;
 
     private OilMechanics mechanics;
@@ -129,6 +132,7 @@ public final class ZorwethPlugin extends JavaPlugin {
         ElectricConnector.registerCustomItem();
         ElectricCapacitor.registerCustomItem();
         OilGenerator.registerCustomItem();
+        InfinityGenerator.registerCustomItem();
         HoverpackTransmitter.registerCustomItem();
         RailCleaner.registerCustomItem();
     }
@@ -172,7 +176,6 @@ public final class ZorwethPlugin extends JavaPlugin {
             this.mechanics = new OilMechanics(this, mechanicsWorld);
         }
 
-        loadOxygen();
         RainbowArmour.startTask(this);
         this.hoverpack = new Hoverpack(this, loadHoverpackPowerPerTick());
         getServer().getPluginManager().registerEvents(this.hoverpack, this);
@@ -184,6 +187,7 @@ public final class ZorwethPlugin extends JavaPlugin {
 
         ElectricityPermissions.register();
         this.electricityManager = new ElectricityManager();
+        loadOxygen();
         final CommandManager commandManager = new CommandManager(this);
         commandManager.init();
         commandManager.registerCommand(new ElectricityCommand(this.electricityManager));
@@ -209,7 +213,7 @@ public final class ZorwethPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new FuelGeneratorListener(Objects.requireNonNull(this.getGeneratorDefinition("crude_oil")), OilGenerator.class, electricityManager), this);
         getServer().getPluginManager().registerEvents(new FuelGeneratorListener(Objects.requireNonNull(this.getGeneratorDefinition("refined_fuel")), InfusedFuelGenerator.class, electricityManager), this);
         getServer().getScheduler().runTaskTimer(this, this.electricityManager::tickIdleFuel, 20L, 20L);
-        getServer().getScheduler().runTaskTimer(this, this.electricityManager::tickCapacitors, 20L, 20L);
+        this.capacitorTicker = new CapacitorTicker(this, this.electricityManager);
     }
 
     private void loadGenerators(final int electricityUnitsPerOil, final int electricityUnitsPerRefinedFuel) {
@@ -303,6 +307,14 @@ public final class ZorwethPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (this.oxygenManager != null) {
+            this.oxygenManager.disable();
+            this.oxygenManager = null;
+        }
+        if (this.capacitorTicker != null) {
+            this.capacitorTicker.disable();
+            this.capacitorTicker = null;
+        }
         if (this.armourRepairKitListener != null) {
             this.armourRepairKitListener.unregisterRecipe(this);
             this.armourRepairKitListener = null;

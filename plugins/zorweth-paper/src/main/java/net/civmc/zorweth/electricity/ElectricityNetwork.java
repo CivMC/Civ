@@ -135,6 +135,10 @@ public class ElectricityNetwork {
         return false;
     }
 
+    public long getSparePowerPerTick() {
+        return Math.max(0, getCapacityWatts() / 20 - this.reservedPerTick);
+    }
+
     public int getId() {
         return this.id;
     }

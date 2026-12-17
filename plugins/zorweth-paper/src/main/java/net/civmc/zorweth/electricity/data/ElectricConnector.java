@@ -1,6 +1,7 @@
 package net.civmc.zorweth.electricity.data;
 
 import java.util.UUID;
+import java.util.function.Predicate;
 
 import net.civmc.zorweth.electricity.ElectricityManager;
 import net.kyori.adventure.text.Component;
@@ -10,6 +11,7 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import vg.civcraft.mc.civmodcore.inventory.CustomItem;
 
@@ -35,12 +37,19 @@ public class ElectricConnector implements ElectricNetworkComponent {
 
     @Nullable
     public static ElectricityNode getConnected(ElectricityManager manager, Location location) {
+        return getConnected(manager, location, node -> true);
+    }
+
+    public static @Nullable ElectricityNode getConnected(final @NotNull ElectricityManager manager,
+                                                          final @NotNull Location location,
+                                                          final @NotNull Predicate<ElectricityNode> filter) {
         Block block = location.getBlock();
         for (BlockFace face : new BlockFace[]{BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST}) {
-            Block relative = block.getRelative(face);
-            if (relative.getType() == ElectricConnector.TYPE) {
-                ElectricityNode node = manager.getNode(relative.getLocation());
-                if (node != null && node.getComponent() instanceof ElectricConnector) {
+            final Block relative = block.getRelative(face);
+            final Location relativeLocation = relative.getLocation();
+            if (relativeLocation.isChunkLoaded() && relative.getType() == ElectricConnector.TYPE) {
+                final ElectricityNode node = manager.getNode(relativeLocation);
+                if (node != null && node.getComponent() instanceof ElectricConnector && filter.test(node)) {
                     return node;
                 }
             }

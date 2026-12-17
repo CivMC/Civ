@@ -104,6 +104,7 @@ factories:
       - make_hoverpack_transmitter
       - make_hoverpack
       - make_rail_cleaners
+      - make_oxygen_bastion
       - make_generator_chassis
       - repair_manufacturing_plant
   crude_oil_generator:
@@ -20872,15 +20873,12 @@ recipes:
       electrode:
         custom-key: electrode
         amount: 4
-      lithium_ingot:
-        custom-key: lithium_ingot
-        amount: 1
     output:
       electricity_pylon:
         custom-key: electricity_pylon
         amount: 4
   make_electricity_connectors:
-    production_time: 1m
+    production_time: 2m
     name: Make Factory Connectors
     type: PRODUCTION
     input:
@@ -20892,9 +20890,6 @@ recipes:
       electrode:
         custom-key: electrode
         amount: 2
-      lithium_ingot:
-        custom-key: lithium_ingot
-        amount: 1
     output:
       electricity_connector:
         custom-key: electricity_connector
@@ -20953,7 +20948,7 @@ recipes:
         amount: 4
       lithium_ingot:
         custom-key: lithium_ingot
-        amount: 4
+        amount: 16
       netherite_ingot:
         v: 3839
         ==: org.bukkit.inventory.ItemStack
@@ -20964,7 +20959,7 @@ recipes:
         custom-key: hoverpack
         amount: 1
   make_rail_cleaners:
-    production_time: 1m
+    production_time: 4m
     name: Make Rail Cleaners
     type: PRODUCTION
     input:
@@ -20972,17 +20967,65 @@ recipes:
         v: 3839
         ==: org.bukkit.inventory.ItemStack
         type: DIAMOND
-        amount: 4
+        amount: 8
       electrode:
         custom-key: electrode
-        amount: 1
+        amount: 2
       lithium_ingot:
         custom-key: lithium_ingot
         amount: 1
     output:
       rail_cleaner:
         custom-key: rail_cleaner
-        amount: 2
+        amount: 4
+  make_oxygen_bastion:
+    production_time: 1m
+    name: Make Oxygen Bastion
+    type: PRODUCTION
+    input:
+      advanced_frame:
+        custom-key: advanced_frame
+        amount: 1
+      wind_charge:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: WIND_CHARGE
+        amount: 12
+        meta:
+          meta-type: UNSPECIFIC
+          ==: ItemMeta
+          use-cooldown:
+            ==: UseCooldown
+            seconds: 3.0
+      pitcher_plant:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: PITCHER_PLANT
+        amount: 64
+      essence:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: ENDER_EYE
+        amount: 8
+        meta:
+          meta-type: UNSPECIFIC
+          ==: ItemMeta
+          display-name: Player Essence
+          lore:
+            - Activity reward used to fuel pearls
+    output:
+      oxygen_bastion:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: WET_SPONGE
+        amount: 1
+        meta:
+          meta-type: UNSPECIFIC
+          ==: ItemMeta
+          display-name: Oxygen Bastion
+          lore:
+            - Supplies oxygen in a circular field at and above the bastion
+            - Requires an adjacent Electric Connector
   repair_manufacturing_plant:
     production_time: 4s
     name: Repair Factory

@@ -29,6 +29,7 @@ public class PowerReservation {
         this.powerPerTick = powerPerTick;
     }
 
+    // it is intentional that this can consume partial power and still fail
     public boolean tryConsume(final int joules) {
         return pointer != null && pointer.reservation != null && consumeUpTo(joules) == joules;
     }

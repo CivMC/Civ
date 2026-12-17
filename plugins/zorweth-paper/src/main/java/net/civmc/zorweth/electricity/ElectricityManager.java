@@ -7,6 +7,7 @@ import com.github.davidmoten.rtree2.geometry.internal.PointDouble;
 import com.github.davidmoten.rtree2.geometry.internal.RectangleDouble;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -316,7 +317,8 @@ public class ElectricityManager {
         }
         final String inputGroup = input.getGroup();
         final String outputGroup = output.getGroup();
-        if (inputGroup == null || outputGroup == null || inputGroup.equals(outputGroup)) {
+        if (inputGroup == null || !inputGroup.equals(node.getGroup())
+            || outputGroup == null || inputGroup.equals(outputGroup)) {
             return null;
         }
         return new Ports(input, output);
@@ -346,41 +348,21 @@ public class ElectricityManager {
             && hook.getFacing() == side ? node : null;
     }
 
-    public void tickCapacitors() {
-        final List<PowerReservation> reservations = new ArrayList<>();
-        try {
-            for (final ElectricityNode node : this.capacitors) {
-                if (!(node.getComponent() instanceof ElectricCapacitor capacitor)) {
-                    continue;
-                }
-                final Ports ports = getCapacitorPorts(node);
-                if (ports == null) {
-                    continue;
-                }
-                updateCapacitorLink(node, capacitor, ports.toLink());
-                final int request = capacitor.getChargeRequest();
-                if (request <= 0 || getPortNetwork(ports.output()) == null) {
-                    continue;
-                }
-                final ElectricityNetwork source = getPortNetwork(ports.input());
-                if (source == null) {
-                    continue;
-                }
-                final PowerReservation reservation = source.tryReserveFromSources(ports.input(), Math.ceilDiv(request, 20));
-                if (reservation == null) {
-                    continue;
-                }
-                // Keep these reservations until the batch ends so parallel exports share the same spare capacity.
-                reservations.add(reservation);
-                final int charged = reservation.consumeFromSourcesUpTo(request);
-                if (charged > 0) {
-                    capacitor.charge(charged);
-                    node.setDirty();
-                }
-            }
-        } finally {
-            reservations.forEach(PowerReservation::release);
+    public @NotNull Set<ElectricityNode> getCapacitors() {
+        return Collections.unmodifiableSet(this.capacitors);
+    }
+
+    /**
+     * Refreshes the capacitor's link and returns its input port if the output is attached to a network.
+     */
+    public @Nullable ElectricityNode refreshCapacitorChargingPort(final @NotNull ElectricityNode node,
+                                                                   final @NotNull ElectricCapacitor capacitor) {
+        final Ports ports = getCapacitorPorts(node);
+        if (ports == null) {
+            return null;
         }
+        updateCapacitorLink(node, capacitor, ports.toLink());
+        return getPortNetwork(ports.output()) == null ? null : ports.input();
     }
 
     private record Ports(@NotNull ElectricityNode input, @NotNull ElectricityNode output) {

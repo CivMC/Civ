@@ -144,3 +144,24 @@ bastions:
       damageFirstBastion: true
       explodeOnBlock: true
       explodeOnBlockStrength: 0
+  oxygen:
+    block:
+      material: WET_SPONGE
+      name: Oxygen Bastion
+      lore:
+        - Supplies oxygen in a circular field at and above the bastion
+        - Requires an adjacent Electric Connector
+    squarefield: false
+    effectRadius: 64
+    includeY: true
+    startScaleFactor: 1
+    finalScaleFactor: 1
+    warmupTime: 86400000
+    erosionPerDay: 0
+    regenPerDay: 0
+    blocksToErode: 0
+    destroyOnRemove: false
+    onlyDirectDestroy: true
+    blockReinforcements: false
+    blockLiquids: false
+    overlay_name: O2

@@ -51,6 +51,7 @@ oxygen:
   consumption_per_second: 0.006
   tank_break_chance: 0.05
   offline_consumption_seconds: 300
+  bastion_joules_per_oxygen: 1
   biomes:
     "minecraft:pale_garden": 0.5
     "minecraft:stony_peaks": 0.75
