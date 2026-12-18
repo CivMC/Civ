@@ -407,7 +407,7 @@ public final class ZorwethPlugin extends JavaPlugin {
     }
 
     private int loadHoverpackPowerPerTick() {
-        final int defaultWatts = 4000;
+        final int defaultWatts = 3000;
         final int watts = getConfig().getInt("hoverpack.power-watts", defaultWatts);
         if (watts <= 0 || watts % 20 != 0) {
             getLogger().warning("Invalid hoverpack.power-watts, using " + defaultWatts + " W");

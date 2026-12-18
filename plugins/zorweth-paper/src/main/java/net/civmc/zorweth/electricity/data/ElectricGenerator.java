@@ -8,9 +8,7 @@ public interface ElectricGenerator extends ElectricNetworkComponent {
     /** Actual consumption over the last second, in W. */
     long getConsumptionWatts();
 
-    /**
-     * Must not change
-     */
+    /** Currently available output in joules per tick. */
     int getMaxPowerPerTick();
     int getElectricityAvailable();
     boolean consumeElectricity(int units);

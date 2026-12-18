@@ -104,6 +104,8 @@ public class ElectricityManager {
             }
         }
 
+        final Set<ElectricityNetwork> changedNetworks = new HashSet<>();
+        changedNetworks.add(network);
         for (final ElectricityNode nearbyNode : nearbyNonPylons) {
             final ElectricityNetwork source = networks.get(nearbyNode);
             if (source == network) {
@@ -113,9 +115,11 @@ public class ElectricityManager {
                 network.addNode(nearbyNode);
             } else {
                 network.merge(source.splitOff(Set.of(nearbyNode)));
+                changedNetworks.add(source);
             }
             networks.put(nearbyNode, network);
         }
+        changedNetworks.forEach(ElectricityNetwork::refreshReservations);
     }
 
     private ElectricityNetwork getOrCreateNetwork(ElectricityNode node) {
@@ -183,9 +187,11 @@ public class ElectricityManager {
         }
         network.removeNode(node);
         if (!(node.getComponent() instanceof ElectricPylon)) {
+            network.refreshReservations();
             return;
         }
 
+        final List<ElectricityNetwork> splits = new ArrayList<>();
         final Set<ElectricityNode> remaining = new HashSet<>(network.getNodes());
         for (final ElectricityNode seed : new ArrayList<>(remaining)) {
             if (!(seed.getComponent() instanceof ElectricPylon) || !remaining.remove(seed)) {
@@ -219,14 +225,19 @@ public class ElectricityManager {
                 }
             }
             final ElectricityNetwork split = network.splitOff(component);
+            splits.add(split);
             for (final ElectricityNode member : component) {
                 networks.put(member, split);
             }
         }
         // Nodes outside every remaining pylon's range are isolated from one another.
         for (final ElectricityNode isolated : remaining) {
-            networks.put(isolated, network.splitOff(Set.of(isolated)));
+            final ElectricityNetwork split = network.splitOff(Set.of(isolated));
+            networks.put(isolated, split);
+            splits.add(split);
         }
+        // Resolve capacitor connections only after both of their ports have their final networks.
+        splits.forEach(ElectricityNetwork::refreshReservations);
     }
 
     private void updateCapacitorLink(final @NotNull ElectricityNode node, final @NotNull ElectricCapacitor capacitor,
@@ -382,7 +393,17 @@ public class ElectricityManager {
             final Location location = node.getLocation();
             if (location.isWorldLoaded() && location.isChunkLoaded() && generator.burnIdleFuel()) {
                 node.setDirty();
+                if (!generator.isOn()) {
+                    refreshNetworkReservations(node);
+                }
             }
+        }
+    }
+
+    public void refreshNetworkReservations(final @NotNull ElectricityNode node) {
+        final ElectricityNetwork network = getNetwork(node);
+        if (network != null) {
+            network.refreshReservations();
         }
     }
 

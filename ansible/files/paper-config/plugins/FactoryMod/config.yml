@@ -74,7 +74,6 @@ factories:
     type: FCC
     name: Manufacturing Plant
     citadelBreakReduction: 1.0
-    fuel_consumption_intervall: 4s
     setupcost:
       lithium_ingot:
         custom-key: lithium_ingot
@@ -105,6 +104,7 @@ factories:
       - make_hoverpack_transmitter
       - make_hoverpack
       - make_rail_cleaners
+      - make_oxygen_bastion
       - make_generator_chassis
       - repair_manufacturing_plant
   crude_oil_generator:
@@ -20804,7 +20804,7 @@ recipes:
     output:
       infused_fuel:
         custom-key: infused_fuel
-        amount: 8
+        amount: 32
   blast_make_infused_fuel:
     production_time: 10m
     fuel_consumption_intervall: 16s
@@ -20828,7 +20828,7 @@ recipes:
     output:
       infused_fuel:
         custom-key: infused_fuel
-        amount: 8
+        amount: 32
   make_advanced_frames:
     production_time: 30m
     fuel_consumption_intervall: 16s
@@ -20878,7 +20878,7 @@ recipes:
         custom-key: electricity_pylon
         amount: 4
   make_electricity_connectors:
-    production_time: 1m
+    production_time: 2m
     name: Make Factory Connectors
     type: PRODUCTION
     input:
@@ -20895,7 +20895,7 @@ recipes:
         custom-key: electricity_connector
         amount: 2
   make_electricity_capacitor:
-    production_time: 2m
+    production_time: 1m
     name: Make Electric Capacitor
     type: PRODUCTION
     input:
@@ -20978,6 +20978,54 @@ recipes:
       rail_cleaner:
         custom-key: rail_cleaner
         amount: 4
+  make_oxygen_bastion:
+    production_time: 1m
+    name: Make Oxygen Bastion
+    type: PRODUCTION
+    input:
+      advanced_frame:
+        custom-key: advanced_frame
+        amount: 1
+      wind_charge:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: WIND_CHARGE
+        amount: 12
+        meta:
+          meta-type: UNSPECIFIC
+          ==: ItemMeta
+          use-cooldown:
+            ==: UseCooldown
+            seconds: 3.0
+      pitcher_plant:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: PITCHER_PLANT
+        amount: 64
+      essence:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: ENDER_EYE
+        amount: 8
+        meta:
+          meta-type: UNSPECIFIC
+          ==: ItemMeta
+          display-name: Player Essence
+          lore:
+            - Activity reward used to fuel pearls
+    output:
+      oxygen_bastion:
+        v: 3839
+        ==: org.bukkit.inventory.ItemStack
+        type: WET_SPONGE
+        amount: 1
+        meta:
+          meta-type: UNSPECIFIC
+          ==: ItemMeta
+          display-name: Oxygen Bastion
+          lore:
+            - Supplies oxygen in a circular field at and above the bastion
+            - Requires an adjacent Electric Connector
   repair_manufacturing_plant:
     production_time: 4s
     name: Repair Factory

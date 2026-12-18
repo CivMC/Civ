@@ -225,6 +225,7 @@ public final class FuelGeneratorListener implements Listener {
         final FuelGenerator generator = (FuelGenerator) node.getComponent();
         if (generator.isOn()) {
             generator.turnOff();
+            this.electricityManager.refreshNetworkReservations(node);
             player.sendMessage(Component.text("Generator switched off.", NamedTextColor.YELLOW));
         } else {
             if (!isStructurallyIntact(block)) {
@@ -299,6 +300,9 @@ public final class FuelGeneratorListener implements Listener {
         final int amount = Math.min(stored, space);
         if (!generator.removeFuel(amount)) {
             return;
+        }
+        if (!generator.isOn()) {
+            this.electricityManager.refreshNetworkReservations(node);
         }
         node.setDirty();
         if (hand.getType().isAir()) {

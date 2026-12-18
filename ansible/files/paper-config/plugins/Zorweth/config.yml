@@ -10,7 +10,7 @@ rocket-centre-z: 0
 delta-v-meters-per-second: 10000
 power-multiplier: 1.2
 hoverpack:
-  power-watts: 4000
+  power-watts: 3000
 
 generators:
   crude_oil:

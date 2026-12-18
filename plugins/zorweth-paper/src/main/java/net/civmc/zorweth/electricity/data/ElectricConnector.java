@@ -1,5 +1,6 @@
 package net.civmc.zorweth.electricity.data;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Predicate;
 
@@ -31,7 +32,13 @@ public class ElectricConnector implements ElectricNetworkComponent {
 
     public static void registerCustomItem() {
         final ItemStack item = new ItemStack(TYPE);
-        item.editMeta(meta -> meta.itemName(Component.text("Electric Connector", NamedTextColor.AQUA)));
+        item.editMeta(meta -> {
+            meta.itemName(Component.text("Electric Connector", NamedTextColor.AQUA));
+            meta.lore(List.of(
+                Component.text("Place on the side of a factory furnace or oxygen bastion", NamedTextColor.WHITE),
+                Component.text("to connect it to an electricity network", NamedTextColor.WHITE)
+            ));
+        });
         CustomItem.registerCustomItem(CUSTOM_ITEM, item);
     }
 

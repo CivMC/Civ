@@ -44,7 +44,7 @@ public final class CapacitorTicker {
             if (reservation == null) {
                 continue;
             }
-            final int charged = reservation.consumeFromSourcesUpTo(charge);
+            final int charged = reservation.consumeUpTo(charge);
             if (charged > 0) {
                 // Hold grid capacity until the next charging update.
                 this.reservations.add(reservation);
