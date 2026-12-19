@@ -56,7 +56,7 @@ to the same group, you need the UPDATE_ELECTRICITY permission, and the generator
 must be in a positive oxygen environment (if on Zorweth)
 
 Once those requirements are met, you can fill a generator with up to 2048 of its fuel, and click the green concrete to
-start it. It will take 15 minutes to warm up, and both types of generators consume 4 W passively.
+start it. Both generator types consume 16 W during the 15-minute warm-up, then 4 W while idle.
 
 Generators multiply the base energy per fuel item by 1.2 on Main and 1.6 on Zorweth. That gives you 33.3% more energy
 per item on Zorweth. On both planets, infused fuel yields five times as much energy as crude oil:

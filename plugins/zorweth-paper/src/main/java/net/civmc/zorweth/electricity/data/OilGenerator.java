@@ -18,7 +18,6 @@ public class OilGenerator implements FuelGenerator {
 
     public static final int BASE_ELECTRICITY_UNITS_PER_OIL = 64 * 10 * 20;
     private static final int POWER_CAP = 64 * 8;
-    private static final int IDLE_BURN_WATTS = 4;
     public static final long WARMUP_MILLIS = 15 * 60 * 1000L;
 //    public static final long WARMUP_MILLIS = 15 * 1000L; // For testing
 
@@ -110,14 +109,9 @@ public class OilGenerator implements FuelGenerator {
     }
 
     @Override
-    public int getIdleBurnWatts() {
-        return IDLE_BURN_WATTS;
-    }
-
-    @Override
     public boolean burnIdleFuel() {
-        final int joules = Math.min(this.oilUnits, IDLE_BURN_WATTS);
-        if (joules <= 0 || !isOn()) {
+        final int joules = Math.min(this.oilUnits, getIdleBurnWatts());
+        if (joules <= 0) {
             return false;
         }
         drainEnergy(joules);

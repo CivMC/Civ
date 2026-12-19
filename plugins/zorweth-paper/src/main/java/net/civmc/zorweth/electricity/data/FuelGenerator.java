@@ -15,7 +15,12 @@ public interface FuelGenerator extends ElectricGeneratorSource {
 
     int getElectricityUnitsPerFuel();
 
-    int getIdleBurnWatts();
+    default int getIdleBurnWatts() {
+        if (!isOn()) {
+            return 0;
+        }
+        return isActive() ? 4 : 16;
+    }
 
     /** Burns one second of idle fuel while switched on, including during warm-up. */
     boolean burnIdleFuel();
