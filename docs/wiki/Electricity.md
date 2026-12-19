@@ -3,7 +3,7 @@
 CivMC now supports electricity networks, which require extensive logistics networks both on Main and Zorweth.
 It introduces powered flight, oxygen bastions, automated rail cleaners, and can power factories instead of charcoal.
 
-![Oil finding](media/zorweth-recipes.png)
+![Recipes summary](media/zorweth-recipes.png)
 
 ## Getting Started
 
@@ -27,7 +27,7 @@ Once you have enough lithium, you can create the Manufacturing Plant with:
 With the Manufacturing Plant, you can make a Generator Chassis, which can be
 combined with a Basic Frame from the Blast Furnace to make a Crude Oil Generator.
 
-Both the Crude Oil Generator and Refined Oil Generator require physical space behind the factory to build, so make
+Both the Crude Oil Generator and Infused Fuel Generator require physical space behind the factory to build, so make
 sure you leave a clear area! If you don't, the area required will be highlighted by red particles.
 
 Once you have a network set up, you will want to progress to the Zorweth Arc Furnace, which allows you to manufacture 
@@ -45,11 +45,11 @@ It can be found on both Zorweth and Main.
 ## Cryolite
 
 Cryolite is found in veins underneath Zorweth's extensive pale forests. Not much is known about this rock, but it serves
-as a useful catalyst in purified aluminium production, as well as producing refined fuel from crude oil.
+as a useful catalyst in purified aluminium production, as well as producing infused fuel from crude oil.
 
 ## Setting up an electricity network
 
-Once you have a Crude Oil Generator or Refined Fuel Generator, right click its blast furnace.
+Once you have a Crude Oil Generator or Infused Fuel Generator, right click its blast furnace.
 
 To start the generator, the blast furnace must be fueled, reinforced, connected to at least one pylon reinforced
 to the same group, you need the UPDATE_ELECTRICITY permission, and the generator
@@ -58,7 +58,8 @@ must be in a positive oxygen environment (if on Zorweth)
 Once those requirements are met, you can fill a generator with up to 2048 of its fuel, and click the green concrete to
 start it. It will take 15 minutes to warm up, and both types of generators consume 4 W passively.
 
-Generators are 20% more efficient on Zorweth, and infused fuel is 5x more efficient than crude oil:
+Generators multiply the base energy per fuel item by 1.2 on Main and 1.6 on Zorweth. That gives you 33.3% more energy
+per item on Zorweth. On both planets, infused fuel yields five times as much energy as crude oil:
 
 | Fuel (per item) | Zorweth | Main |
 |---|---:|---:|
@@ -76,8 +77,8 @@ electricity or charcoal.
 ### Capacitors
 
 Capacitors (represented by an observer) allow you to transfer up to 2.56 kW between two networks.
-It requires two connectors on each side. The side of the observer with the red dot is the output,
-and the input must be reinforced to the same group as the capacitors.
+Each capacitor requires two Electric Connectors: one on the observer's red-dot side (output) and one on the opposite side (input).
+Reinforce the input connector to the same group as the capacitor.
 The output connector must be on a different group to the input.
 
 Right-clicking capacitors will show information about the flow between networks, as well as the total amount of energy
@@ -117,7 +118,7 @@ Information about oxygen bastion can be found on the [Zorweth](./Zorweth.md) pag
 Lithium is a soft metal, but a new chemical annealing process with argon gas and netherite
 allows it to break obsidian remarkably well...
 
-As a byproduct of Advanced Oxygen Tank production, an Argon Gas Canister will be produced. Two gas canisters, combined
+Refilling an Advanced Oxygen Tank also produces 1 Argon Gas Canister. Two gas canisters, combined
 with 8 lithium ingots and 1 netherite pickaxe in a Zorweth Arc Furnace, produces a Lithium-Tipped pickaxe with 600
 durability. This mines obsidian about 20% faster than any other tool, and mines other blocks equivalent to a diamond
 pickaxe.
