@@ -48,7 +48,7 @@ services:
       JVM_OPTS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5008
     ports:
       - "25565:25577"
-      - "5008:5008"
+      - "6212:5008"
     volumes:
       - ./containers/data/proxy:/server
       - ./ansible/files/proxy-config:/config
@@ -110,7 +110,7 @@ services:
       CIV_WATCHDOG_TIMEOUT_TIME: 6000
       CIV_FORWARDING_SECRET: '1234'
     ports:
-      - "5005:5005"
+      - "6209:5005"
     volumes:
       - ./containers/data/paper:/data
       - ./ansible/files/paper-config:/config
@@ -166,7 +166,7 @@ services:
       CIV_WATCHDOG_TIMEOUT_TIME: 6000
       CIV_FORWARDING_SECRET: '1234'
     ports:
-      - "5009:5009"
+      - "6213:5009"
     volumes:
       - ./containers/data/zorweth:/data
       - ./ansible/files/zorweth-config:/config
@@ -221,7 +221,7 @@ services:
       CIV_WATCHDOG_TIMEOUT_TIME: 6000
       CIV_FORWARDING_SECRET: '1234'
     ports:
-      - "5006:5006"
+      - "6210:5006"
     volumes:
       - ./containers/data/pvp:/data
       - ./ansible/files/paper-config:/paper-config
@@ -243,7 +243,7 @@ services:
       start_period: 40s
       start_interval: 5s
     ports:
-      - "3306:3306"
+      - "4510:3306"
     environment:
       MYSQL_ROOT_PASSWORD: mariadb
       MYSQL_USER: mariadb
@@ -264,7 +264,7 @@ services:
       start_period: 40s
       start_interval: 5s
     ports:
-      - "5432:5432"
+      - "6636:5432"
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -284,8 +284,8 @@ services:
       start_period: 40s
       start_interval: 5s
     ports:
-      - "5672:5672"
-      - "15672:15672"
+      - "6876:5672"
+      - "16876:15672"
     environment:
       RABBITMQ_DEFAULT_USER: rabbitmq
       RABBITMQ_DEFAULT_PASS: rabbitmq
@@ -303,7 +303,7 @@ services:
     profiles:
       - monitoring
     ports:
-      - "3000:3000"
+      - "4204:3000"
     environment:
       CIV_INFLUX_HOST: http://influx:8086
       CIV_INFLUX_ORG: CivMC
