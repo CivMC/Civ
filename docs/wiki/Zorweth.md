@@ -274,7 +274,7 @@ The Oxygen Factory also contains recipes to make bigger oxygen consumables. The 
 Once made, it's still empty. To fill it up, run the "Refill basic oxygen tank" recipe, which needs:
 - 1 Empty basic oxygen tank
 - 2 Salt
-- 8 minutes and 32 seconds. Factory upgrades do not increase the speed.
+- 4 minutes and 16 seconds. Factory upgrades do not increase the speed.
 
 Once consumed, an empty tank is returned. Refilling oxygen tanks can only be done in habitable zones. The Oxygen Factory should for this reason always be built in a habitable zone. Oxygen tanks cannot be manually consumed, an oxygen rebreather or better is required to use them.
 Oxygen tanks have a 5% chance of breaking on use. To repair them, run the repair recipe in the Oxygen Factory. This costs either 2 Aluminum for a basic tank, or 4 for an advanced one.
@@ -288,7 +288,7 @@ To refill the advanced oxygen tank, run the "Refill advanced oxygen tank" recipe
 - 1 Empty advanced oxygen tank
 - 5 Salt
 - 1 Oxygen filter
-- 17 minutes and 4 seconds. Factory upgrades do not increase the speed.
+- 8 minutes and 32 seconds. Factory upgrades do not increase the speed.
 
 Each advanced tank refill also produces 1 Argon Gas Canister.
 

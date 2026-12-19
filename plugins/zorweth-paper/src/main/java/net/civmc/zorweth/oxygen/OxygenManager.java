@@ -49,7 +49,7 @@ public class OxygenManager implements Listener {
     private static final double CRUDE_OXYGEN_AMOUNT = 0.09;
     static final double OXYGEN_BREW_AMOUNT = 2.2;
     public static final double DEFAULT_MAX_OXYGEN = 1;
-    private static final double MAX_PASSIVE_OXYGEN = 4;
+    private static final double MAX_PASSIVE_OXYGEN = 8;
     private static final int DEFAULT_BASTION_JOULES_PER_OXYGEN = 1;
     private static final double DEFAULT_TANK_BREAK_CHANCE = 0.05;
     private static final long DEFAULT_OFFLINE_CONSUMPTION_SECONDS = 300;

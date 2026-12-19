@@ -20102,7 +20102,7 @@ recipes:
         custom-key: empty_advanced_oxygen_tank
         amount: 1
   refill_oxygen_tank:
-    production_time: 512s
+    production_time: 256s
     fuel_consumption_intervall: 16s
     name: Refill Basic Oxygen Tank
     type: OXYGEN_REFILL
@@ -20156,7 +20156,7 @@ recipes:
         custom-key: oxygen_filters
         amount: 4
   advanced_refill_oxygen_tank:
-    production_time: 1024s
+    production_time: 512s
     fuel_consumption_intervall: 16s
     name: Refill Advanced Oxygen Tank
     type: OXYGEN_REFILL
