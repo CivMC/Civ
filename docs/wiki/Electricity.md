@@ -90,7 +90,7 @@ capacitors can be used to transfer more power between networks.
 Pylons have a range of 12 blocks (so a 25x25x25 cube) and connect themselves to electric connectors,
 hoverpack transmitters, rail cleaners, generators, and capacitors.
 Each of those components only connect to one pylon at a time - you
-cannot have electricity flow from a pylon -> connector -> another pylon.
+cannot have electricity flow from a pylon -> connector -> another pylon. Pylons can chain with other pylons.
 
 Right-clicking the pylon will show some basic information about the network if you have the VIEW_ELECTRICITY permission
 on the group.
