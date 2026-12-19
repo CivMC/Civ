@@ -218,6 +218,8 @@ In any other biome players are safe and oxygen slowly refills 6 oxygen units per
 
 In low-oxygen biomes, a powered Oxygen Bastion offsets oxygen drain and refills nearby players at the habitable-zone rate, up to 4,000 oxygen or their equipment capacity, whichever is lower. Its circular field has a 64-block radius and starts at the bastion's height, extending upward. It supplies oxygen to everyone in range and uses electricity in proportion to the oxygen delivered.
 
+3 J is required for every 1 unit of oxygen produced, with no cap on maximum oxygen production.
+
 Place and reinforce it like any other bastion. It takes 24 hours to mature before it can supply oxygen. It requires a powered **Electric Connector** on one of its four sides; a pylon alone will not power it. Make one in the **Manufacturing Plant** with 1 Advanced Frame, 12 Wind Charges, 64 Pitcher Plants, and 8 Player Essence.
 
 ### Oxygen gear

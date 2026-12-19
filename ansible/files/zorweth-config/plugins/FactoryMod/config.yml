@@ -2217,12 +2217,12 @@ recipes:
     input:
       basic_frame:
         custom-key: basic_frame
-        amount: 12
+        amount: 24
       redstone_block:
         v: 3839
         ==: org.bukkit.inventory.ItemStack
         type: REDSTONE_BLOCK
-        amount: 8
+        amount: 24
   build_refined_fuel_generator:
     production_time: 4s
     name: Build Infused Fuel Generator
@@ -2235,12 +2235,12 @@ recipes:
         amount: 8
       advanced_frame:
         custom-key: advanced_frame
-        amount: 16
+        amount: 24
       redstone_block:
         v: 3839
         ==: org.bukkit.inventory.ItemStack
         type: REDSTONE_BLOCK
-        amount: 24
+        amount: 64
   repair_generator:
     production_time: 4s
     name: Repair Factory
@@ -20154,7 +20154,7 @@ recipes:
     output:
       oxygen_filters:
         custom-key: oxygen_filters
-        amount: 6
+        amount: 4
   advanced_refill_oxygen_tank:
     production_time: 1024s
     fuel_consumption_intervall: 16s
@@ -20559,7 +20559,7 @@ recipes:
     input:
       aluminium_ingot:
         custom-key: aluminium_ingot
-        amount: 32
+        amount: 16
       electrode:
         custom-key: electrode
         amount: 2
@@ -20879,7 +20879,7 @@ recipes:
         amount: 4
   make_electricity_connectors:
     production_time: 2m
-    name: Make Factory Connectors
+    name: Make Electric Connectors
     type: PRODUCTION
     input:
       copper:

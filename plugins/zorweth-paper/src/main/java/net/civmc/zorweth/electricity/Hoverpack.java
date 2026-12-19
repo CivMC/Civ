@@ -35,7 +35,7 @@ import vg.civcraft.mc.civmodcore.inventory.CustomItem;
 
 public final class Hoverpack implements Listener {
 
-    private static final int RANGE = 16;
+    private static final int RANGE = 24;
     private static final int MAX_FLIGHT_Y = 318;
 
     public static final String HOVERPACK = "hoverpack";

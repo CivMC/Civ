@@ -57,7 +57,7 @@ public class Fuel {
         item.setData(DataComponentTypes.ITEM_MODEL, new NamespacedKey("minecraft", "prismarine_crystals"));
         item.editMeta(meta -> {
             meta.itemName(Component.text("Infused Fuel", NamedTextColor.AQUA));
-            meta.lore(List.of(Component.text("Used to fuel infused fuel generators.", NamedTextColor.WHITE)));
+            meta.lore(List.of(Component.text("Used for infused fuel generators.", NamedTextColor.WHITE)));
             meta.setEnchantmentGlintOverride(true);
         });
         CustomItem.registerCustomItem("infused_fuel", item);

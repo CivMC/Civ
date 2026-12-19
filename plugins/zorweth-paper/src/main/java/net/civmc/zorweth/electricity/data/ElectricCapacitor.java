@@ -16,7 +16,7 @@ public final class ElectricCapacitor implements ElectricGenerator {
 
     public static final Material TYPE = Material.OBSERVER;
     public static final String CUSTOM_ITEM = "electricity_capacitor";
-    public static final int POWER_PER_TICK = 64;
+    public static final int POWER_PER_TICK = 128;
     private static final int CAPACITY_JOULES = POWER_PER_TICK * 20 * 5;
 
     private final UUID id;
