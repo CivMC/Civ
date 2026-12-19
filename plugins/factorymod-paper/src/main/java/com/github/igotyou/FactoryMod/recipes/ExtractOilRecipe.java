@@ -87,4 +87,9 @@ public class ExtractOilRecipe extends ProductionRecipe {
     public boolean mustBeLoaded() {
         return true;
     }
+
+    @Override
+    public boolean allowElectricity() {
+        return false;
+    }
 }

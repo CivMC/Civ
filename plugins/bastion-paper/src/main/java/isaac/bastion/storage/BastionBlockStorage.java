@@ -28,6 +28,7 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.jetbrains.annotations.NotNull;
 import vg.civcraft.mc.citadel.model.Reinforcement;
 import vg.civcraft.mc.civmodcore.dao.ManagedDatasource;
 import vg.civcraft.mc.civmodcore.world.locations.QTBox;
@@ -225,9 +226,14 @@ public class BastionBlockStorage {
      * @return A set of QTBoxes (bastions) that overlap with the location
      */
     public Set<BastionBlock> forLocation(Location loc) {
+        final Set<BastionBlock> result = candidatesForLocation(loc);
+        result.removeIf(bastionBlock -> !bastionBlock.inField(loc));
+        return result;
+    }
+
+    private @NotNull Set<BastionBlock> candidatesForLocation(final @NotNull Location loc) {
         final Set<BastionBlock> result = new HashSet<>();
-        RTreeUtils.searchPoint(blocks.get(loc.getWorld()), loc.getBlockX(), loc.getBlockZ(),
-            bastion -> bastion.inField(loc), result);
+        RTreeUtils.searchPoint(blocks.get(loc.getWorld()), loc.getBlockX(), loc.getBlockZ(), result);
         return result;
     }
 
@@ -301,7 +307,7 @@ public class BastionBlockStorage {
      * @return The bastion block, can be null
      */
     public BastionBlock getBastionBlock(Location loc) {
-        Set<? extends QTBox> possible = forLocation(loc);
+        Set<? extends QTBox> possible = candidatesForLocation(loc);
         for (QTBox box : possible) {
             BastionBlock bastion = (BastionBlock) box;
             if (bastion.getLocation().equals(loc)) {

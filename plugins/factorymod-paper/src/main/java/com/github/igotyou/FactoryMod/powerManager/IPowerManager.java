@@ -6,42 +6,32 @@ package com.github.igotyou.FactoryMod.powerManager;
  */
 public interface IPowerManager {
 
+    default boolean consumePower(final int fuelCount) {
+        final int fuelInterval = getPowerConsumptionInterval();
+        return consumePower(fuelCount, fuelCount * fuelInterval, fuelInterval, true, true);
+    }
+
     /**
-     * Consumes one unit of power, what that means is up to the concrete
-     * implementation
+     * Pays for a production update. Electricity is charged for {@code elapsedTicks}
+     * at a rate based on {@code fuelInterval}; burning consumes {@code fuelCount} units.
      */
-    public void consumePower(int fuelCount);
+    boolean consumePower(int fuelCount, int elapsedTicks, int fuelInterval, boolean allowElectricity, boolean allowBurning);
+
+    default boolean powerAvailable(final int fuelCount, final boolean allowElectricity, final boolean allowBurning) {
+        return powerAvailable(fuelCount, getPowerConsumptionInterval(), allowElectricity, allowBurning);
+    }
 
     /**
      * @return Whether power for at least one further tick cycle is available
      */
-    public boolean powerAvailable(int fuelCount);
+    boolean powerAvailable(int fuelCount, int fuelInterval, boolean allowElectricity, boolean allowBurning);
 
     /**
-     * @return How often power should be consumed when running the factory this
-     * manager is associated with, measure in ticks
+     * @return How often power should be consumed while the factory is running, in ticks
      */
-    public int getPowerConsumptionIntervall();
+    int getPowerConsumptionInterval();
 
-    /**
-     * @return Internal counter to count up until power needs to be consumed
-     * while a factory is running. Should be in ticks
-     */
-    public int getPowerCounter();
+    int getCharcoalAbsorption(int charcoalLevel);
 
-    /**
-     * Increases the internal power counter by the given amount
-     *
-     * @param amount Amount to increase by
-     */
-    public void increasePowerCounter(int amount);
-
-    /**
-     * Sets the internal power counter to the given value. Use this method with
-     * great care and try to use increasePowerCounter() instead if possible
-     *
-     * @param value New power counter value
-     */
-    public void setPowerCounter(int value);
-
+    void deactivate();
 }

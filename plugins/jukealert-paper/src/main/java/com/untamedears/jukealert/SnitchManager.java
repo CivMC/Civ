@@ -6,20 +6,17 @@ import com.github.davidmoten.rtree2.geometry.internal.RectangleDouble;
 import com.untamedears.jukealert.database.JukeAlertDAO;
 import com.untamedears.jukealert.model.Snitch;
 import com.untamedears.jukealert.model.SnitchQTEntry;
-
+import com.untamedears.jukealert.model.actions.ActionCacheState;
+import com.untamedears.jukealert.model.actions.abstr.LoggablePlayerAction;
+import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-
-import com.untamedears.jukealert.model.actions.ActionCacheState;
-import com.untamedears.jukealert.model.actions.abstr.LoggablePlayerAction;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.jetbrains.annotations.NotNull;
@@ -43,7 +40,7 @@ public class SnitchManager {
 
     public SnitchManager(SingleBlockAPIView<Snitch> api) {
         this.api = api;
-        this.treesByWorld = new TreeMap<>();
+        this.treesByWorld = new HashMap<>();
         this.scheduler = Executors.newScheduledThreadPool(1);
         this.logs = new ConcurrentLinkedQueue<>();
     }
@@ -132,15 +129,8 @@ public class SnitchManager {
 
     public Set<Snitch> getSnitchesCovering(Location location) {
         final Set<Snitch> result = new HashSet<>();
-        RTreeUtils.searchPoint(getTreeFor(location), location.getBlockX(), location.getBlockZ(),
-            snitch -> snitch.getFieldManager().isInside(location), result);
-        Iterator<Snitch> iter = result.iterator();
-        while (iter.hasNext()) {
-            Snitch s = iter.next();
-            if (!s.checkPhysicalIntegrity()) {
-                iter.remove();
-            }
-        }
+        RTreeUtils.searchPoint(getTreeFor(location), location.getBlockX(), location.getBlockZ(), result);
+        result.removeIf(s -> !s.getFieldManager().isInside(location) || !s.checkPhysicalIntegrity());
         return result;
     }
 

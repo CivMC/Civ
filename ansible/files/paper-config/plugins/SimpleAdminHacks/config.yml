@@ -662,7 +662,7 @@ hacks:
       reduceStep: 1
       increaseBelowMspt: 68.0
       recoverySeconds: 60
-      settleSeconds: 90
+      settleSeconds: 75
   FairPlay:
     enabled: true
   PlayerCount:

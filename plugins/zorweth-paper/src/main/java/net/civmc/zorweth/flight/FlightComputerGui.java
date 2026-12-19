@@ -4,6 +4,8 @@ import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.regions.Region;
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import java.math.RoundingMode;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -405,7 +407,7 @@ public final class FlightComputerGui implements Listener {
         item.editMeta(meta -> {
             meta.displayName(Component.text("Fuel Status", enoughFuel ? NamedTextColor.GREEN : NamedTextColor.RED)
                 .decoration(TextDecoration.ITALIC, false));
-            meta.lore(List.of(
+            final List<Component> lore = new ArrayList<>(List.of(
                 Component.text("Fuel: " + roundUpTenths(status.currentFuelKg()) + " kg (" + status.fuelItems() + " rocket fuel)", NamedTextColor.GRAY)
                     .decoration(TextDecoration.ITALIC, false),
                 Component.text("Required: " + roundUpTenths(status.requiredFuelKg()) + " kg (" + status.requiredFuelItems() + " rocket fuel)", NamedTextColor.GRAY)
@@ -417,6 +419,16 @@ public final class FlightComputerGui implements Listener {
                 Component.text("Players sitting: " + roundUpTenths(status.sittingPlayers() * SITTING_PLAYER_MASS_KG) + " kg (" + status.sittingPlayers() + " × " + roundUpTenths(SITTING_PLAYER_MASS_KG) + " kg)", NamedTextColor.GRAY)
                     .decoration(TextDecoration.ITALIC, false)
             ));
+            final DecimalFormat massFormat = new DecimalFormat("0.#");
+            massFormat.setRoundingMode(RoundingMode.CEILING);
+            final String baseMass = massFormat.format(SITTING_PLAYER_MASS_KG) + "kg";
+            for (final LaunchHandler.PassengerMass passenger : status.passengerMasses()) {
+                final Player seated = Bukkit.getPlayer(passenger.playerUuid());
+                final String name = seated == null ? passenger.playerUuid().toString() : seated.getName();
+                lore.add(Component.text("- " + name + ": " + baseMass + " + " + massFormat.format(passenger.inventoryMassKg()) + "kg", NamedTextColor.GRAY)
+                    .decoration(TextDecoration.ITALIC, false));
+            }
+            meta.lore(lore);
         });
         return item;
     }

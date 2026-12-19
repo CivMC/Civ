@@ -23,11 +23,11 @@ public class ChunkCoord extends XZWCoord {
     /**
      * When was this chunk last loaded in Minecraft as UNIX timestamp
      */
-    private long lastLoadedTime;
+    private volatile long lastLoadedTime;
     /**
      * When was this chunk last unloaded in Minecraft as UNIX timestamp
      */
-    private long lastUnloadedTime;
+    private volatile long lastUnloadedTime;
     /**
      * Each ChunkMeta belongs to one plugin, they are identified by the plugin id
      */
@@ -74,6 +74,18 @@ public class ChunkCoord extends XZWCoord {
         }
     }
 
+    public void collectMemoryStats(final @NotNull Map<Short, ChunkMetaMemoryStats> statistics) {
+        final List<ChunkMeta<?>> values;
+        synchronized (chunkMetas) {
+            values = new ArrayList<>(chunkMetas.values());
+        }
+        for (final ChunkMeta<?> meta : values) {
+            if (meta instanceof BlockBasedChunkMeta<?, ?> blockMeta) {
+                statistics.merge(meta.getPluginID(), blockMeta.getMemoryStats(), ChunkMetaMemoryStats::add);
+            }
+        }
+    }
+
     /**
      * Writes all data held by this instance for one specific plugin to the database
      *
@@ -86,18 +98,6 @@ public class ChunkCoord extends XZWCoord {
         }
         if (chunkMeta != null) {
             persistChunkMeta(chunkMeta);
-        }
-    }
-
-    public void collectMemoryStats(final @NotNull Map<Short, ChunkMetaMemoryStats> statistics) {
-        final List<ChunkMeta<?>> values;
-        synchronized (chunkMetas) {
-            values = new ArrayList<>(chunkMetas.values());
-        }
-        for (final ChunkMeta<?> meta : values) {
-            if (meta instanceof BlockBasedChunkMeta<?, ?> blockMeta) {
-                statistics.merge(meta.getPluginID(), blockMeta.getMemoryStats(), ChunkMetaMemoryStats::add);
-            }
         }
     }
 
@@ -125,6 +125,9 @@ public class ChunkCoord extends XZWCoord {
      */
     void deleteNonPersistentData() {
         synchronized (chunkMetas) {
+            if (!isUnloaded()) {
+                return;
+            }
             Iterator<Entry<Short, ChunkMeta<?>>> iter = chunkMetas.entrySet().iterator();
             while (iter.hasNext()) {
                 ChunkMeta<?> meta = iter.next().getValue();
@@ -132,6 +135,7 @@ public class ChunkCoord extends XZWCoord {
                     iter.remove();
                 }
             }
+            isFullyLoaded.set(false);
         }
     }
 
@@ -148,7 +152,9 @@ public class ChunkCoord extends XZWCoord {
     }
 
     void clearUnloaded() {
-        lastUnloadedTime = INVALID_TIME;
+        synchronized (chunkMetas) {
+            lastUnloadedTime = INVALID_TIME;
+        }
     }
 
     boolean isUnloaded() {
@@ -156,12 +162,12 @@ public class ChunkCoord extends XZWCoord {
     }
 
     ChunkMetaLoadStatus getMetaIfLoaded(short pluginID, boolean alwaysLoaded) {
-        if (!alwaysLoaded && !isFullyLoaded.get())
-            return new ChunkMetaLoadStatus(null, false);
-
-        ChunkMeta<?> meta = getMeta(pluginID, alwaysLoaded);
-
-        return new ChunkMetaLoadStatus(meta, true);
+        synchronized (chunkMetas) {
+            if (!alwaysLoaded && !isFullyLoaded.get()) {
+                return new ChunkMetaLoadStatus(null, false);
+            }
+            return new ChunkMetaLoadStatus(chunkMetas.get(pluginID), true);
+        }
     }
 
     ChunkMeta<?> getMeta(short pluginID, boolean alwaysLoaded) {

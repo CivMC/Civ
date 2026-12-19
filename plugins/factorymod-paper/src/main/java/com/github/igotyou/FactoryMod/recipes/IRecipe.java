@@ -76,4 +76,12 @@ public interface IRecipe {
     default boolean mustBeLoaded() {
         return false;
     }
+
+    default boolean allowElectricity() {
+        return true;
+    }
+
+    default boolean allowBurning() {
+        return true;
+    }
 }

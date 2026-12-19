@@ -14,7 +14,6 @@ import com.github.igotyou.FactoryMod.recipes.IRecipe;
 import com.github.igotyou.FactoryMod.repairManager.PercentageHealthRepairManager;
 import java.io.File;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -185,7 +184,6 @@ public class FileHandler {
             int runtime = current.getInt("runtime");
             List<Location> blocks = new LinkedList<>();
             Set<String> blockKeys = current.getConfigurationSection("blocks").getKeys(false);
-            Collections.sort(new LinkedList<String>(blockKeys));
             for (String blockKey : blockKeys) {
                 ConfigurationSection currSec = current.getConfigurationSection(
                     "blocks").getConfigurationSection(blockKey);
@@ -211,7 +209,7 @@ public class FileHandler {
                         }
                         Location center = new Location(blocks.get(0).getWorld(), totalX / 3, totalY / 3, totalZ / 3);
                         if (!blocks.contains(center)) {
-                            plugin.warning("Failed to convert location for factory at " + blocks.get(0).toString() + "; calculated center: " + center.toString());
+                            plugin.warning("Failed to convert location for factory at " + blocks.get(0).toString() + "; calculated center: " + center);
                         } else {
                             blocks.remove(center);
                             sortedList.add(center);

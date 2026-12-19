@@ -6,6 +6,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import vg.civcraft.mc.citadel.model.CitadelChunkData;
 import vg.civcraft.mc.citadel.model.Reinforcement;
@@ -40,6 +41,17 @@ public class ReinforcementManager {
             return null;
         }
         return (Reinforcement) chunkMetaData.get(location);
+    }
+
+    /** Returns the cached reinforcement without loading chunk data or querying the database. */
+    public @Nullable Reinforcement getReinforcementIfLoaded(final @NotNull Location location) {
+        if (isMemoryOnlyWorld(location.getWorld())) {
+            return memoryOnlyReinforcements.get(MemoryOnlyReinforcementKey.from(location));
+        }
+        if (chunkMetaData == null) {
+            return null;
+        }
+        return (Reinforcement) chunkMetaData.getIfLoaded(location).data;
     }
 
     /**

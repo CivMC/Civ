@@ -15,37 +15,28 @@ import vg.civcraft.mc.civmodcore.inventory.items.ItemMap;
  */
 public class FurnacePowerManager implements IPowerManager {
 
-    private ItemStack fuel;
-    private int powerCounter;
-    private int fuelConsumptionIntervall;
-    private Block furnace;
+    private final ItemStack fuel;
+    protected final int powerConsumptionInterval;
+    protected final Block furnace;
+
     private IIOFInventoryProvider iofProvider;
 
-    public FurnacePowerManager(Block furnace, ItemStack fuel,
-                               int fuelConsumptionIntervall) {
+    public FurnacePowerManager(Block furnace, ItemStack fuel, final int powerConsumptionInterval) {
         this.fuel = fuel;
-        this.fuelConsumptionIntervall = fuelConsumptionIntervall;
+        this.powerConsumptionInterval = powerConsumptionInterval;
         this.furnace = furnace;
-    }
-
-    public FurnacePowerManager(ItemStack fuel, int fuelConsumptionIntervall) {
-        this.fuel = fuel;
-        this.fuelConsumptionIntervall = fuelConsumptionIntervall;
     }
 
     public void setIofProvider(IIOFInventoryProvider iofProvider) {
         this.iofProvider = iofProvider;
     }
 
-    public IIOFInventoryProvider getIofProvider() {
-        return iofProvider;
-    }
+    @Override
+    public boolean powerAvailable(int fuelCount, final int fuelInterval, boolean allowElectricity, boolean allowBurning) {
+        if (!allowBurning) {
+            return false;
+        }
 
-    public int getPowerCounter() {
-        return powerCounter;
-    }
-
-    public boolean powerAvailable(int fuelCount) {
         if (iofProvider != null) {
             Inventory fuelInv = iofProvider.getFuelInventory();
             if (fuelInv != null) {
@@ -58,8 +49,7 @@ public class FurnacePowerManager implements IPowerManager {
             return false;
         }
 
-        if (fuelCount == 0)
-            fuelCount = 1;
+        if (fuelCount == 0) fuelCount = 1;
 
         FurnaceInventory fi = ((Furnace) furnace.getState(false)).getInventory();
         ItemMap im = new ItemMap();
@@ -68,44 +58,48 @@ public class FurnacePowerManager implements IPowerManager {
         return im.getAmount(fuel) >= fuelCount;
     }
 
-    public int getPowerConsumptionIntervall() {
-        return fuelConsumptionIntervall;
+    @Override
+    public int getPowerConsumptionInterval() {
+        return powerConsumptionInterval;
     }
 
-    public void increasePowerCounter(int amount) {
-        powerCounter += amount;
+    @Override
+    public int getCharcoalAbsorption(int charcoalLevel) {
+        return fuel.getType() != Material.CHARCOAL ? 1 : switch (charcoalLevel) {
+            case 0 -> 1;
+            case 1 -> 4;
+            case 2 -> 8;
+            case 3 -> 12;
+            case 4 -> 16;
+            default -> throw new IllegalStateException("charcoalLevel " + charcoalLevel);
+        };
     }
 
-    public void setPowerCounter(int amount) {
-        powerCounter = amount;
+    @Override
+    public void deactivate() {
+
     }
 
-    public void consumePower(int fuelCount) {
-        if (iofProvider != null) {
-            Inventory fuelInv = iofProvider.getFuelInventory();
-            if (fuelInv != null) {
-                for (int i = 0; i < fuelCount; i++) {
-                    fuelInv.removeItem(fuel);
-                }
-                return;
-            }
+    @Override
+    public boolean consumePower(final int fuelCount, final int elapsedTicks, final int fuelInterval,
+                                final boolean allowElectricity, final boolean allowBurning) {
+        if (!allowBurning) {
+            return false;
+        }
+        if (fuelCount == 0) {
+            return true;
         }
 
-        FurnaceInventory fi = ((Furnace) furnace.getState(false)).getInventory();
-
-        for (int i = 0; i < fuelCount; i++)
-            fi.removeItem(fuel);
-    }
-
-    public int getFuelAmountAvailable() {
-        if (iofProvider != null) {
-            Inventory fuelInv = iofProvider.getFuelInventory();
-            if (fuelInv != null) {
-                ItemMap im = new ItemMap(fuelInv);
-                return im.getAmount(fuel);
+        Inventory fuelInventory = iofProvider == null ? null : iofProvider.getFuelInventory();
+        if (fuelInventory == null) {
+            fuelInventory = ((Furnace) furnace.getState(false)).getInventory();
+        }
+        for (int i = 0; i < fuelCount; i++) {
+            if (!fuelInventory.removeItem(fuel.clone()).isEmpty()) {
+                return false;
             }
         }
-        return new ItemMap(((Furnace) furnace.getState(false)).getInventory()).getAmount(fuel);
+        return true;
     }
 
     public ItemStack getFuel() {

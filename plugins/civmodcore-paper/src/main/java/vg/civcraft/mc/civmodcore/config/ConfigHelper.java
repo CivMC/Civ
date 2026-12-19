@@ -173,6 +173,9 @@ public final class ConfigHelper {
             String typeSuffix = getSuffix(input, Character::isLetter);
             input = input.substring(0, input.length() - typeSuffix.length());
             String numberSuffix = getSuffix(input, Character::isDigit);
+            if (typeSuffix.isEmpty() && numberSuffix.isEmpty()) {
+                throw new IllegalArgumentException("Invalid duration near: " + input);
+            }
             input = input.substring(0, input.length() - numberSuffix.length());
             long duration;
             if (numberSuffix.length() == 0) {
@@ -181,6 +184,9 @@ public final class ConfigHelper {
                 duration = Long.parseLong(numberSuffix);
             }
             switch (typeSuffix) {
+                case "t":
+                    result += duration * 50L;
+                    break;
                 case "ms":
                 case "milli":
                 case "millis":

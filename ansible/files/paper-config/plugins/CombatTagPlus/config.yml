@@ -1,5 +1,5 @@
 # Don't touch this. It's here to determine whether you need to refresh your config.
-config-version: 25
+config-version: 26
 
 # The duration in seconds that both the attacker and victim should be tagged in combat.
 tag-duration: 15
@@ -15,7 +15,7 @@ untag-message: '&aYou are no longer in combat.'
 
 # This message is displayed to the player when they attempt to check the remaining time on their tag, while not being tagged
 command-untag-message: '&aYou are not in combat.'
- 
+
 # This message is displayed to the player when they check the remaining time on their tag via command. {time} will be replaced with the remaining tag time.
 command-tag-message: '&c{time} seconds remaining on your combat timer.'
 
@@ -188,3 +188,10 @@ command-whitelist:
   - ct
   - ctplus
   - combattag
+
+logger-autopot-enabled: true
+logger-autopot-health: 5.0
+logger-autopot-effects: true
+logger-autopot-threshold: 10.0
+logger-autopot-type: consume
+logger-autopot-cooldown-ms: 500

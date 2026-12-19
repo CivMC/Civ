@@ -28,5 +28,11 @@
         "name": "snw",
         "level": 4,
         "bypassesPlayerLimit": true
+    },
+    {
+        "uuid": "d5d4bfd7-1320-438e-951b-3c4aa52edbc5",
+        "name": "Forged_TK",
+        "level": 4,
+        "bypassesPlayerLimit": true
     }
 ]

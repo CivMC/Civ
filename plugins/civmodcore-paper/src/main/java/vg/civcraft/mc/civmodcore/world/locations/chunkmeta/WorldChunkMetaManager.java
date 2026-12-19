@@ -109,6 +109,7 @@ public class WorldChunkMetaManager {
                     // Prevent removal from metas in case we load at the same time
                     // as it unloads
                     value.clearUnloaded();
+                    chunkLoadingQueue.add(value);
                 }
                 return value;
             }

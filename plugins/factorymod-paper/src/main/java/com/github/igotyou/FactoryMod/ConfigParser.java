@@ -6,6 +6,7 @@ import com.github.igotyou.FactoryMod.eggs.PipeEgg;
 import com.github.igotyou.FactoryMod.eggs.SorterEgg;
 import com.github.igotyou.FactoryMod.listeners.NetherPortalListener;
 import com.github.igotyou.FactoryMod.recipes.AOERepairRecipe;
+import com.github.igotyou.FactoryMod.recipes.BuildGeneratorRecipe;
 import com.github.igotyou.FactoryMod.recipes.CompactingRecipe;
 import com.github.igotyou.FactoryMod.recipes.DecompactingRecipe;
 import com.github.igotyou.FactoryMod.recipes.DeterministicEnchantingRecipe;
@@ -43,6 +44,7 @@ import com.github.igotyou.FactoryMod.structures.FurnCraftChestStructure;
 import com.github.igotyou.FactoryMod.structures.PipeStructure;
 import com.github.igotyou.FactoryMod.utility.FactoryGarbageCollector;
 import com.github.igotyou.FactoryMod.utility.FactoryModGUI;
+import net.civmc.zorweth.ZorwethPlugin;
 import org.apache.commons.lang3.text.WordUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -467,7 +469,7 @@ public class ConfigParser {
         }
         int fuelIntervall;
         if (config.contains("fuel_consumption_intervall")) {
-            fuelIntervall = parseTimeAsTicks(config.getString("fuel_consumption_intervall")) / 50;
+            fuelIntervall = parseTimeAsTicks(config.getString("fuel_consumption_intervall"));
         } else {
             fuelIntervall = defaultFuelConsumptionTime;
         }
@@ -1013,6 +1015,17 @@ public class ConfigParser {
             case "BUILD_ROCKET":
                 result = new BuildRocketRecipe(identifier, name, productionTime, input, config.getString("world"));
                 break;
+            case "BUILD_GENERATOR":
+                final String generatorKey = config.getString("generator");
+                if (!Bukkit.getPluginManager().isPluginEnabled("Zorweth") || generatorKey == null
+                    || ZorwethPlugin.getPlugin(ZorwethPlugin.class).getGeneratorDefinition(generatorKey) == null) {
+                    plugin.warning("Unknown or unavailable Zorweth generator for recipe " + name + ": " + generatorKey);
+                    result = null;
+                    break;
+                }
+                result = new BuildGeneratorRecipe(identifier, name, productionTime, input,
+                    Math.max(1, config.getInt("levelIntervalTicks", 5)), generatorKey);
+                break;
             case "RESEARCH":
                 int researchPhase = config.getInt("phase", 0);
                 if (researchPhase != 1 && researchPhase != 2) {
@@ -1042,6 +1055,7 @@ public class ConfigParser {
             ((InputRecipe) result)
                 .setFuelConsumptionIntervall(interval);
             ((InputRecipe) result).setRepairKit(config.getBoolean("repair_kit", false));
+            ((InputRecipe) result).setAllowBurning(config.getBoolean("allow_burning", true));
             plugin.info("Parsed recipe " + name);
         }
         return result;

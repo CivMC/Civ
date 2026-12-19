@@ -53,7 +53,8 @@ public class ChunkMetaView<T extends ChunkMeta<?>> extends APIView {
         if (globalManager == null) {
             throw new IllegalStateException("View already shut down, can not read data");
         }
-        if (!world.getChunkAt(chunkX, chunkZ).isLoaded()) {
+        // Always-loaded metadata can be preloaded without loading the Minecraft chunk.
+        if (!alwaysLoaded && !world.getChunkAt(chunkX, chunkZ).isLoaded()) {
             throw new IllegalArgumentException("Can not insert meta for unloaded chunks");
         }
         return (T) globalManager.computeIfAbsent(pluginID, world, chunkX, chunkZ, computer, alwaysLoaded);

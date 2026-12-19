@@ -12,6 +12,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 
 public class MobListener implements Listener {
 
@@ -36,7 +37,8 @@ public class MobListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void on(CreatureSpawnEvent event) {
-        if (event.getSpawnReason() != CreatureSpawnEvent.SpawnReason.NATURAL && event.getSpawnReason() != CreatureSpawnEvent.SpawnReason.BUILD_WITHER) {
+        final SpawnReason reason = event.getSpawnReason();
+        if (reason != SpawnReason.NATURAL && reason != SpawnReason.BUILD_WITHER && reason != SpawnReason.PATROL) {
             return;
         }
         if (!(event.getEntity() instanceof Enemy)) {
