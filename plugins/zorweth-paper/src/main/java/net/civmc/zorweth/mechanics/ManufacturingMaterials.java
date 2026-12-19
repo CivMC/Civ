@@ -43,6 +43,7 @@ public final class ManufacturingMaterials {
         tool.setDamagePerBlock(1);
         // Obsidian has hardness 50: ceil(50 * 30 / s) = 36 ticks.
         tool.addRule(Material.OBSIDIAN, 42.0F, null);
+        tool.addRule(Material.CRYING_OBSIDIAN, 42.0F, null);
         tool.addRule(Tag.INCORRECT_FOR_DIAMOND_TOOL, null, false);
         tool.addRule(Tag.MINEABLE_PICKAXE, 8.0F, true);
         meta.setTool(tool);
