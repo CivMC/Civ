@@ -40,48 +40,41 @@ public final class OxygenBladderMechanics {
         if (OxygenBladder.getOxygenBladder(player) == null) {
             return 0;
         }
-        return consumeOneOxygenItem(player, oxygenPerItem);
+        return consumeOneOxygenItem(player, oxygenPerItem, playerOxygen);
     }
 
-    private double consumeOneOxygenItem(final Player player, final double oxygenPerItem) {
+    private double consumeOneOxygenItem(final Player player, final double oxygenPerItem, final double playerOxygen) {
         @Nullable ItemStack @NotNull [] contents = player.getInventory().getContents();
         for (int i = 0; i < contents.length; i++) {
             ItemStack item = contents[i];
-            if (OxygenBottle.isCrudeOxygen(item)) {
+            final double bottledOxygen = OxygenBottle.isCrudeOxygen(item) ? oxygenPerItem : getOxygenBrewAmount(item);
+            if (bottledOxygen > 0) {
+                final double cap = OxygenBladder.getPassiveLimit(OxygenBladder.getMaxOxygen(player));
+                if (playerOxygen >= cap) {
+                    continue;
+                }
                 consumeItem(player, item);
                 item.subtract(1);
-                return oxygenPerItem;
+                return Math.min(bottledOxygen, cap - playerOxygen);
             }
-            final double brewOxygen = getOxygenBrewAmount(item);
-            if (brewOxygen > 0) {
+            final boolean advanced = OxygenTank.isFilledAdvancedOxygenTank(item);
+            if (advanced || OxygenTank.isFilledBasicOxygenTank(item)) {
                 consumeItem(player, item);
-                item.subtract(1);
-                return brewOxygen;
-            }
-            if (OxygenTank.isFilledBasicOxygenTank(item)) {
-                consumeItem(player, item);
-                player.getInventory().setItem(i, getConsumedTankResult(player,
-                    OxygenTank.createEmptyBasicOxygenTank(), OxygenTank.createBrokenBasicOxygenTank()));
-                return OxygenTank.BASIC_OXYGEN_TANK_AMOUNT;
-            }
-            if (OxygenTank.isFilledAdvancedOxygenTank(item)) {
-                consumeItem(player, item);
-                player.getInventory().setItem(i, getConsumedTankResult(player,
-                    OxygenTank.createEmptyAdvancedOxygenTank(), OxygenTank.createBrokenAdvancedOxygenTank()));
-                return OxygenTank.ADVANCED_OXYGEN_TANK_AMOUNT;
+                player.getInventory().setItem(i, getConsumedTankResult(player, advanced));
+                return advanced ? OxygenTank.ADVANCED_OXYGEN_TANK_AMOUNT : OxygenTank.BASIC_OXYGEN_TANK_AMOUNT;
             }
         }
         return 0;
     }
 
-    private ItemStack getConsumedTankResult(final Player player, final ItemStack emptyTank, final ItemStack brokenTank) {
+    public @NotNull ItemStack getConsumedTankResult(final @NotNull Player player, final boolean advanced) {
         if (ThreadLocalRandom.current().nextDouble() < this.tankBreakChance) {
             Bukkit.getScheduler().runTaskLater(JavaPlugin.getPlugin(ZorwethPlugin.class), () -> {
                 player.playSound(player, Sound.BLOCK_GLASS_BREAK, 1, 1);
             }, 8);
-            return brokenTank;
+            return advanced ? OxygenTank.createBrokenAdvancedOxygenTank() : OxygenTank.createBrokenBasicOxygenTank();
         }
-        return emptyTank;
+        return advanced ? OxygenTank.createEmptyAdvancedOxygenTank() : OxygenTank.createEmptyBasicOxygenTank();
     }
 
     private double getOxygenBrewAmount(final ItemStack item) {

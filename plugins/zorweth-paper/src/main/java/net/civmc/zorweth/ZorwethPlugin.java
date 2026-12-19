@@ -188,6 +188,7 @@ public final class ZorwethPlugin extends JavaPlugin {
         ElectricityPermissions.register();
         this.electricityManager = new ElectricityManager();
         loadOxygen();
+        getServer().getPluginManager().registerEvents(new OxygenTank(this.oxygenManager), this);
         final CommandManager commandManager = new CommandManager(this);
         commandManager.init();
         commandManager.registerCommand(new ElectricityCommand(this.electricityManager));

@@ -49,7 +49,6 @@ public class OxygenManager implements Listener {
     private static final double CRUDE_OXYGEN_AMOUNT = 0.09;
     static final double OXYGEN_BREW_AMOUNT = 2.2;
     public static final double DEFAULT_MAX_OXYGEN = 1;
-    private static final double MAX_PASSIVE_OXYGEN = 8;
     private static final int DEFAULT_BASTION_JOULES_PER_OXYGEN = 1;
     private static final double DEFAULT_TANK_BREAK_CHANCE = 0.05;
     private static final long DEFAULT_OFFLINE_CONSUMPTION_SECONDS = 300;
@@ -116,7 +115,12 @@ public class OxygenManager implements Listener {
                 continue;
             }
 
-            final double oxygen = getOxygen(player);
+            final double capacity = OxygenBladder.getMaxOxygen(player);
+            final double storedOxygen = getOxygen(player);
+            final double oxygen = Math.min(capacity, storedOxygen);
+            if (storedOxygen > capacity) {
+                setOxygen(player, capacity);
+            }
 
             Set<ActivityManager.Activity> activities = activityManager.getActivities(player);
             Activity activity = activities
@@ -133,24 +137,16 @@ public class OxygenManager implements Listener {
                 player.getPersistentDataContainer().remove(NO_HEALTH_REGEN);
             }
 
-            final double refillRate = activities.contains(Activity.IDLE)
-                ? baseOxygenConsumptionPerSecond * 2 : baseOxygenConsumptionPerSecond;
+            final double cap = OxygenBladder.getPassiveLimit(capacity);
+            final double refill = Math.max(0D, Math.min(baseOxygenConsumptionPerSecond * 1.5, cap - oxygen));
             final double loss = playerActivityMultiplier * biomeMultiplier;
-            if (loss == 0) {
-                addOxygen(player, refillRate);
-                this.lastOxygenTickChange.put(player, getOxygen(player) - oxygen);
-                continue;
-            }
-
             final double amount = loss * baseOxygenConsumptionPerSecond;
-            final double drain = this.oxygenBladderMechanics.getOxygenDrain(player, amount, activity);
-            final double cap = Math.min(MAX_PASSIVE_OXYGEN, OxygenBladder.getMaxOxygen(player));
-            final double refill = Math.max(0D, Math.min(refillRate, cap - oxygen));
-            if (this.oxygenBastion.trySupply(player.getLocation(), drain + refill)) {
+            final double drain = loss == 0 ? 0 : this.oxygenBladderMechanics.getOxygenDrain(player, amount, activity);
+            if (loss == 0 || this.oxygenBastion.trySupply(player.getLocation(), drain + refill)) {
                 if (refill > 0D) {
                     setOxygen(player, Math.min(cap, oxygen + refill));
                 }
-                this.lastOxygenTickChange.put(player, getOxygen(player) - oxygen);
+                this.lastOxygenTickChange.put(player, refill);
                 continue;
             }
 
@@ -181,14 +177,25 @@ public class OxygenManager implements Listener {
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void on(final PlayerItemConsumeEvent event) {
         final Player player = event.getPlayer();
-        if (OxygenBottle.isCrudeOxygen(event.getItem())) {
-            if (isAtMaxOxygen(player)) {
-                event.setCancelled(true);
-                player.sendMessage(Component.text("Your oxygen is already full.", NamedTextColor.RED));
-                return;
-            }
-            addOxygen(player, CRUDE_OXYGEN_AMOUNT);
+        if (OxygenBottle.isCrudeOxygen(event.getItem()) && !addBottledOxygen(player, CRUDE_OXYGEN_AMOUNT)) {
+            event.setCancelled(true);
         }
+    }
+
+    public void consumeTank(final @NotNull PlayerItemConsumeEvent event, final boolean advanced) {
+        final Player player = event.getPlayer();
+        if (!isOxygenTracked(player)) {
+            event.setCancelled(true);
+            return;
+        }
+        final double oxygen = getOxygen(player);
+        if (oxygen >= OxygenBladder.getMaxOxygen(player)) {
+            event.setCancelled(true);
+            player.sendMessage(Component.text("Your oxygen is already full.", NamedTextColor.RED));
+            return;
+        }
+        setOxygen(player, oxygen + (advanced ? OxygenTank.ADVANCED_OXYGEN_TANK_AMOUNT : OxygenTank.BASIC_OXYGEN_TANK_AMOUNT));
+        event.setReplacement(this.oxygenBladderMechanics.getConsumedTankResult(player, advanced));
     }
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
@@ -198,13 +205,9 @@ public class OxygenManager implements Listener {
             return;
         }
 
-        final Player player = event.getPlayer();
-        if (isAtMaxOxygen(player)) {
+        if (!addBottledOxygen(event.getPlayer(), OXYGEN_BREW_AMOUNT * (event.getQuality() / 10D))) {
             event.setCancelled(true);
-            player.sendMessage(Component.text("Your oxygen is already full.", NamedTextColor.RED));
-            return;
         }
-        addOxygen(player, OXYGEN_BREW_AMOUNT * (event.getQuality() / 10D));
     }
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
@@ -354,14 +357,15 @@ public class OxygenManager implements Listener {
         return this.biomeMultipliers.getOrDefault(biome, 0D) == 0D;
     }
 
-    private void addOxygen(final Player player, final double amount) {
-        if (!isAtMaxOxygen(player)) {
-            setOxygen(player, Math.min(MAX_PASSIVE_OXYGEN, getOxygen(player) + amount));
+    private boolean addBottledOxygen(final @NotNull Player player, final double amount) {
+        final double oxygen = getOxygen(player);
+        final double cap = OxygenBladder.getPassiveLimit(OxygenBladder.getMaxOxygen(player));
+        if (oxygen >= cap) {
+            player.sendMessage(Component.text("Your oxygen is already full.", NamedTextColor.RED));
+            return false;
         }
-    }
-
-    private boolean isAtMaxOxygen(final Player player) {
-        return getOxygen(player) >= Math.min(MAX_PASSIVE_OXYGEN, OxygenBladder.getMaxOxygen(player));
+        setOxygen(player, Math.min(cap, oxygen + amount));
+        return true;
     }
 
     private double drainOxygen(final Player player, final double amount, final Activity activity) {

@@ -212,11 +212,18 @@ Zorweth is covered in hazardous, low-oxygen biomes. Surviving requires being pro
 
 Each of the various hazardous zones was assigned separate biomes, these biomes have been assigned different oxygen drain rates. Different kinds of activites have different oxygen drain rates. Oxygen consumption while walking and idling is greatly reduced compared to other activities such as sprinting or mining.
 
-In habitable biomes, oxygen refills at 6 units per second, or 12 when idle. Passive regeneration and bottled oxygen can refill you up to 4,000 units or your equipment's capacity, whichever is lower.
+In habitable biomes, oxygen refills at 9 units per second whether you're moving or standing still. Passive regeneration and bottled oxygen refill you to 1,000 without oxygen gear or half your maximum with gear. Oxygen tanks can refill you to full capacity.
+
+| Equipment | Passive and bottled limit | Maximum oxygen |
+| --- | ---: | ---: |
+| None | 1,000 | 1,000 |
+| Basic Oxygen Bladder | 2,000 | 4,000 |
+| Oxygen Rebreather | 10,000 | 20,000 |
+| Oxygen Suit | 25,000 | 50,000 |
 
 ### Oxygen Bastion
 
-In low-oxygen biomes, a powered Oxygen Bastion offsets oxygen drain and refills nearby players at the habitable-zone rate, up to 4,000 oxygen or their equipment capacity, whichever is lower. Its circular field has a 64-block radius and starts at the bastion's height, extending upward. It supplies oxygen to everyone in range and uses electricity in proportion to the oxygen delivered.
+In low-oxygen biomes, a powered Oxygen Bastion offsets oxygen drain and refills nearby players at 9 units per second up to the passive limit shown above. Its circular field has a 64-block radius and starts at the bastion's height, extending upward. It supplies oxygen to everyone in range and uses electricity in proportion to the oxygen delivered.
 
 3 J is required for every 1 unit of oxygen produced, with no cap on maximum oxygen production.
 
@@ -259,7 +266,7 @@ Basic oxygen and the bladder can only take you so far. To thrive on Zorweth, mor
 |:-----------------------------------------------------------:|:----:|
 | ![OxygenFactory](media/OxygenFactory.png) | <li> 64 Iron Ingots</li><li> 32 Copper Ingots</li><li> 24 Pitcher Plants</li><li> 16 Player Essence</li>     |
 
-The oxygen rebreather upgrades the oxygen bladder, increasing oxygen capacity to 25,000 units and reducing oxygen consumption while mining and regenerating health.
+The oxygen rebreather upgrades the oxygen bladder, increasing oxygen capacity to 20,000 units and reducing oxygen consumption while mining and regenerating health.
 The oxygen rebreather can be made in the Oxygen Factory with the following resources:
 * 64 Salt.
 * 32 Redstone blocks.
@@ -276,8 +283,9 @@ Once made, it's still empty. To fill it up, run the "Refill basic oxygen tank" r
 - 2 Salt
 - 4 minutes and 16 seconds. Factory upgrades do not increase the speed.
 
-Once consumed, an empty tank is returned. Refilling oxygen tanks can only be done in habitable zones. The Oxygen Factory should for this reason always be built in a habitable zone. Oxygen tanks cannot be manually consumed, an oxygen rebreather or better is required to use them.
-Oxygen tanks have a 5% chance of breaking on use. To repair them, run the repair recipe in the Oxygen Factory. This costs either 2 Aluminum for a basic tank, or 4 for an advanced one.
+Hold right-click with a filled tank to consume it like a potion. Any oxygen beyond your maximum capacity is lost. You get an empty tank back unless it breaks. Tanks can only be refilled in habitable zones, so build your Oxygen Factory there.
+
+To repair a broken tank, run the repair recipe in the Oxygen Factory. This costs either 2 Aluminum for a basic tank, or 4 for an advanced one.
 
 The advanced oxygen tank provides 34,000 oxygen units and can be made or refilled in the same way. It requires the following resources to be made:
 * 32 Wind Charges
@@ -296,7 +304,7 @@ Oxygen filters are also made in the Oxygen factory, and to make 4, it costs:
 - 1 Phantom membrane 
 - 1 Wind charge
 
-The oxygen suit is the final upgrade to the oxygen rebreather. It halves oxygen consumption during combat and has a capacity of 75,000 oxygen units. It requires the following resources to be made:
+The oxygen suit is the final upgrade to the oxygen rebreather. It halves oxygen consumption during combat and has a capacity of 50,000 oxygen units. It requires the following resources to be made:
 * 56 Crude oil
 * 32 Redstone blocks.
 * 24 Aluminum ingots.
@@ -304,7 +312,7 @@ The oxygen suit is the final upgrade to the oxygen rebreather. It halves oxygen 
 * 2 Netherite ingots.
 * 1 Oxygen rebreather
 
-The suit automatically uses an oxygen tank at 1,000 units or less, so an advanced tank can bring you up to 35,000 units. Passive regeneration and bottled oxygen can only refill you up to 4,000 units.
+The suit automatically uses oxygen items at 1,000 units or less. You can also consume an advanced tank manually at 16,000 oxygen to reach the full 50,000.
 
 ### Habitable zones
 There are several zones on Zorweth that are safe for players and require no oxygen to survive in. These habitable zones consist of the usual overworld biomes, closed off either by crater ridges or by being large underground caves. 
