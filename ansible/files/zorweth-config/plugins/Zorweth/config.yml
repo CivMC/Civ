@@ -49,7 +49,7 @@ oxygen:
   enabled: true
   world: world
   consumption_per_second: 0.006
-  tank_break_chance: 0.08
+  tank_break_chance: 0.02
   offline_consumption_seconds: 300
   bastion_joules_per_oxygen: 3
   biomes:
