@@ -11,7 +11,6 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import vg.civcraft.mc.namelayer.NameLayerAPI;
-import java.text.SimpleDateFormat;
 
 public class BanStatusCommand implements CommandExecutor {
 
@@ -59,15 +58,13 @@ public class BanStatusCommand implements CommandExecutor {
 
         BSBan ban = player.getBan();
         if (ban == null || ban.hasBanExpired()) {
-            sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.GREEN + ": Not banned");
+            sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.GREEN + ": Player does not have an indefinite/permanent ban");
         } else if (!ban.isAdminBan()) {
-            sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.RED + ": "
-                + ChatColor.AQUA + "Automated ban (multiaccounting, VPN or proxy)");
+            sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.GREEN + ": Player does not have an indefinite/permanent ban");
         } else if (ban.getBanEndTime() == null) {
-            sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.RED + ": Banned, no expiration");
+            sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.RED + ": Banned, no expiration date");
         } else {
-            String date = new SimpleDateFormat("yyyy-MM-dd").format(ban.getBanEndTime());
-            sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.RED + ": Ban expires on " + date);
+            sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.GREEN + ": Player does not have an indefinite/permanent ban");
         }
         return true;
     }
