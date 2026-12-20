@@ -113,6 +113,12 @@ commands:
     usage: |
       /<command> <name/uuid>
         Gets alts for this account
+  banstatus:
+    description: Gets ban length for a player
+    permission: banstick.status
+    usage: |
+      /<command> <name/uuid>
+        Gets ban status of this account
 permissions:
   banstick.ban:
     description: Allows delivery of justice
@@ -128,6 +134,9 @@ permissions:
     default: op
   banstick.ips:
     description: Allows full investigation of all data
+    default: op
+  banstick.status:
+    description: Allows viewing a player's ban length
     default: op
   banstick.alts.view:
     description: Allows viewing player alts
