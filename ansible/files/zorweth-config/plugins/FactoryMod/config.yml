@@ -20934,7 +20934,7 @@ recipes:
     output:
       hoverpack_transmitter:
         custom-key: hoverpack_transmitter
-        amount: 1
+        amount: 3
   make_hoverpack:
     production_time: 1m
     name: Make Hoverpack
