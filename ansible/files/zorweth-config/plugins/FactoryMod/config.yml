@@ -20725,7 +20725,7 @@ recipes:
         amount: 8
       argon_gas_canister:
         custom-key: argon_gas_canister
-        amount: 2
+        amount: 8
       netherite_pickaxe:
         v: 3839
         ==: org.bukkit.inventory.ItemStack
