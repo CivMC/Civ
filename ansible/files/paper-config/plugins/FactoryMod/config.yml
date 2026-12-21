@@ -20749,7 +20749,7 @@ recipes:
     input:
       aluminium_ingot:
         custom-key: aluminium_ingot
-        amount: 32
+        amount: 16
       electrode:
         custom-key: electrode
         amount: 2
