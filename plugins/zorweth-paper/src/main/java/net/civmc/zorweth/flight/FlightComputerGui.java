@@ -421,11 +421,11 @@ public final class FlightComputerGui implements Listener {
             ));
             final DecimalFormat massFormat = new DecimalFormat("0.#");
             massFormat.setRoundingMode(RoundingMode.CEILING);
-            final String baseMass = massFormat.format(SITTING_PLAYER_MASS_KG) + "kg";
+            final String baseMass = massFormat.format(SITTING_PLAYER_MASS_KG) + " kg";
             for (final LaunchHandler.PassengerMass passenger : status.passengerMasses()) {
                 final Player seated = Bukkit.getPlayer(passenger.playerUuid());
                 final String name = seated == null ? passenger.playerUuid().toString() : seated.getName();
-                lore.add(Component.text("- " + name + ": " + baseMass + " + " + massFormat.format(passenger.inventoryMassKg()) + "kg", NamedTextColor.GRAY)
+                lore.add(Component.text("- " + name + ": " + baseMass + " + " + massFormat.format(passenger.inventoryMassKg()) + " kg", NamedTextColor.GRAY)
                     .decoration(TextDecoration.ITALIC, false));
             }
             meta.lore(lore);

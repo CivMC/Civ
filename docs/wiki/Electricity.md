@@ -58,13 +58,13 @@ must be in a positive oxygen environment (if on Zorweth)
 Once those requirements are met, you can fill a generator with up to 2048 of its fuel, and click the green concrete to
 start it. Both generator types consume 16 W during the 15-minute warm-up, then 4 W while idle.
 
-Generators multiply the base energy per fuel item by 1.2 on Main and 1.6 on Zorweth. That gives you 33.3% more energy
+Generators multiply the base energy per fuel item by 1.5 on Main and 1.8 on Zorweth. That gives you 20% more energy
 per item on Zorweth. On both planets, infused fuel yields five times as much energy as crude oil:
 
 | Fuel (per item) | Zorweth | Main |
 |---|---:|---:|
-| Crude Oil | 20.48 kJ | 15.36 kJ |
-| Infused Fuel | 102.4 kJ | 76.8 kJ |
+| Crude Oil | 23.04 kJ | 19.2 kJ |
+| Infused Fuel | 115.2 kJ | 96 kJ |
 
 ### Factories
 
