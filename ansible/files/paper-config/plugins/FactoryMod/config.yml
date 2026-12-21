@@ -97,6 +97,11 @@ factories:
         ==: org.bukkit.inventory.ItemStack
         type: PHANTOM_MEMBRANE
         amount: 16
+        meta:
+          ==: ItemMeta
+          meta-type: UNSPECIFIC
+          lore:
+            - Found on Zorweth
     recipes:
       - make_electricity_pylons
       - make_electricity_connectors
@@ -21054,3 +21059,8 @@ recipes:
         ==: org.bukkit.inventory.ItemStack
         type: PHANTOM_MEMBRANE
         amount: 2
+        meta:
+          ==: ItemMeta
+          meta-type: UNSPECIFIC
+          lore:
+            - Found on Zorweth
