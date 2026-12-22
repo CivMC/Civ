@@ -1,17 +1,13 @@
 package com.github.civcraft.donum;
 
-import org.apache.commons.lang3.RandomStringUtils;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
+import vg.civcraft.mc.civmodcore.dao.DatabaseCredentials;
 
 public class DonumConfiguration {
 
     private String complaintURL;
-
-    private String host;
-    private String database;
-    private int port;
-    private String user;
-    private String password;
+    private DatabaseCredentials databaseCredentials;
 
     public void parse() {
         Donum plugin = Donum.getInstance();
@@ -19,11 +15,16 @@ public class DonumConfiguration {
         plugin.reloadConfig();
         FileConfiguration config = plugin.getConfig();
         this.complaintURL = config.getString("complaintURL", "");
-        this.host = config.getString("database.host", "localhost");
-        this.database = config.getString("database.database", "global");
-        this.port = config.getInt("database.port", 3306);
-        this.user = config.getString("database.user", "global");
-        this.password = config.getString("database.password", RandomStringUtils.random(16));
+        // Accepts both the existing plain section (host, port, database, user, password) and the
+        // "==: vg.civcraft.mc.civmodcore.dao.DatabaseCredentials" form other Civ plugins use
+        Object database = config.get("database");
+        if (database instanceof DatabaseCredentials credentials) {
+            this.databaseCredentials = credentials;
+        } else if (database instanceof ConfigurationSection section) {
+            this.databaseCredentials = DatabaseCredentials.deserialize(section.getValues(false));
+        } else {
+            this.databaseCredentials = null;
+        }
     }
 
     /**
@@ -34,37 +35,9 @@ public class DonumConfiguration {
     }
 
     /**
-     * @return Host of the database connection used
+     * @return Credentials for the database connection, or null if none are configured
      */
-    public String getHost() {
-        return host;
-    }
-
-    /**
-     * @return Name of the database used
-     */
-    public String getDatabaseName() {
-        return database;
-    }
-
-    /**
-     * @return Port used for the database connection
-     */
-    public int getPort() {
-        return port;
-    }
-
-    /**
-     * @return Username used for the database connection
-     */
-    public String getUser() {
-        return user;
-    }
-
-    /**
-     * @return Password used to log into the database
-     */
-    public String getPassword() {
-        return password;
+    public DatabaseCredentials getDatabaseCredentials() {
+        return databaseCredentials;
     }
 }

@@ -6,6 +6,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.Map.Entry;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
@@ -60,6 +61,43 @@ public class ItemMapBlobHandling {
         ItemMap im = new ItemMap();
         for (String key : yaml.getKeys(false)) {
             ItemStack is = yaml.getItemStack(key);
+            im.addItemStack(is);
+        }
+        return im;
+    }
+
+    /**
+     * Like {@link #turnBlobIntoItemMap(byte[])}, but fails instead of silently dropping data. Use this wherever the
+     * result is written back to the database, so a blob that cannot be read is never overwritten with a partial or
+     * empty inventory.
+     *
+     * @param data Blob to decompress and deserialize
+     * @return Resulting ItemMap
+     * @throws IOException If the blob cannot be decompressed, parsed, or contains an unreadable item
+     */
+    public static ItemMap turnBlobIntoItemMapStrict(byte[] data) throws IOException {
+        String yamlString;
+        try (BufferedReader br = new BufferedReader(
+            new InputStreamReader(new GZIPInputStream(new ByteArrayInputStream(data)), StandardCharsets.UTF_8))) {
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = br.readLine()) != null) {
+                sb.append(line).append('\n');
+            }
+            yamlString = sb.toString();
+        }
+        YamlConfiguration yaml = new YamlConfiguration();
+        try {
+            yaml.loadFromString(yamlString);
+        } catch (InvalidConfigurationException e) {
+            throw new IOException("Blob is not valid YAML", e);
+        }
+        ItemMap im = new ItemMap();
+        for (String key : yaml.getKeys(false)) {
+            ItemStack is = yaml.getItemStack(key);
+            if (is == null) {
+                throw new IOException("Could not deserialize item at key " + key);
+            }
             im.addItemStack(is);
         }
         return im;

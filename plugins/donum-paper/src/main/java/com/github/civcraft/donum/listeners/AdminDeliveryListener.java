@@ -15,21 +15,25 @@ import vg.civcraft.mc.namelayer.NameLayerAPI;
 
 public class AdminDeliveryListener implements Listener {
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler
     public void closeInventory(InventoryCloseEvent e) {
-        if (AdminDeliveryGUI.isEditingPlayerDeliveryInventory(e.getPlayer().getUniqueId())) {
-            ItemMap im = new ItemMap();
-            UUID beingViewed = AdminDeliveryGUI.getPlayerBeingViewed(e.getPlayer().getUniqueId());
-            for (ItemStack is : e.getInventory().getContents()) {
-                if (is == null || is.getType() == Material.AIR) {
-                    continue;
-                }
-                im.addItemStack(is);
-                Donum.getInstance().info(e.getPlayer().getName() + " added " + is + " to delivery inventory of " + NameLayerAPI.getCurrentName(beingViewed));
-            }
-            AdminDeliveryGUI.closedInventory(e.getPlayer().getUniqueId());
-            DonumAPI.deliverItem(beingViewed, im);
-            e.getPlayer().sendMessage(ChatColor.GREEN + "Successfully added " + im.getTotalItemAmount() + " items to delivery inventory of " + NameLayerAPI.getCurrentName(beingViewed));
+        UUID beingViewed = AdminDeliveryGUI.closeDelivery(e.getPlayer().getUniqueId(), e.getInventory());
+        if (beingViewed == null) {
+            return;
         }
+        ItemMap im = new ItemMap();
+        for (ItemStack is : e.getInventory().getContents()) {
+            if (is == null || is.getType() == Material.AIR) {
+                continue;
+            }
+            im.addItemStack(is);
+            Donum.getInstance().info(e.getPlayer().getName() + " added " + is + " to delivery inventory of " + NameLayerAPI.getCurrentName(beingViewed));
+        }
+        if (im.getTotalUniqueItemAmount() == 0) {
+            e.getPlayer().sendMessage(ChatColor.YELLOW + "Nothing was added to the delivery inventory of " + NameLayerAPI.getCurrentName(beingViewed));
+            return;
+        }
+        DonumAPI.deliverItem(beingViewed, im);
+        e.getPlayer().sendMessage(ChatColor.GREEN + "Successfully added " + im.getTotalItemAmount() + " items to delivery inventory of " + NameLayerAPI.getCurrentName(beingViewed));
     }
 }
