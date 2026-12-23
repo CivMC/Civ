@@ -61,7 +61,11 @@ public class BanStatusCommand implements CommandExecutor {
             sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.GREEN + ": Player does not have an indefinite/permanent ban");
         } else if (!ban.isAdminBan()) {
             sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.GREEN + ": Player does not have an indefinite/permanent ban");
-        } else if (ban.getBanEndTime() == null) {
+        }
+        else if (ban.getMessage().contains("[Association]")) {
+            sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.RED + ": Permanently banned - on Association list");
+        }
+        else if (ban.getBanEndTime() == null) {
             sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.RED + ": Banned, no expiration date");
         } else {
             sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.GREEN + ": Player does not have an indefinite/permanent ban");
