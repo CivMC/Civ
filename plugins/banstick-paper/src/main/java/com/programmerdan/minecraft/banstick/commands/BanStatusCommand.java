@@ -11,6 +11,8 @@ import java.util.Map;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
@@ -71,21 +73,42 @@ public class BanStatusCommand implements CommandExecutor {
             return true;
         }
 
+        /*
+        Bans are split into 4 distinct 'buckets' 
+        1) No Information - This applies to automatic vpn/multi bans, any ban length below 'extended' days, and anyone not banned
+        2) Indefinitely banned - this applies to anyone with a ban length above the 'extended' days, if a value is set. 
+        Otherwise no bans will fall into this bucket
+        3) Permanently banned - this applies to anyone without a ban length set, such as those whos bans are permanent pending appeal or are unset
+        4) Association banned - this applies to anyone on the association ban list, or technically speaking anyone whos ban message includes [association] brackets included
+        
+        As you can see, the 2nd indefinite bucket is based on the hidden config option, so may not always be present.
+        */
         BSBan ban = player.getBan();
         if (ban == null || ban.hasBanExpired()) {
-            sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.GREEN + ": Player does not have an indefinite/permanent ban");
+            sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.GREEN + ": No ban information available");
         } else if (!ban.isAdminBan()) {
-            sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.GREEN + ": Player does not have an indefinite/permanent ban");
+            sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.GREEN + ": No ban information available");
         }
         else if (ban.getMessage() != null && ban.getMessage().toLowerCase().contains("[association]")) {
             sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.RED + ": Permanently banned - on Association list");
         }
         else if (ban.getBanEndTime() == null) {
-            sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.RED + ": Banned, no expiration date");
-        } else {
-            sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.GREEN + ": Player does not have an indefinite/permanent ban");
+            sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.RED + ": Player is permanently banned");
+        }
+        else if (isExtendedBan(ban, sender)) {
+            sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.RED + ": Player is indefinitely banned");
+        }
+         else {
+            sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.GREEN + ": No ban information available");
         }
         return true;
+    }
+
+        private boolean isExtendedBan(BSBan ban, CommandSender sender) {
+        int days = BanStick.getPlugin().getConfig().getInt("banstatus.extendedBanDays");
+        long length = ban.getBanEndTime().getTime() - System.currentTimeMillis();
+
+        return days >= 0 && length > TimeUnit.DAYS.toMillis(days);
     }
 
     private boolean tryUse(CommandSender sender) {

@@ -5,7 +5,10 @@ banplayer:
       hint: ''
 banstatus:
   # How many times players can run /banstatus per day - useful to prevent scraping
-  dailyLimit:3
+  dailyLimit: 3
+  extendedBanDays: -1
+  # Ban length remaining before indefinite IE: a value of 60 would make >60 days remaining indefinite, 60 'no info'
+  # -1 = disabled feature
 
 # Define here the database connection primitives.
 #  poolsize: How many connections to maintain at maximum
