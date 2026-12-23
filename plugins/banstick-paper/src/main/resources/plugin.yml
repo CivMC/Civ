@@ -138,6 +138,9 @@ permissions:
   banstick.status:
     description: Allows viewing a player's ban length
     default: op
+  banstick.status.unlimited:
+    description: Bypasses the daily banstatus limit
+    default: op
   banstick.alts.view:
     description: Allows viewing player alts
     default: op

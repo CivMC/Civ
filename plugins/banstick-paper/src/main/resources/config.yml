@@ -3,6 +3,9 @@ banplayer:
   rules:
     - rule: Other
       hint: ''
+banstatus:
+  # How many times players can run /banstatus per day - useful to prevent scraping
+  dailyLimit:3
 
 # Define here the database connection primitives.
 #  poolsize: How many connections to maintain at maximum

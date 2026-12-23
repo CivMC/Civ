@@ -3,6 +3,13 @@ package com.programmerdan.minecraft.banstick.commands;
 import com.programmerdan.minecraft.banstick.data.BSBan;
 import com.programmerdan.minecraft.banstick.data.BSPlayer;
 
+import com.programmerdan.minecraft.banstick.BanStick;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -15,6 +22,9 @@ import vg.civcraft.mc.namelayer.NameLayerAPI;
 public class BanStatusCommand implements CommandExecutor {
 
     public static String name = "banstatus";
+
+    private final Map<UUID, Integer> uses = new HashMap<>();
+    private LocalDate usageDay = LocalDate.now(ZoneOffset.UTC);
 
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String cmdString, String[] arguments) {
@@ -50,6 +60,11 @@ public class BanStatusCommand implements CommandExecutor {
             return true;
         }
 
+        if (!tryUse(sender)) {
+            sender.sendMessage(ChatColor.RED + "You have reached your daily limit for this command.");
+            return true;
+        }
+
         BSPlayer player = BSPlayer.byUUID(playerId);
         if (player == null) {
             sender.sendMessage("No Player records for " + toTap);
@@ -62,7 +77,7 @@ public class BanStatusCommand implements CommandExecutor {
         } else if (!ban.isAdminBan()) {
             sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.GREEN + ": Player does not have an indefinite/permanent ban");
         }
-        else if (ban.getMessage().contains("[Association]")) {
+        else if (ban.getMessage() != null && ban.getMessage().toLowerCase().contains("[association]")) {
             sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.RED + ": Permanently banned - on Association list");
         }
         else if (ban.getBanEndTime() == null) {
@@ -70,6 +85,27 @@ public class BanStatusCommand implements CommandExecutor {
         } else {
             sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.GREEN + ": Player does not have an indefinite/permanent ban");
         }
+        return true;
+    }
+
+    private boolean tryUse(CommandSender sender) {
+        if (!(sender instanceof Player user) || sender.hasPermission("banstick.status.unlimited")) {
+            return true; // console and exempt staff
+        }
+
+        LocalDate today = LocalDate.now(ZoneOffset.UTC);
+        if (!today.equals(usageDay)) {
+            uses.clear();
+            usageDay = today;
+        }
+
+        int limit = BanStick.getPlugin().getConfig().getInt("banstatus.dailyLimit", 3);
+        int used = uses.getOrDefault(user.getUniqueId(), 0);
+        if (limit >= 0 && used >= limit) {
+            return false;
+        }
+
+        uses.put(user.getUniqueId(), used + 1);
         return true;
     }
 }
