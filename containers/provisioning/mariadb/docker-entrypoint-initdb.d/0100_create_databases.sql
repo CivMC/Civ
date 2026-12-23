@@ -68,3 +68,6 @@ GRANT ALL PRIVILEGES ON `zorweth_heliodor`.* TO 'mariadb'@'%';
 
 CREATE DATABASE zorweth;
 GRANT ALL PRIVILEGES ON `zorweth`.* TO 'mariadb'@'%';
+
+CREATE DATABASE government;
+GRANT ALL PRIVILEGES ON `government`.* TO 'mariadb'@'%';

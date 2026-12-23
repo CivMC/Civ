@@ -1,0 +1,91 @@
+name: Government
+version: ${version}
+main: net.civmc.government.GovernmentPlugin
+description: Player-run governments - constitutions, legislatures, courts, police, prisons and elections.
+api-version: 1.21.3
+depend: [CivModCore, NameLayer, ExilePearl]
+softdepend: [CivChat2, DiscordSRV]
+
+commands:
+  gov:
+    description: Overview of the government system
+  nation:
+    description: Found and configure nations
+  role:
+    description: Offices and permissions
+  bill:
+    description: Draft and submit bills
+  law:
+    description: Read the criminal code
+  leg:
+    description: Legislative proposals and votes
+  warrant:
+    description: Issue and check warrants
+  case:
+    description: Criminal cases and appeals
+  habeas:
+    description: Habeas corpus petitions
+  arrest:
+    description: Ready your cuffs, then right-click a suspect
+  uncuff:
+    description: Release the person you have in cuffs
+  detain:
+    description: Lock the person in your cuffs in a cell
+    usage: /<command> <cell>
+  escort:
+    description: Take a detainee out of their cell in cuffs
+    usage: /<command> <player>
+  prison:
+    description: Prison cells and prisoners
+  election:
+    description: Elections and ballot boxes
+  suit:
+    description: File civil lawsuits
+  treaty:
+    description: Draft, send and sign treaties
+  extradite:
+    description: Request and approve extraditions
+  fine:
+    description: Fines and civil judgments
+  treasury:
+    description: The nation's treasury chest
+  bail:
+    description: Post bail
+  salary:
+    description: Your pay; collect wages owed
+  payroll:
+    description: The government payroll
+  tax:
+    description: Taxes
+  plot:
+    description: The land registry
+  business:
+    description: The business register
+  license:
+    description: Licences to trade
+    aliases: [licence]
+  immigration:
+    description: Permits to visit, work or live in a nation
+    aliases: [visa]
+  rule:
+    description: A nation's own rules, their forms and the statistics they use
+  dept:
+    description: Government departments
+  war:
+    description: Declare war, surrender
+  ticket:
+    description: Tickets for minor offences
+  incident:
+    description: Police reports and witnessed combat
+  review:
+    description: Constitutional challenges, appeals and the supreme court's final opinions
+    aliases: [supreme]
+  civic:
+    description: Public services and government decisions
+  petition:
+    description: Citizens' initiatives for the ballot
+
+permissions:
+  government.admin:
+    description: Review habeas corpus petitions
+    default: op

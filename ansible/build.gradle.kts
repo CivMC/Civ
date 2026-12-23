@@ -29,6 +29,7 @@ dependencies {
     paperPlugin(project(path = ":plugins:simpleadminhacks-paper"))
     paperPlugin(project(path = ":plugins:heliodor-paper"))
     paperPlugin(project(path = ":plugins:secureboot-paper"))
+    paperPlugin(project(path = ":plugins:government-paper"))
     paperPlugin(project(path = ":plugins:zorweth-paper", configuration = "shadow"))
 
     zorwethPlugin(project(path = ":plugins:banstick-paper", configuration = "shadow"))
