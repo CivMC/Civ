@@ -1,6 +1,7 @@
 package com.github.maxopoly.KiraBukkitGateway.rabbit.request;
 
 import com.github.maxopoly.KiraBukkitGateway.KiraBukkitGatewayPlugin;
+import com.github.maxopoly.KiraBukkitGateway.KiraUtil;
 import com.github.maxopoly.KiraBukkitGateway.impersonation.PseudoPlayer;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
@@ -20,6 +21,12 @@ public class IngameCommandHandler extends AbstractRequestHandler {
         UUID runner = UUID.fromString(input.get("uuid").getAsString());
         String command = input.get("command").getAsString();
         Logger logger = KiraBukkitGatewayPlugin.getInstance().getLogger();
+        if (KiraUtil.isBanned(runner)) {
+            logger.info("Refusing command '" + command + "' for banned player " + runner);
+            output.addProperty("reply", "You are banned");
+            sendRequestSessionReply(output);
+            return;
+        }
         logger.info("Running command '" + command + "' for " + runner);
         Bukkit.getScheduler().runTask(KiraBukkitGatewayPlugin.getInstance(), () -> {
             ArrayList<String> messages = new ArrayList<>();

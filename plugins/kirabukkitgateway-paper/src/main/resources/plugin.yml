@@ -2,7 +2,7 @@ name: KiraBukkitGateway
 main: com.github.maxopoly.KiraBukkitGateway.KiraBukkitGatewayPlugin
 author: Maxopoly
 version: ${version}
-depend: [ LuckPerms, CivModCore, NameLayer, CivChat2 ]
+depend: [ LuckPerms, CivModCore, NameLayer, CivChat2, BanStick ]
 api-version: 1.21.3
 permissions:
   kira.public:
