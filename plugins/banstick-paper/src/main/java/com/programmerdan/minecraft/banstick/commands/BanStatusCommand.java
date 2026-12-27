@@ -74,13 +74,13 @@ public class BanStatusCommand implements CommandExecutor {
         }
 
         /*
-        Bans are split into 4 distinct 'buckets' 
+        Bans are split into 4 distinct 'buckets'
         1) No Information - This applies to automatic vpn/multi bans, any ban length below 'extended' days, and anyone not banned
-        2) Indefinitely banned - this applies to anyone with a ban length above the 'extended' days, if a value is set. 
+        2) Indefinitely banned - this applies to anyone with a ban length above the 'extended' days, if a value is set.
         Otherwise no bans will fall into this bucket
         3) Permanently banned - this applies to anyone without a ban length set, such as those whos bans are permanent pending appeal or are unset
         4) Association banned - this applies to anyone on the association ban list, or technically speaking anyone whos ban message includes [association] brackets included
-        
+
         As you can see, the 2nd indefinite bucket is based on the hidden config option, so may not always be present.
         */
         BSBan ban = player.getBan();
@@ -91,6 +91,9 @@ public class BanStatusCommand implements CommandExecutor {
         }
         else if (ban.getMessage() != null && ban.getMessage().toLowerCase().contains("[association]")) {
             sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.RED + ": Permanently banned - on Association list");
+        }
+        else if (ban.getMessage() != null && ban.getMessage().toLowerCase().contains("[alt-association]")) {
+            sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.RED + ": Permanently banned - on alt list");
         }
         else if (ban.getBanEndTime() == null) {
             sender.sendMessage(ChatColor.WHITE + player.getName() + ChatColor.RED + ": Player is permanently banned");
