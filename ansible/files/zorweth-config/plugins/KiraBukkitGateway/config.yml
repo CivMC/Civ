@@ -35,3 +35,8 @@ console:
     regex: '.*is brand new!.*'
 
 server-name: "zorweth"
+
+# Which bans block players from using Kira, by default all active bans do
+ban-restrictions:
+  ignore-automated-bans: false # allow players whose ban is not flagged as an admin ban
+  ignore-temporary-bans: false # allow players whose ban has an end date

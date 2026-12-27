@@ -10,7 +10,14 @@ public class KiraUtil {
     public static boolean isBanned(UUID uuid) {
         BSPlayer player = BSPlayer.byUUID(uuid);
         BSBan ban = player == null ? null : player.getBan();
-        return ban != null && !ban.hasBanExpired();
+        if (ban == null || ban.hasBanExpired()) {
+            return false;
+        }
+        ConfigParser config = KiraBukkitGatewayPlugin.getInstance().getConfigParser();
+        if (config.isIgnoreAutomatedBans() && !ban.isAdminBan()) {
+            return false;
+        }
+        return !config.isIgnoreTemporaryBans() || ban.getBanEndTime() == null;
     }
 
     public static String cleanUp(String s) {

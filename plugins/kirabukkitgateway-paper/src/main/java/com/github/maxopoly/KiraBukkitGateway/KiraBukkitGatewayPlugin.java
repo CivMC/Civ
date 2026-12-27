@@ -115,6 +115,10 @@ public class KiraBukkitGatewayPlugin extends ACivMod {
         return instance;
     }
 
+    public ConfigParser getConfigParser() {
+        return config;
+    }
+
     public RabbitCommands getRabbit() {
         return rabbitCommands;
     }
