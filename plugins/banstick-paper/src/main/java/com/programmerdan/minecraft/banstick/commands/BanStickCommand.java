@@ -62,7 +62,7 @@ public class BanStickCommand implements CommandExecutor {
         String endDate = (arguments.length >= 2 ? arguments[1] : null);
         String endTime = (arguments.length >= 3 ? arguments[2] : null);
         SimpleDateFormat dateFormat = new SimpleDateFormat("MM/dd/yyyy");
-        SimpleDateFormat combinedFormat = new SimpleDateFormat("MM/dd/yyyy HH:mms:ss");
+        SimpleDateFormat combinedFormat = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
         Date banEndDate = null;
         Date banEndTime = null;
         Date banEnd = null;
