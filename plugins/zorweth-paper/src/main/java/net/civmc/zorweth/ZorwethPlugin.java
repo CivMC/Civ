@@ -47,6 +47,7 @@ import net.civmc.zorweth.electricity.Hoverpack;
 import net.civmc.zorweth.electricity.data.InfusedFuelGenerator;
 import net.civmc.zorweth.flight.FlightComputerGui;
 import net.civmc.zorweth.mechanics.Fuel;
+import net.civmc.zorweth.mechanics.LithiumPickaxe;
 import net.civmc.zorweth.mechanics.ManufacturingMaterials;
 import net.civmc.zorweth.mechanics.OilMechanics;
 import net.civmc.zorweth.oxygen.ActivityManager;
@@ -123,6 +124,7 @@ public final class ZorwethPlugin extends JavaPlugin {
     public void onLoad() {
         Fuel.registerCustomItems();
         ManufacturingMaterials.registerCustomItems();
+        LithiumPickaxe.registerCustomItem();
         OxygenBladder.registerCustomItems();
         OxygenTank.registerCustomItems();
         ArmourRepairKit.createArmourRepairKit();
@@ -156,6 +158,7 @@ public final class ZorwethPlugin extends JavaPlugin {
             getServer().getPluginManager().registerEvents(this.researchDisplay, this);
         }
         getServer().getPluginManager().registerEvents(this.stasisHandler, this);
+        getServer().getPluginManager().registerEvents(new LithiumPickaxe(), this);
         if (getServer().getPluginManager().isPluginEnabled("CombatTagPlus")) {
             getServer().getPluginManager().registerEvents(new RocketCombatLogListener(), this);
         }
