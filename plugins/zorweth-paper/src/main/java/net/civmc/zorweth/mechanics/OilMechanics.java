@@ -10,6 +10,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.CraftingRecipe;
+import org.jetbrains.annotations.NotNull;
 import vg.civcraft.mc.civmodcore.config.ConfigHelper;
 
 public class OilMechanics {
@@ -55,7 +56,7 @@ public class OilMechanics {
         Fuel.createRocketFuel();
     }
 
-    public int recordOilExtraction(final Location location) {
+    public int getExtractionTime(final @NotNull Location location, final boolean producing) {
         OilVein vein = findOilVein(location);
         if (vein == null) {
             return 0;
@@ -64,8 +65,10 @@ public class OilMechanics {
         long now = System.currentTimeMillis();
         Map<Location, Long> extractors = activeExtractors.computeIfAbsent(vein, ignored -> new HashMap<>());
         pruneExpiredExtractors(extractors, now);
-        extractors.put(location.toBlockLocation(), now);
-        return vein.yield() * extractors.size();
+        if (producing) {
+            extractors.put(location.toBlockLocation(), now);
+        }
+        return vein.yield() * Math.max(1, extractors.size());
     }
 
     private OilVein findOilVein(final Location location) {

@@ -91,14 +91,22 @@ Extracting the oil is done by building a crude oil factory in this location.
 |:--------------------------------------------------------------:| --- |
 | ![Oil factory mats](media/Oilfactorymats.png) | <li>128 Diamond</li><li>128 Amethyst Shard</li><li>128 Iron Ingot</li><li>128 Copper Ingot</li><li>64 Player Essence</li>    |
 
-Oil deposits have varying yields per hour. The following table allows you to tell the grade of the deposit:
+Run **`/soul recall`**, put the soul in the factory's input chest and start **Extract Oil**.
+Each batch uses 48 charcoal and one compacted water bucket to produce 16 crude oil.
+You can give your soul to someone else, but its range and activity always depend on you.
+
+- Your soul works at one factory at a time, within 1,000 horizontal blocks on the same planet and in the same world.
+- You can log out near the factory. It keeps working for up to 48 hours from logout.
+- Production pauses while you're out of range, pearled or inactive. It resumes automatically when you're eligible again.
+
+The following table shows extraction times for a single extractor; factories on the same deposit share its yield.
 
 | Deposit Grade | Run time | Output per hour |
 | ------------- |:---------------:|:---------------:|
 | Low           |   15 minutes    |  64 crude oil   |
 | Medium        |   12 minutes    |  80 crude oil   |
 | High          |   10 minutes    |  96 crude oil   |
-| Very High     |    7.5 minutes    |  128 crude oil  |
+| Very High     |    8 minutes    |  120 crude oil  |
 
 The extract oil recipe is not sped up by a factory upgrade.
 

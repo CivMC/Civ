@@ -30,6 +30,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 import net.civmc.zorweth.ZorwethPlugin;
+import net.civmc.zorweth.soul.SoulItem;
+import net.civmc.zorweth.soul.SoulManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
@@ -69,6 +71,10 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
     protected Map<IRecipe, Integer> runCount;
     protected Map<IRecipe, Integer> recipeLevel;
     private UUID activator;
+    // Two factories can read the same chest. Only one can use a given soul.
+    private static final Map<UUID, FurnCraftChestFactory> SOUL_USERS = new HashMap<>();
+    private @Nullable UUID productionSoul;
+    private boolean soulDormant;
     private double citadelBreakReduction;
     private boolean autoSelect;
     private @Nullable IOSelector furnaceIoSelector;
@@ -285,7 +291,7 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
         }
 
         //If Autoselect is on. Auto select never repairs, a factory in disrepair has to be repaired by hand
-        if (autoSelect && !rm.inDisrepair()) {
+        if (!onStartUp && autoSelect && !rm.inDisrepair()) {
             // On start, run the first recipe in the factory's list that has materials, so the list order is the priority
             IRecipe autoSelected = getAutoSelectRecipe();
             if (autoSelected != currentRecipe) {
@@ -357,7 +363,9 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
 
         // Check that there is an output selected at all
         if (furnaceIoSelector.getOutputCount() == 0 && tableIoSelector.getOutputCount() == 0) {
-            p.sendMessage(String.format("%sFailed to activate factory, it has no IO Outputs configured", ChatColor.RED));
+            if (p != null) {
+                p.sendMessage(Component.text("Failed to activate factory, it has no IO outputs configured", NamedTextColor.RED));
+            }
             return;
         }
 
@@ -378,6 +386,9 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
         FactoryActivateEvent fae = new FactoryActivateEvent(this, p);
         Bukkit.getPluginManager().callEvent(fae);
         if (fae.isCancelled()) {
+            return;
+        }
+        if (currentRecipe.requiresSoul() && !checkSoul(p)) {
             return;
         }
         if (p != null) {
@@ -416,6 +427,7 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
     @Override
     public void deactivate() {
         if (active) {
+            releaseSoul();
             LoggingUtils.log("Deactivating " + getLogData());
             Bukkit.getScheduler().cancelTask(threadId);
             turnFurnaceOff(getFurnace());
@@ -479,6 +491,46 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
         this.activator = uuid;
     }
 
+    public boolean isSoulDormant() {
+        return soulDormant;
+    }
+
+    private void releaseSoul() {
+        if (productionSoul != null) {
+            SOUL_USERS.remove(productionSoul, this);
+            productionSoul = null;
+            soulDormant = false;
+        }
+    }
+
+    private boolean checkSoul(final @Nullable Player player) {
+        final SoulManager souls = JavaPlugin.getPlugin(ZorwethPlugin.class).getSoulManager();
+        final SoulItem soul = souls.findSoul(getInputInventory(), productionSoul);
+        if (soul == null) {
+            if (player != null) {
+                player.sendMessage(Component.text(productionSoul == null
+                    ? "Put a valid soul in the input chest. Use /soul recall to get yours."
+                    : "Factory stopped: its soul was removed, replaced or recalled.", NamedTextColor.RED));
+            }
+            return false;
+        }
+        final FurnCraftChestFactory user = SOUL_USERS.putIfAbsent(soul.id(), this);
+        if (user != null && user != this) {
+            if (player != null) {
+                player.sendMessage(Component.text("This soul is already working at another factory.", NamedTextColor.RED));
+            }
+            return false;
+        }
+        productionSoul = soul.id();
+        final boolean dormant = !souls.canWork(soul, mbs.getCenter());
+        if (player != null && dormant != soulDormant) {
+            player.sendMessage(Component.text(dormant ? "Production paused: the soul is dormant."
+                : "The soul is active again. Production resumed.", NamedTextColor.YELLOW));
+        }
+        soulDormant = dormant;
+        return true;
+    }
+
     /**
      * Called by the manager each update cycle
      */
@@ -492,6 +544,16 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
                 }
                 deactivate();
                 return;
+            }
+            if (currentRecipe.requiresSoul()) {
+                if (!checkSoul(activator == null ? null : Bukkit.getPlayer(activator))) {
+                    deactivate();
+                    return;
+                }
+                if (soulDormant) {
+                    scheduleUpdate();
+                    return;
+                }
             }
             Block f = getFurnace();
             if (currentRecipe.mustBeLoaded() && !f.getWorld().isChunkLoaded(f.getLocation().getBlockX() >> 4, f.getLocation().getBlockZ() >> 4)) {
@@ -733,11 +795,19 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
     }
 
     private boolean prepareRecipeSwitch(final @NotNull IRecipe nextRecipe) {
+        if (currentRecipe.requiresSoul() || nextRecipe.requiresSoul()) {
+            releaseSoul();
+            currentProductionTimer = 0;
+        }
         pm.deactivate();
         return powerAvailable(nextRecipe, 1);
     }
 
     private boolean canRunRecipeHere(final @NotNull IRecipe recipe) {
+        if (recipe.requiresSoul() && (!Bukkit.getPluginManager().isPluginEnabled("Zorweth")
+            || JavaPlugin.getPlugin(ZorwethPlugin.class).getMechanics() == null)) {
+            return false;
+        }
         if (recipe.allowBurning()) {
             return true;
         }

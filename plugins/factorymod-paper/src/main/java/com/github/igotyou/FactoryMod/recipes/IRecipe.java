@@ -77,6 +77,10 @@ public interface IRecipe {
         return false;
     }
 
+    default boolean requiresSoul() {
+        return false;
+    }
+
     default boolean allowElectricity() {
         return true;
     }

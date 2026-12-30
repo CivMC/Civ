@@ -1,4 +1,8 @@
 server-name: main
+souls:
+  radius: 1000
+  inactivity-timeout: 48h
+  cache-refresh-interval: 15m
 destination-server: zorweth
 destination-world: world
 transfer-failure-message: Unable to complete rocket transfer. Please reconnect and try again.
@@ -8,7 +12,7 @@ world-radius: 9850
 rocket-centre-x: 0
 rocket-centre-z: 0
 delta-v-meters-per-second: 10000
-power-multiplier: 1.5
+power-multiplier: 1.2
 hoverpack:
   power-watts: 3000
 

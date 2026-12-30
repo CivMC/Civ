@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import net.civmc.zorweth.ZorwethPlugin;
 import net.civmc.zorweth.mechanics.OilMechanics;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.inventory.Inventory;
@@ -30,8 +32,9 @@ public class ExtractOilRecipe extends ProductionRecipe {
 
     @Override
     public EffectFeasibility evaluateEffectFeasibility(Inventory inputInv, Inventory outputInv, FurnCraftChestFactory fccf) {
-        if (!Bukkit.getPluginManager().isPluginEnabled("Zorweth")) {
-            return new EffectFeasibility(false, "there is oil here");
+        if (!Bukkit.getPluginManager().isPluginEnabled("Zorweth")
+            || JavaPlugin.getPlugin(ZorwethPlugin.class).getMechanics() == null) {
+            return new EffectFeasibility(false, "oil extraction is disabled");
         }
         OilMechanics.VeinPing ping = JavaPlugin.getPlugin(ZorwethPlugin.class).getMechanics().ping(fccf.getMultiBlockStructure().getCenter());
         if (ping != OilMechanics.VeinPing.VEIN) {
@@ -45,7 +48,9 @@ public class ExtractOilRecipe extends ProductionRecipe {
         if (!Bukkit.getPluginManager().isPluginEnabled("Zorweth")) {
             return getProductionTime();
         }
-        return JavaPlugin.getPlugin(ZorwethPlugin.class).recordOilExtraction(fccf.getMultiBlockStructure().getCenter()) * 20;
+        final OilMechanics mechanics = JavaPlugin.getPlugin(ZorwethPlugin.class).getMechanics();
+        return mechanics.getExtractionTime(fccf.getMultiBlockStructure().getCenter(),
+            fccf.isActive() && !fccf.isSoulDormant()) * 20;
     }
 
     @Override
@@ -69,6 +74,9 @@ public class ExtractOilRecipe extends ProductionRecipe {
         lore.add(ChatColor.DARK_AQUA + "Multiple factories near a deposit will split the yield.");
         lore.add(ChatColor.DARK_AQUA + "Immune to factory speed upgrade.");
         im.setLore(lore);
+        final List<Component> details = new ArrayList<>(im.lore());
+        details.add(Component.text("Requires a soul in the input chest (/soul recall).", NamedTextColor.AQUA));
+        im.lore(details);
         res.setItemMeta(im);
         return res;
     }
@@ -84,7 +92,7 @@ public class ExtractOilRecipe extends ProductionRecipe {
     }
 
     @Override
-    public boolean mustBeLoaded() {
+    public boolean requiresSoul() {
         return true;
     }
 

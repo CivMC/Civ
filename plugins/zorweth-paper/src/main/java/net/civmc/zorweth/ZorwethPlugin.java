@@ -63,6 +63,9 @@ import net.civmc.zorweth.research.ResearchCommand;
 import net.civmc.zorweth.research.ResearchCurrency;
 import net.civmc.zorweth.research.ResearchDisplay;
 import net.civmc.zorweth.research.ResearchManager;
+import net.civmc.zorweth.soul.SoulCommand;
+import net.civmc.zorweth.soul.SoulDao;
+import net.civmc.zorweth.soul.SoulManager;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -115,6 +118,7 @@ public final class ZorwethPlugin extends JavaPlugin {
     private ArmourRepairKitListener armourRepairKitListener;
 
     private OilMechanics mechanics;
+    private SoulManager soulManager;
 
     private BlockBasedChunkMetaView<ElectricityChunkData, SimpleDataObject, SimpleStorageEngine<ElectricityNode>> chunkMetaView;
     private ElectricityManager electricityManager;
@@ -195,6 +199,9 @@ public final class ZorwethPlugin extends JavaPlugin {
         final CommandManager commandManager = new CommandManager(this);
         commandManager.init();
         commandManager.registerCommand(new ElectricityCommand(this.electricityManager));
+        this.soulManager = new SoulManager(this, new SoulDao(this.dataSource));
+        getServer().getPluginManager().registerEvents(this.soulManager, this);
+        commandManager.registerCommand(new SoulCommand(this.soulManager));
         final double powerMultiplier = loadPowerMultiplier();
         final int electricityUnitsPerOil = (int) Math.round(OilGenerator.BASE_ELECTRICITY_UNITS_PER_OIL * powerMultiplier);
         final int electricityUnitsPerRefinedFuel = (int) Math.round(InfusedFuelGenerator.BASE_ELECTRICITY_UNITS_PER_FUEL * powerMultiplier);
@@ -299,11 +306,8 @@ public final class ZorwethPlugin extends JavaPlugin {
         return this.settingsMenu;
     }
 
-    public int recordOilExtraction(final Location location) {
-        if (mechanics == null) {
-            return 0;
-        }
-        return mechanics.recordOilExtraction(location);
+    public @NotNull SoulManager getSoulManager() {
+        return soulManager;
     }
 
     public OilMechanics getMechanics() {

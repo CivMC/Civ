@@ -17,7 +17,7 @@ public class InfusedFuelGenerator implements FuelGenerator {
     public static final Material TYPE = Material.BLAST_FURNACE;
     public static final String CUSTOM_ITEM = "infused_fuel_generator";
 
-    public static final int BASE_ELECTRICITY_UNITS_PER_FUEL = 64 * 5 * 10 * 20;
+    public static final int BASE_ELECTRICITY_UNITS_PER_FUEL = 6 * OilGenerator.BASE_ELECTRICITY_UNITS_PER_OIL;
     private static final int POWER_CAP = 256 * 8;
     public static final long WARMUP_MILLIS = 15 * 60 * 1000L;
 //    public static final long WARMUP_MILLIS = 15 * 1000L; // For testing

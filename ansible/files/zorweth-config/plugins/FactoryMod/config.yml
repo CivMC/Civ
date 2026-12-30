@@ -249,6 +249,7 @@ factories:
   crude:
     type: FCC
     name: Crude Oil Factory
+    updatetime: 1m
     citadelBreakReduction: 1.0
     setupcost:
       copper_ingot:
@@ -19688,7 +19689,7 @@ recipes:
         type: BUCKET
         amount: 8
   make_crude_oil_factory_kit:
-    production_time: 4s
+    production_time: 1m
     name: Make Crude Oil Factory Repair Kit
     type: PRODUCTION
     repair_kit: true
@@ -19737,7 +19738,7 @@ recipes:
           lore:
             - One kit will repair a Crude Oil Factory to full health.
   repair_crude_oil_factory:
-    production_time: 4s
+    production_time: 1m
     name: Repair Factory
     type: REPAIR
     input:
@@ -19774,7 +19775,7 @@ recipes:
             - Activity reward used to fuel pearls
     health_gained: 10000
   repair_crude_oil_factory_kit:
-    production_time: 4s
+    production_time: 1m
     name: Repair Factory using Repair Kit
     type: REPAIR
     input:

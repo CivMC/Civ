@@ -82,6 +82,7 @@ public class FileHandler {
                         ((PercentageHealthRepairManager) fccf
                             .getRepairManager()).getBreakTime());
                     config.set(current + ".runtime", fccf.getRunningTime());
+                    config.set(current + ".active", fccf.isActive());
                     config.set(current + ".selectedRecipe", fccf
                         .getCurrentRecipe().getName());
                     config.set(current + ".autoSelect", fccf.isAutoSelect());
@@ -265,7 +266,7 @@ public class FileHandler {
                     int speedLevel = current.getInt("speed-level", 0);
                     int charcoalAbsorbed = current.getInt("charcoal-absorbed", 0);
                     FurnCraftChestFactory fac = (FurnCraftChestFactory) egg.revive(blocks, health, selectedRecipe,
-                        runtime, breakTime, recipes, charcoalLevel, speedLevel, charcoalAbsorbed);
+                        breakTime, recipes, charcoalLevel, speedLevel, charcoalAbsorbed);
                     String activator = current.getString("activator", "null");
                     UUID acti;
                     if (activator.equals("null")) {
@@ -327,6 +328,12 @@ public class FileHandler {
                     }
                 }
                 fac.setUiMenuMode(menuMode);
+                if (current.getBoolean("active", runtime != 0)) {
+                    fac.attemptToActivate(null, true);
+                    if (fac.isActive()) {
+                        fac.setProductionTimer(runtime);
+                    }
+                }
                 manager.addFactory(fac);
                 counter++;
                 break;
