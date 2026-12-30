@@ -11,8 +11,6 @@ import org.bukkit.inventory.ItemStack;
 
 public class ElectricityPowerManager extends FurnacePowerManager {
 
-    private static final int JOULES_PER_FUEL = 64 * 20;
-
     private PowerReservation reservation;
     private int reservedPowerPerTick;
 
@@ -21,10 +19,10 @@ public class ElectricityPowerManager extends FurnacePowerManager {
     }
 
     @Override
-    public boolean powerAvailable(final int fuelCount, final int fuelInterval,
-                                  final boolean allowElectricity, final boolean allowBurning) {
+    public boolean powerAvailable(final int fuelCount, final int productionTicks, final int elapsedTicks,
+                                  final int fuelInterval, final boolean allowElectricity, final boolean allowBurning) {
         if (allowElectricity) {
-            final int powerPerTick = getPowerPerTick(fuelInterval);
+            final int powerPerTick = ElectricityCost.requiredPower(productionTicks, elapsedTicks, fuelInterval);
             if (reservation != null && reservedPowerPerTick == powerPerTick) {
                 return true;
             }
@@ -39,24 +37,24 @@ public class ElectricityPowerManager extends FurnacePowerManager {
             }
         }
 
-        return super.powerAvailable(fuelCount, fuelInterval, allowElectricity, allowBurning);
+        return super.powerAvailable(fuelCount, productionTicks, elapsedTicks, fuelInterval, allowElectricity, allowBurning);
     }
 
     @Override
-    public boolean consumePower(final int fuelCount, final int elapsedTicks, final int fuelInterval,
-                                final boolean allowElectricity, final boolean allowBurning) {
+    public boolean consumePower(final int fuelCount, final int joules, final int productionTicks, final int elapsedTicks,
+                                final int fuelInterval, final boolean allowElectricity, final boolean allowBurning) {
         if (allowElectricity) {
-            final int powerPerTick = getPowerPerTick(fuelInterval);
-            if (tryConsumeElectricity(powerPerTick, elapsedTicks * powerPerTick)) {
+            if (joules == 0) {
+                deactivate();
+                return true;
+            }
+            final int powerPerTick = ElectricityCost.requiredPower(productionTicks, elapsedTicks, fuelInterval);
+            if (tryConsumeElectricity(powerPerTick, joules)) {
                 return true;
             }
         }
         deactivate();
-        return super.consumePower(fuelCount, elapsedTicks, fuelInterval, allowElectricity, allowBurning);
-    }
-
-    public static int getPowerPerTick(final int fuelInterval) {
-        return Math.ceilDiv(JOULES_PER_FUEL, fuelInterval);
+        return super.consumePower(fuelCount, joules, productionTicks, elapsedTicks, fuelInterval, allowElectricity, allowBurning);
     }
 
     private boolean tryConsumeElectricity(final int powerPerTick, final int joules) {

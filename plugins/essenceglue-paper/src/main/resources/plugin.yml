@@ -3,7 +3,7 @@ version: ${version}
 main: com.github.maxopoly.essenceglue.EssenceGluePlugin
 api-version: 1.21.3
 depend: [ CivModCore, BanStick, ExilePearl ]
-softdepend: [ Votifier ]
+softdepend: [ Votifier, KiraBukkitGateway ]
 authors: [ Maxopoly ]
 permissions:
   eg.public:

@@ -4,6 +4,7 @@ import com.github.igotyou.FactoryMod.FactoryMod;
 import com.github.igotyou.FactoryMod.events.FactoryActivateEvent;
 import com.github.igotyou.FactoryMod.events.RecipeExecuteEvent;
 import com.github.igotyou.FactoryMod.interactionManager.IInteractionManager;
+import com.github.igotyou.FactoryMod.powerManager.ElectricityCost;
 import com.github.igotyou.FactoryMod.powerManager.FurnacePowerManager;
 import com.github.igotyou.FactoryMod.powerManager.IPowerManager;
 import com.github.igotyou.FactoryMod.powerManager.PowerManagerFactory;
@@ -503,7 +504,8 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
             if (hasInputMaterials()) {
                 // if the factory has been working for less than the required
                 // time for the recipe
-                if (currentProductionTimer < currentRecipe.getProductionTime(this)) {
+                final int remainingTime = currentRecipe.getProductionTime(this) - currentProductionTimer;
+                if (remainingTime > 0) {
                     final int fuelInterval = getFuelInterval(currentRecipe);
                     final int burningInterval = currentRecipe instanceof InputRecipe ? fuelInterval : Integer.MAX_VALUE;
 
@@ -522,7 +524,8 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
                         }
                     }
 
-                    if (!pm.consumePower(fuelCount, getUpdateTime(), fuelInterval,
+                    final int joules = ElectricityCost.updateEnergy(remainingTime, updateTime, burningInterval, powerCounter);
+                    if (!pm.consumePower(fuelCount, joules, updateTime, getUpdateTime(), fuelInterval,
                         currentRecipe.allowElectricity(), currentRecipe.allowBurning())) {
                         powerCounter = 0;
                         sendActivatorMessage(ChatColor.GOLD + name + " deactivated, because it ran out of fuel");
@@ -725,7 +728,8 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
     }
 
     private boolean powerAvailable(final @NotNull IRecipe recipe, final int fuelCount) {
-        return pm.powerAvailable(fuelCount, getFuelInterval(recipe), recipe.allowElectricity(), recipe.allowBurning());
+        return pm.powerAvailable(fuelCount, updateTime, getUpdateTime(recipe), getFuelInterval(recipe),
+            recipe.allowElectricity(), recipe.allowBurning());
     }
 
     private boolean prepareRecipeSwitch(final @NotNull IRecipe nextRecipe) {
@@ -822,7 +826,11 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
 
     @Override
     public int getUpdateTime() {
-        if (!currentRecipe.canApplySpeed()) {
+        return getUpdateTime(currentRecipe);
+    }
+
+    private int getUpdateTime(final @NotNull IRecipe recipe) {
+        if (!recipe.canApplySpeed()) {
             return updateTime;
         }
         return switch (speedLevel) {

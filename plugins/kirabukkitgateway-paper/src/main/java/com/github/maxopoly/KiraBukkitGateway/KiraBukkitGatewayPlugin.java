@@ -11,12 +11,15 @@ import com.github.maxopoly.KiraBukkitGateway.listener.SkynetListener;
 import com.github.maxopoly.KiraBukkitGateway.log.KiraLogAppender;
 import com.github.maxopoly.KiraBukkitGateway.rabbit.RabbitCommands;
 import com.github.maxopoly.KiraBukkitGateway.rabbit.RabbitHandler;
+import com.github.maxopoly.KiraBukkitGateway.rabbit.in.GuildTagHandler;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.UUID;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.scheduler.BukkitTask;
+import org.jetbrains.annotations.NotNull;
 import vg.civcraft.mc.civmodcore.ACivMod;
 import vg.civcraft.mc.civmodcore.commands.CommandManager;
 import vg.civcraft.mc.namelayer.GroupManager.PlayerType;
@@ -33,6 +36,7 @@ public class KiraBukkitGatewayPlugin extends ACivMod {
     private List<KiraLogAppender> logAppenders;
     private CommandManager commandManager;
     private BukkitTask statusTask;
+    private final GuildTagHandler guildTags = new GuildTagHandler(this);
 
     public void onEnable() {
         super.onEnable();
@@ -43,6 +47,7 @@ public class KiraBukkitGatewayPlugin extends ACivMod {
         getServer().getPluginManager().registerEvents(new CivChatListener(), this);
         getServer().getPluginManager().registerEvents(new JukeAlertListener(), this);
         getServer().getPluginManager().registerEvents(new SkynetListener(), this);
+        getServer().getPluginManager().registerEvents(guildTags, this);
         getLogger().info("Successfully enabled " + getName());
         commandManager = new CommandManager(this);
         commandManager.init();
@@ -117,6 +122,14 @@ public class KiraBukkitGatewayPlugin extends ACivMod {
 
     public RabbitCommands getRabbit() {
         return rabbitCommands;
+    }
+
+    public @NotNull GuildTagHandler getGuildTags() {
+        return guildTags;
+    }
+
+    public boolean hasGuildTag(final @NotNull UUID uuid) {
+        return guildTags.hasGuildTag(uuid);
     }
 
     public KiraLuckPermsWrapper getPermsWrapper() {

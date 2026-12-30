@@ -4,7 +4,7 @@ import com.github.igotyou.FactoryMod.FactoryMod;
 import com.github.igotyou.FactoryMod.FactoryModManager;
 import com.github.igotyou.FactoryMod.eggs.FurnCraftChestEgg;
 import com.github.igotyou.FactoryMod.eggs.IFactoryEgg;
-import com.github.igotyou.FactoryMod.powerManager.ElectricityPowerManager;
+import com.github.igotyou.FactoryMod.powerManager.ElectricityCost;
 import com.github.igotyou.FactoryMod.powerManager.PowerManagerFactory;
 import com.github.igotyou.FactoryMod.recipes.IRecipe;
 import com.github.igotyou.FactoryMod.recipes.InputRecipe;
@@ -187,8 +187,7 @@ public class FactoryModGUI {
                 final int recipeInterval = recipe.getFuelConsumptionIntervall();
                 final int fuelInterval = recipeInterval > 0 ? recipeInterval : factory.getFuelConsumptionInterval();
                 final int updateTime = factory.getUpdateTime();
-                final long chargedTicks = (long) Math.ceilDiv(recipe.getProductionTime(), updateTime) * updateTime;
-                final long joules = chargedTicks * ElectricityPowerManager.getPowerPerTick(fuelInterval);
+                final long joules = ElectricityCost.recipeEnergy(recipe.getProductionTime(), updateTime, fuelInterval);
                 lore.add(Component.text("- Electricity: " + ElectricityFormatting.energy(joules), NamedTextColor.AQUA));
             }
         }

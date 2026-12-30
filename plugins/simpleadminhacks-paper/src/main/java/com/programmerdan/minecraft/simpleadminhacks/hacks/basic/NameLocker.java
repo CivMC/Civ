@@ -11,10 +11,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.minecraft.world.inventory.AnvilMenu;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -76,20 +73,8 @@ public class NameLocker extends BasicHack {
                 }
             });
             event.getView().setRepairCost(1); // We need to do this so the client will let the user withdraw the item
+            event.getView().setRepairItemCountCost(1);
             event.setResult(result);
-        }
-    }
-
-    @EventHandler
-    public void onExecuteLock(InventoryClickEvent event) {
-        if (event.getInventory().getType() != InventoryType.ANVIL || event.getRawSlot() != 2) return;
-        ItemStack honeyComb = event.getInventory().getItem(1);
-        if (honeyComb == null || !honeyComb.getType().equals(Material.HONEYCOMB))
-            return;
-
-        if (honeyComb.getAmount() > 1) {
-            honeyComb.setAmount(honeyComb.getAmount() - 1);
-            ((Player) event.getWhoClicked()).give(honeyComb); // Items in the second slot of an anvil are deleted AFTER InventoryClickEvent so we can't decrement the stack size
         }
     }
 

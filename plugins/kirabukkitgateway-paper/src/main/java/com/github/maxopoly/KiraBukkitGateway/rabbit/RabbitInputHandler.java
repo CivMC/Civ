@@ -1,5 +1,6 @@
 package com.github.maxopoly.KiraBukkitGateway.rabbit;
 
+import com.github.maxopoly.KiraBukkitGateway.KiraBukkitGatewayPlugin;
 import com.github.maxopoly.KiraBukkitGateway.rabbit.in.GroupChatMessageHandler;
 import com.github.maxopoly.KiraBukkitGateway.rabbit.in.RequestRelayCreationHandler;
 import com.github.maxopoly.KiraBukkitGateway.rabbit.in.RequestSessionHandler;
@@ -27,6 +28,7 @@ public class RabbitInputHandler {
         registerCommand(new GroupChatMessageHandler());
         registerCommand(new RequestRelayCreationHandler());
         registerCommand(new RequestSessionHandler());
+        registerCommand(KiraBukkitGatewayPlugin.getInstance().getGuildTags());
     }
 
     private void registerCommand(RabbitInput command) {

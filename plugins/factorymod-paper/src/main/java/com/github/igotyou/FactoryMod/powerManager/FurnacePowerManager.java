@@ -32,7 +32,8 @@ public class FurnacePowerManager implements IPowerManager {
     }
 
     @Override
-    public boolean powerAvailable(int fuelCount, final int fuelInterval, boolean allowElectricity, boolean allowBurning) {
+    public boolean powerAvailable(int fuelCount, final int productionTicks, final int elapsedTicks,
+                                  final int fuelInterval, final boolean allowElectricity, final boolean allowBurning) {
         if (!allowBurning) {
             return false;
         }
@@ -81,8 +82,8 @@ public class FurnacePowerManager implements IPowerManager {
     }
 
     @Override
-    public boolean consumePower(final int fuelCount, final int elapsedTicks, final int fuelInterval,
-                                final boolean allowElectricity, final boolean allowBurning) {
+    public boolean consumePower(final int fuelCount, final int joules, final int productionTicks, final int elapsedTicks,
+                                final int fuelInterval, final boolean allowElectricity, final boolean allowBurning) {
         if (!allowBurning) {
             return false;
         }

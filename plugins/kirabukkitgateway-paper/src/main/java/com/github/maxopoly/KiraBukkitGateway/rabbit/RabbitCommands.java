@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.UUID;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 
 public class RabbitCommands {
 
@@ -130,6 +131,12 @@ public class RabbitCommands {
         json.addProperty("type", hitType.toString());
         json.addProperty("snitchtype", snitchType);
         sendInternal("sendsnitchhit", json);
+    }
+
+    public void checkGuildTag(final @NotNull UUID uuid) {
+        final JsonObject json = new JsonObject();
+        json.addProperty("uuid", uuid.toString());
+        sendInternal("checkguildtag", json);
     }
 
     private void sendInternal(String id, JsonObject json) {
