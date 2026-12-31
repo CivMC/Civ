@@ -13,6 +13,7 @@ import com.programmerdan.minecraft.banstick.commands.GetAltsCommand;
 import com.programmerdan.minecraft.banstick.commands.LoveTapCommand;
 import com.programmerdan.minecraft.banstick.commands.TakeItBackCommand;
 import com.programmerdan.minecraft.banstick.commands.UntangleCommand;
+import com.programmerdan.minecraft.banstick.commands.BanStatusCommand;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -41,6 +42,7 @@ public class BanStickCommandHandler {
         safeRegisterCommand(UntangleCommand.name, new UntangleCommand());
         safeRegisterCommand(GetAltsCommand.name, new GetAltsCommand());
         safeRegisterCommand(BanRegistrarCommand.name, new BanRegistrarCommand());
+        safeRegisterCommand(BanStatusCommand.name, new BanStatusCommand());
     }
 
     private void safeRegisterCommand(String name, CommandExecutor executor) {
