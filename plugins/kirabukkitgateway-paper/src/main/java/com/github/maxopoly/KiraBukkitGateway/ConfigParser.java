@@ -89,6 +89,14 @@ public class ConfigParser {
         return result;
     }
 
+    public boolean isIgnoreAutomatedBans() {
+        return config.getBoolean("ban-restrictions.ignore-automated-bans", false);
+    }
+
+    public boolean isIgnoreTemporaryBans() {
+        return config.getBoolean("ban-restrictions.ignore-temporary-bans", false);
+    }
+
     public String getServerName() {
         return config.getString("server-name");
     }

@@ -1,6 +1,7 @@
 package com.github.maxopoly.KiraBukkitGateway.rabbit.in;
 
 import com.github.maxopoly.KiraBukkitGateway.KiraBukkitGatewayPlugin;
+import com.github.maxopoly.KiraBukkitGateway.KiraUtil;
 import com.github.maxopoly.KiraBukkitGateway.impersonation.PseudoPlayer;
 import com.github.maxopoly.KiraBukkitGateway.rabbit.RabbitInput;
 import com.google.gson.JsonObject;
@@ -21,6 +22,12 @@ public class GroupChatMessageHandler extends RabbitInput {
         final var senderUUID = UUID.fromString(input.get("sender").getAsString());
         final var groupName = input.get("group").getAsString();
         final var message = input.get("message").getAsString();
+
+        if (KiraUtil.isBanned(senderUUID)) {
+            KiraBukkitGatewayPlugin.getInstance().getRabbit().replyToUser(senderUUID,
+                "You are banned", -1);
+            return;
+        }
 
         final var fakeSender = new PseudoPlayer(senderUUID, -1, null);
         final var logger = KiraBukkitGatewayPlugin.getInstance().getLogger();

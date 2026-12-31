@@ -1,6 +1,7 @@
 package com.github.maxopoly.KiraBukkitGateway.rabbit.in;
 
 import com.github.maxopoly.KiraBukkitGateway.KiraBukkitGatewayPlugin;
+import com.github.maxopoly.KiraBukkitGateway.KiraUtil;
 import com.github.maxopoly.KiraBukkitGateway.rabbit.RabbitInput;
 import com.google.gson.JsonObject;
 import java.util.HashSet;
@@ -21,6 +22,12 @@ public class RequestRelayCreationHandler extends RabbitInput {
         final var groupName = input.get("group").getAsString();
         final long channelID = input.get("channelID").getAsLong();
         final long guildID = input.get("guildID").getAsLong();
+
+        if (KiraUtil.isBanned(senderUUID)) {
+            KiraBukkitGatewayPlugin.getInstance().getRabbit().replyToUser(senderUUID,
+                "You are banned", -1);
+            return;
+        }
 
         final var foundGroup = GroupManager.getGroup(groupName);
         if (foundGroup == null) {

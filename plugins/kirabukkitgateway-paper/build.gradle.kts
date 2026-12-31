@@ -11,6 +11,7 @@ dependencies {
     }
 
     compileOnly(project(":plugins:civmodcore-paper"))
+    compileOnly(project(":plugins:banstick-paper"))
     compileOnly(project(":plugins:namelayer-paper"))
     compileOnly(project(":plugins:civchat2-paper"))
     compileOnly(project(":plugins:jukealert-paper"))
