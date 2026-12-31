@@ -37,7 +37,7 @@ public class Upgraderecipe extends InputRecipe {
                 FurnCraftChestEgg e = egg;
                 fccf.upgrade(e.getName(),
                     e.getRecipes(), e.getFuel(),
-                    e.getFuelConsumptionIntervall(), e.getUpdateTime(), e.getMaximumHealth(),
+                    e.getFuelConsumptionInterval(), e.getUpdateTime(), e.getMaximumHealth(),
                     e.getDamagePerDamagingPeriod(), e.getBreakGracePeriod(), e.getCitadelBreakReduction());
             }
         }

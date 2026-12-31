@@ -133,12 +133,14 @@ public final class DestinationTransferListener implements Listener {
         RocketPassengerTransfer passenger = cachedPlayers.remove(event.getPlayer().getUniqueId());
 
         final Player player = event.getPlayer();
+
+        // A previous departure marker can still exist when returning to this server.
+        player.getPersistentDataContainer().remove(RocketTransferKeys.SOURCE_TRANSFER_ID);
+
         if (transfer == null || passenger == null) {
             return;
         }
 
-        // A previous departure marker can still exist when returning to this server.
-        player.getPersistentDataContainer().remove(RocketTransferKeys.SOURCE_TRANSFER_ID);
         player.getPersistentDataContainer().set(RocketTransferKeys.NO_OTT, PersistentDataType.BOOLEAN, true);
         player.getPersistentDataContainer().set(RocketTransferKeys.NO_STARTER_KIT, PersistentDataType.BOOLEAN, true);
 

@@ -23,7 +23,6 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.craftbukkit.block.data.CraftBlockData;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
-import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
@@ -132,8 +131,6 @@ public class Trowel extends BasicHack {
         int slot = slots.get(ThreadLocalRandom.current().nextInt(slots.size()));
         ItemStack selected = storageContents[slot];
 
-        net.minecraft.world.item.ItemStack nmsItem = ((CraftItemStack) selected).handle;
-
         Block clicked = event.getClickedBlock();
         BlockFace face = event.getBlockFace();
         Block placed = clicked.getRelative(face);
@@ -141,12 +138,17 @@ public class Trowel extends BasicHack {
         Location interaction = event.getInteractionPoint();
 
         ServerPlayer nmsPlayer = ((CraftPlayer) player).getHandle();
-        ItemStack hand = event.getPlayer().getInventory().getItemInMainHand();
-        event.getPlayer().getInventory().setItemInMainHand(selected);
-        nmsPlayer.gameMode.useItemOn(nmsPlayer, nmsPlayer.level(), nmsItem, InteractionHand.MAIN_HAND,
-            new BlockHitResult(new Vec3(interaction.x(), interaction.y(), interaction.z()), CraftBlockData.toNMS(event.getBlockFace(), Direction.class), new BlockPos(placed.getX(), placed.getY(), placed.getZ()), false, false));
-        inventory.setItem(slot, inventory.getItemInMainHand());
-        inventory.setItemInMainHand(hand);
+        // Swap so Citadel sees only one copy of the stack and charges the same stack Paper uses.
+        final ItemStack trowel = inventory.getItemInMainHand();
+        inventory.setItem(slot, trowel);
+        inventory.setItemInMainHand(selected);
+        try {
+            nmsPlayer.gameMode.useItemOn(nmsPlayer, nmsPlayer.level(), nmsPlayer.getMainHandItem(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(new Vec3(interaction.x(), interaction.y(), interaction.z()), CraftBlockData.toNMS(event.getBlockFace(), Direction.class), new BlockPos(placed.getX(), placed.getY(), placed.getZ()), false, false));
+        } finally {
+            inventory.setItem(slot, inventory.getItemInMainHand());
+            inventory.setItemInMainHand(trowel);
+        }
     }
 
     @Override

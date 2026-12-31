@@ -1,6 +1,6 @@
 package net.civmc.heliodor.farmbeacon;
 
-import vg.civcraft.mc.civmodcore.utilities.BlockProtector;
+import vg.civcraft.mc.citadel.BlockProtector;
 import net.civmc.heliodor.HeliodorPlugin;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;

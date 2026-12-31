@@ -141,7 +141,7 @@ public interface MeteoricIronTools {
         meta.setRarity(ItemRarity.EPIC);
         meta.lore(List.of(
             Component.text("Deals 2.5x reinforcement damage on wood products", NamedTextColor.WHITE),
-            Component.text("Deals 2x reinforcement damage on iron and copper products", NamedTextColor.WHITE)));
+            Component.text("Deals 2x reinforcement damage on copper products", NamedTextColor.WHITE)));
         ToolComponent tool = meta.getTool();
         tool.setDamagePerBlock(1);
         tool.addRule(Material.CHEST, 30f, true);

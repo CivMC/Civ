@@ -175,7 +175,9 @@ public class FurnCraftChestInteractionManager implements IInteractionManager {
             } else { // not sneaking, so just a short sumup
                 p.sendMessage(
                     ChatColor.GOLD + fccf.getName() + " currently turned " + (fccf.isActive() ? "on" : "off"));
-                if (fccf.isActive()) {
+                if (fccf.isSoulDormant()) {
+                    p.sendMessage(Component.text("Production paused: the soul is dormant.", NamedTextColor.GOLD));
+                } else if (fccf.isActive()) {
                     p.sendMessage(ChatColor.GOLD
                         + String.valueOf((fccf.getCurrentRecipe().getProductionTime(fccf) - fccf.getRunningTime()) / 20)
                         + " seconds remaining until current run is complete");

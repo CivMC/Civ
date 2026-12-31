@@ -42,6 +42,7 @@ import org.bukkit.inventory.meta.BundleMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.NotNull;
 import vg.civcraft.mc.citadel.ReinforcementLogic;
 import vg.civcraft.mc.citadel.model.Reinforcement;
 
@@ -56,7 +57,13 @@ public class LaunchHandler {
 
     public static FuelStatus calculateFuelStatus(final Block computer, final List<RocketManifestPassenger> passengers,
                                                   final List<RocketManifestChest> chests) {
-        final double cargoMass = calculateCargoMass(chests, passengers);
+        double cargoMass = calculateChestCargoMass(chests);
+        final List<PassengerMass> passengerMasses = new ArrayList<>();
+        for (final RocketManifestPassenger passenger : passengers) {
+            final double inventoryMass = calculateItemMass(passenger.inventoryContents());
+            cargoMass += inventoryMass;
+            passengerMasses.add(new PassengerMass(passenger.playerUuid(), inventoryMass));
+        }
         final int sittingPlayers = Math.max(1, passengers.size());
         final double nonFuelMass = ROCKET_DRY_MASS_KG + cargoMass + sittingPlayers * SITTING_PLAYER_MASS_KG;
         final double requiredFuelKg = nonFuelMass * (Math.exp(getDeltaVMetersPerSecond() / EXHAUST_VELOCITY_METERS_PER_SECOND) - 1.0);
@@ -67,7 +74,8 @@ public class LaunchHandler {
             requiredFuelKg,
             (int) Math.ceil(requiredFuelKg / FUEL_ITEM_MASS_KG),
             cargoMass,
-            sittingPlayers
+            sittingPlayers,
+            List.copyOf(passengerMasses)
         );
     }
 
@@ -131,12 +139,17 @@ public class LaunchHandler {
 
     private static double calculateCargoMass(final List<RocketManifestChest> chests,
                                              final List<RocketManifestPassenger> passengers) {
+        double mass = calculateChestCargoMass(chests);
+        for (final RocketManifestPassenger passenger : passengers) {
+            mass += calculateItemMass(passenger.inventoryContents());
+        }
+        return mass;
+    }
+
+    private static double calculateChestCargoMass(final @NotNull List<RocketManifestChest> chests) {
         double mass = 0.0;
         for (final RocketManifestChest chest : chests) {
             mass += calculateItemMass(chest.contents());
-        }
-        for (final RocketManifestPassenger passenger : passengers) {
-            mass += calculateItemMass(passenger.inventoryContents());
         }
         return mass;
     }
@@ -543,7 +556,11 @@ public class LaunchHandler {
 
 
     public record FuelStatus(int fuelItems, double currentFuelKg, double requiredFuelKg, int requiredFuelItems,
-                             double cargoMassKg, int sittingPlayers) {
+                              double cargoMassKg, int sittingPlayers, @NotNull List<PassengerMass> passengerMasses) {
+
+    }
+
+    public record PassengerMass(@NotNull UUID playerUuid, double inventoryMassKg) {
 
     }
 

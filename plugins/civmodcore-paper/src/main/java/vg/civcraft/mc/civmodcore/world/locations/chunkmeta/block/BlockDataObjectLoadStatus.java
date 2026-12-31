@@ -1,7 +1,5 @@
 package vg.civcraft.mc.civmodcore.world.locations.chunkmeta.block;
 
-import vg.civcraft.mc.civmodcore.world.locations.chunkmeta.ChunkMeta;
-
 public class BlockDataObjectLoadStatus<D extends BlockDataObject> {
 
     public final D data;

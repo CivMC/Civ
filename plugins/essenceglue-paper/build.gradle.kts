@@ -12,6 +12,7 @@ dependencies {
     compileOnly(project(":plugins:civmodcore-paper"))
     compileOnly(project(":plugins:banstick-paper"))
     compileOnly(project(":plugins:exilepearl-paper"))
+    compileOnly(project(":plugins:kirabukkitgateway-paper"))
 
     compileOnly(libs.bundles.nuvotifier)
 }

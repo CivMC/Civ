@@ -21,14 +21,13 @@ public class Reply extends BaseCommand {
     public void execute(Player player, @Optional String chatMessage) {
         CivChat2Manager chatMan = CivChat2.getInstance().getCivChat2Manager();
         UUID receiverUUID = chatMan.getPlayerReply(player);
-
-        Player receiver = Bukkit.getPlayer(receiverUUID);
-        if (receiver == null) {
+        if (receiverUUID == null) {
             player.sendMessage(ChatStrings.chatNoOneToReplyTo);
             return;
         }
 
-        if (!(receiver.isOnline())) {
+        Player receiver = Bukkit.getPlayer(receiverUUID);
+        if (receiver == null) {
             player.sendMessage(ChatStrings.chatPlayerIsOffline);
             return;
         }

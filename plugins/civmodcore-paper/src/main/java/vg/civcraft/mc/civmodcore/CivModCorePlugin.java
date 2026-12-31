@@ -1,15 +1,17 @@
 package vg.civcraft.mc.civmodcore;
 
+import java.util.ArrayList;
+import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.serialization.ConfigurationSerialization;
 import org.bukkit.entity.HumanEntity;
-import vg.civcraft.mc.civmodcore.dialog.DialogManager;
 import vg.civcraft.mc.civmodcore.commands.ChunkMetaCommand;
 import vg.civcraft.mc.civmodcore.commands.CommandManager;
 import vg.civcraft.mc.civmodcore.commands.CustomItemCommand;
 import vg.civcraft.mc.civmodcore.commands.StatCommand;
 import vg.civcraft.mc.civmodcore.dao.DatabaseCredentials;
 import vg.civcraft.mc.civmodcore.dao.ManagedDatasource;
+import vg.civcraft.mc.civmodcore.dialog.DialogManager;
 import vg.civcraft.mc.civmodcore.inventory.gui.ClickableInventoryListener;
 import vg.civcraft.mc.civmodcore.inventory.items.EnchantUtils;
 import vg.civcraft.mc.civmodcore.players.PlayerNames;
@@ -39,6 +41,8 @@ public class CivModCorePlugin extends ACivMod {
     private WorldIDManager worldIdManager;
     private CommandManager commands;
     private SkinCache skinCache;
+
+    private final List<Runnable> onDisable = new ArrayList<>();
 
     @Override
     public void onEnable() {
@@ -87,6 +91,10 @@ public class CivModCorePlugin extends ACivMod {
             LoadStatisticManager.enable();
     }
 
+    public void addOnDisable(Runnable r) {
+        this.onDisable.add(r);
+    }
+
     @Override
     public void onDisable() {
         Bukkit.getOnlinePlayers().forEach(HumanEntity::closeInventory);
@@ -116,6 +124,11 @@ public class CivModCorePlugin extends ACivMod {
             this.config.reset();
             this.config = null;
         }
+
+        for (Runnable runnable : this.onDisable) {
+            runnable.run();
+        }
+
         super.onDisable();
     }
 

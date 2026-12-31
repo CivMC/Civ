@@ -66,7 +66,7 @@ public final class OxygenBladder {
         meta.itemName(Component.text("Oxygen Rebreather", TextColor.color(140, 163, 177)));
         meta.lore(List.of(
             Component.text("An efficient apparatus for recycling oxygen.", NamedTextColor.WHITE),
-            Component.text("Increases max oxygen to 25000", NamedTextColor.WHITE),
+            Component.text("Increases max oxygen to 20000", NamedTextColor.WHITE),
             Component.text("Automatically consumes oxygen items below 1000 oxygen", NamedTextColor.WHITE),
             Component.text("Reduced oxygen consumption while mining and regenerating", NamedTextColor.WHITE),
             Component.text("Place on head to use", NamedTextColor.WHITE)
@@ -88,7 +88,7 @@ public final class OxygenBladder {
         meta.itemName(Component.text("Oxygen Suit", TextColor.color(140, 163, 177)));
         meta.lore(List.of(
             Component.text("An efficient apparatus for recycling oxygen.", NamedTextColor.WHITE),
-            Component.text("Increases max oxygen to 75000", NamedTextColor.WHITE),
+            Component.text("Increases max oxygen to 50000", NamedTextColor.WHITE),
             Component.text("Automatically consumes oxygen items below 1000 oxygen", NamedTextColor.WHITE),
             Component.text("Reduced oxygen consumption while in combat, mining, or regenerating", NamedTextColor.WHITE),
             Component.text("Place on head to use", NamedTextColor.WHITE)
@@ -105,8 +105,8 @@ public final class OxygenBladder {
 
     static {
         BLADDER_MAX.put(SMALL_OXYGEN_BLADDER, 4D);
-        BLADDER_MAX.put(OXYGEN_REBREATHER, 25D);
-        BLADDER_MAX.put(OXYGEN_SUIT, 75D);
+        BLADDER_MAX.put(OXYGEN_REBREATHER, 20D);
+        BLADDER_MAX.put(OXYGEN_SUIT, 50D);
     }
 
     public static boolean supportsActivity(ItemStack bladder, ActivityManager.Activity activity) {
@@ -130,6 +130,10 @@ public final class OxygenBladder {
             return item;
         }
         return null;
+    }
+
+    public static double getPassiveLimit(final double capacity) {
+        return capacity == OxygenManager.DEFAULT_MAX_OXYGEN ? capacity : capacity / 2;
     }
 
     public static double getMaxOxygen(Player player) {

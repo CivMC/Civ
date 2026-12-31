@@ -40,6 +40,8 @@ import org.bukkit.inventory.CraftingRecipe;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.scheduler.BukkitTask;
+import org.jetbrains.annotations.NotNull;
 
 public class OxygenManager implements Listener {
 
@@ -47,6 +49,7 @@ public class OxygenManager implements Listener {
     private static final double CRUDE_OXYGEN_AMOUNT = 0.09;
     static final double OXYGEN_BREW_AMOUNT = 2.2;
     public static final double DEFAULT_MAX_OXYGEN = 1;
+    private static final int DEFAULT_BASTION_JOULES_PER_OXYGEN = 1;
     private static final double DEFAULT_TANK_BREAK_CHANCE = 0.05;
     private static final long DEFAULT_OFFLINE_CONSUMPTION_SECONDS = 300;
     private static final DecimalFormat OFFLINE_OXYGEN_FORMAT = new DecimalFormat("#.#");
@@ -64,13 +67,15 @@ public class OxygenManager implements Listener {
     private final Map<Player, Long> lastMessage = new WeakHashMap<>();
     private final Map<Player, Double> lastOxygenTickChange = new WeakHashMap<>();
     private final OxygenBladderMechanics oxygenBladderMechanics;
+    private final OxygenBastion oxygenBastion;
+    private final BukkitTask task;
 
     private final Collection<CraftingRecipe> recipes = new ArrayList<>();
 
     public OxygenManager(ZorwethPlugin plugin, String world, ActivityManager activityManager,
                           Map<ActivityManager.Activity, Double> activityMultiplier,
                           Map<Biome, Double> biomeMultipliers, double baseOxygenConsumptionPerSecond,
-                          double tankBreakChance, long offlineConsumptionSeconds) {
+                          double tankBreakChance, long offlineConsumptionSeconds, final int bastionJoulesPerOxygen) {
         this.oxygenKey = new NamespacedKey(plugin, "oxygen");
         this.offlineOxygenLogoutTimeKey = new NamespacedKey(plugin, "offline_oxygen_logout_time");
         this.offlineOxygenDrainPerSecondKey = new NamespacedKey(plugin, "offline_oxygen_drain_per_second");
@@ -80,65 +85,79 @@ public class OxygenManager implements Listener {
         this.baseOxygenConsumptionPerSecond = baseOxygenConsumptionPerSecond;
         this.offlineConsumptionSeconds = offlineConsumptionSeconds;
         this.oxygenBladderMechanics = new OxygenBladderMechanics(tankBreakChance);
+        this.oxygenBastion = new OxygenBastion(plugin.getElectricityManager(), bastionJoulesPerOxygen);
 
-        Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            for (Player player : Bukkit.getOnlinePlayers()) {
-                if (!isOxygenTracked(player)) {
-                    this.lastOxygenTickChange.remove(player);
-                    continue;
-                }
-                if (player.getWorld().getEnvironment() == World.Environment.NETHER) {
-                    player.getPersistentDataContainer().remove(NO_HEALTH_REGEN);
-                    this.lastOxygenTickChange.put(player, 0D);
-                    continue;
-                }
-
-                final double oxygen = getOxygen(player);
-
-                Set<ActivityManager.Activity> activities = activityManager.getActivities(player);
-                Activity activity = activities
-                    .stream()
-                    .max(Comparator.comparingDouble(this.activityMultiplier::get))
-                    .orElseThrow();
-                double playerActivityMultiplier = this.activityMultiplier.get(activity);
-
-                double biomeMultiplier = getBiomeMultiplier(player);
-
-                if (oxygen < REGENERATION_PREVENTION_OXYGEN) {
-                    player.getPersistentDataContainer().set(NO_HEALTH_REGEN, PersistentDataType.BOOLEAN, true);
-                } else {
-                    player.getPersistentDataContainer().remove(NO_HEALTH_REGEN);
-                }
-
-                double loss = playerActivityMultiplier * biomeMultiplier;
-                if (loss == 0) {
-                    final double originalOxygen = oxygen;
-                    if (activities.contains(ActivityManager.Activity.IDLE)) {
-                        setOxygen(player, oxygen + baseOxygenConsumptionPerSecond * 2);
-                    } else {
-                        setOxygen(player, oxygen + baseOxygenConsumptionPerSecond);
-                    }
-                    this.lastOxygenTickChange.put(player, getOxygen(player) - originalOxygen);
-                    continue;
-                }
-
-                Entity vehicle = player.getVehicle();
-                if (vehicle instanceof LivingEntity living) {
-                    living.damage(2);
-                }
-
-                double amount = loss * baseOxygenConsumptionPerSecond;
-                double change = -this.oxygenBladderMechanics.getOxygenDrain(player, amount, activity);
-                drainOxygen(player, amount, activity);
-                this.lastOxygenTickChange.put(player, change);
-                applyOxygenEffects(player, getOxygen(player));
-            }
-        }, 20, 20);
+        this.task = Bukkit.getScheduler().runTaskTimer(plugin, () -> tick(activityManager), 20, 20);
 
         recipes.add(OxygenBottle.getRecipe(plugin));
         recipes.add(OxygenBladder.getRecipe(plugin));
         for (CraftingRecipe recipe : recipes) {
             Bukkit.addRecipe(recipe);
+        }
+    }
+
+    public void disable() {
+        this.task.cancel();
+        this.oxygenBastion.releaseReservations();
+    }
+
+    private void tick(final @NotNull ActivityManager activityManager) {
+        // The previous update's reservations held grid capacity for the full 20 ticks.
+        this.oxygenBastion.releaseReservations();
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (!isOxygenTracked(player)) {
+                this.lastOxygenTickChange.remove(player);
+                continue;
+            }
+            if (player.getWorld().getEnvironment() == World.Environment.NETHER) {
+                player.getPersistentDataContainer().remove(NO_HEALTH_REGEN);
+                this.lastOxygenTickChange.put(player, 0D);
+                continue;
+            }
+
+            final double capacity = OxygenBladder.getMaxOxygen(player);
+            final double storedOxygen = getOxygen(player);
+            final double oxygen = Math.min(capacity, storedOxygen);
+            if (storedOxygen > capacity) {
+                setOxygen(player, capacity);
+            }
+
+            Set<ActivityManager.Activity> activities = activityManager.getActivities(player);
+            Activity activity = activities
+                .stream()
+                .max(Comparator.comparingDouble(this.activityMultiplier::get))
+                .orElseThrow();
+            double playerActivityMultiplier = this.activityMultiplier.get(activity);
+
+            double biomeMultiplier = getBiomeMultiplier(player);
+
+            if (oxygen < REGENERATION_PREVENTION_OXYGEN) {
+                player.getPersistentDataContainer().set(NO_HEALTH_REGEN, PersistentDataType.BOOLEAN, true);
+            } else {
+                player.getPersistentDataContainer().remove(NO_HEALTH_REGEN);
+            }
+
+            final double cap = OxygenBladder.getPassiveLimit(capacity);
+            final double refill = Math.max(0D, Math.min(baseOxygenConsumptionPerSecond * 1.5, cap - oxygen));
+            final double loss = playerActivityMultiplier * biomeMultiplier;
+            final double amount = loss * baseOxygenConsumptionPerSecond;
+            final double drain = loss == 0 ? 0 : this.oxygenBladderMechanics.getOxygenDrain(player, amount, activity);
+            if (loss == 0 || this.oxygenBastion.trySupply(player.getLocation(), drain + refill)) {
+                if (refill > 0D) {
+                    setOxygen(player, Math.min(cap, oxygen + refill));
+                }
+                this.lastOxygenTickChange.put(player, refill);
+                continue;
+            }
+
+            Entity vehicle = player.getVehicle();
+            if (vehicle instanceof LivingEntity living) {
+                living.damage(2);
+            }
+
+            drainOxygen(player, amount, activity);
+            this.lastOxygenTickChange.put(player, -drain);
+            applyOxygenEffects(player, getOxygen(player));
         }
     }
 
@@ -158,14 +177,25 @@ public class OxygenManager implements Listener {
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void on(final PlayerItemConsumeEvent event) {
         final Player player = event.getPlayer();
-        if (OxygenBottle.isCrudeOxygen(event.getItem())) {
-            if (isAtMaxOxygen(player)) {
-                event.setCancelled(true);
-                player.sendMessage(Component.text("Your oxygen is already full.", NamedTextColor.RED));
-                return;
-            }
-            addOxygen(player, CRUDE_OXYGEN_AMOUNT);
+        if (OxygenBottle.isCrudeOxygen(event.getItem()) && !addBottledOxygen(player, CRUDE_OXYGEN_AMOUNT)) {
+            event.setCancelled(true);
         }
+    }
+
+    public void consumeTank(final @NotNull PlayerItemConsumeEvent event, final boolean advanced) {
+        final Player player = event.getPlayer();
+        if (!isOxygenTracked(player)) {
+            event.setCancelled(true);
+            return;
+        }
+        final double oxygen = getOxygen(player);
+        if (oxygen >= OxygenBladder.getMaxOxygen(player)) {
+            event.setCancelled(true);
+            player.sendMessage(Component.text("Your oxygen is already full.", NamedTextColor.RED));
+            return;
+        }
+        setOxygen(player, oxygen + (advanced ? OxygenTank.ADVANCED_OXYGEN_TANK_AMOUNT : OxygenTank.BASIC_OXYGEN_TANK_AMOUNT));
+        event.setReplacement(this.oxygenBladderMechanics.getConsumedTankResult(player, advanced));
     }
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
@@ -175,13 +205,9 @@ public class OxygenManager implements Listener {
             return;
         }
 
-        final Player player = event.getPlayer();
-        if (isAtMaxOxygen(player)) {
+        if (!addBottledOxygen(event.getPlayer(), OXYGEN_BREW_AMOUNT * (event.getQuality() / 10D))) {
             event.setCancelled(true);
-            player.sendMessage(Component.text("Your oxygen is already full.", NamedTextColor.RED));
-            return;
         }
-        addOxygen(player, OXYGEN_BREW_AMOUNT * (event.getQuality() / 10D));
     }
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
@@ -216,7 +242,8 @@ public class OxygenManager implements Listener {
             biomeMultiplier,
             section.getDouble("consumption_per_second"),
             Math.clamp(section.getDouble("tank_break_chance", DEFAULT_TANK_BREAK_CHANCE), 0D, 1D),
-            Math.max(0L, section.getLong("offline_consumption_seconds", DEFAULT_OFFLINE_CONSUMPTION_SECONDS))
+            Math.max(0L, section.getLong("offline_consumption_seconds", DEFAULT_OFFLINE_CONSUMPTION_SECONDS)),
+            Math.max(1, section.getInt("bastion_joules_per_oxygen", DEFAULT_BASTION_JOULES_PER_OXYGEN))
         );
     }
 
@@ -330,12 +357,15 @@ public class OxygenManager implements Listener {
         return this.biomeMultipliers.getOrDefault(biome, 0D) == 0D;
     }
 
-    private void addOxygen(final Player player, final double amount) {
-        setOxygen(player, getOxygen(player) + amount);
-    }
-
-    private boolean isAtMaxOxygen(final Player player) {
-        return getOxygen(player) >= OxygenBladder.getMaxOxygen(player);
+    private boolean addBottledOxygen(final @NotNull Player player, final double amount) {
+        final double oxygen = getOxygen(player);
+        final double cap = OxygenBladder.getPassiveLimit(OxygenBladder.getMaxOxygen(player));
+        if (oxygen >= cap) {
+            player.sendMessage(Component.text("Your oxygen is already full.", NamedTextColor.RED));
+            return false;
+        }
+        setOxygen(player, Math.min(cap, oxygen + amount));
+        return true;
     }
 
     private double drainOxygen(final Player player, final double amount, final Activity activity) {

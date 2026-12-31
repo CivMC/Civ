@@ -446,12 +446,6 @@ reinforcementBreakMultipliers:
     - multiplier: 2
       types:
         - FURNACE
-        - IRON_DOOR
-        - IRON_TRAPDOOR
-        - IRON_BARS
-        - DISPENSER
-        - DROPPER
-        - HOPPER
         - COPPER_TRAPDOOR
         - EXPOSED_COPPER_TRAPDOOR
         - OXIDIZED_COPPER_TRAPDOOR
@@ -493,12 +487,6 @@ reinforcementBreakMultipliers:
       - multiplier: 2
         types:
           - FURNACE
-          - IRON_DOOR
-          - IRON_TRAPDOOR
-          - IRON_BARS
-          - DISPENSER
-          - DROPPER
-          - HOPPER
           - COPPER_TRAPDOOR
           - EXPOSED_COPPER_TRAPDOOR
           - OXIDIZED_COPPER_TRAPDOOR

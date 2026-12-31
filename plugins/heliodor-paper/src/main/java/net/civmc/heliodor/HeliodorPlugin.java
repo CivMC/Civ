@@ -31,7 +31,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import vg.civcraft.mc.civmodcore.ACivMod;
 import vg.civcraft.mc.civmodcore.dao.DatabaseCredentials;
 import vg.civcraft.mc.civmodcore.dao.ManagedDatasource;
-import vg.civcraft.mc.civmodcore.utilities.BlockProtector;
+import vg.civcraft.mc.citadel.BlockProtector;
 import vg.civcraft.mc.civmodcore.world.locations.chunkmeta.api.BlockBasedChunkMetaView;
 import vg.civcraft.mc.civmodcore.world.locations.chunkmeta.api.ChunkMetaAPI;
 import vg.civcraft.mc.civmodcore.world.locations.chunkmeta.block.table.TableBasedDataObject;
@@ -80,7 +80,7 @@ public class HeliodorPlugin extends ACivMod {
             }
 
             Supplier<CauldronInfuseData> newData = () -> new CauldronInfuseData(false, dao, infusionManager);
-            this.chunkMetaView = ChunkMetaAPI.registerBlockBasedPlugin(this, newData, dao, true);
+            this.chunkMetaView = ChunkMetaAPI.registerBlockBasedPlugin(this, newData, dao, false);
 
             protector.addPredicate(l -> chunkMetaView.get(l) != null);
             getServer().getPluginManager().registerEvents(new InfusionListener(infusionManager, chunkMetaView), this);

@@ -51,6 +51,7 @@ placeholderapi = { group = "me.clip", name = "placeholderapi", version = "2.11.6
 rtree2 = { group = "com.github.davidmoten", name = "rtree2", version = "0.9.3" }
 ajQueue-api = { group = "us.ajg0702.queue.api", name = "api", version = "2.9.0" }
 mariadb-client = { group = "org.mariadb.jdbc", name = "mariadb-java-client", version = "3.5.6" }
+jooq = { group = "org.jooq", name = "jooq", version = "3.19.39" }
 
 [bundles]
 nuvotifier = ["nuvotifier-api", "nuvotifier-bukkit"]

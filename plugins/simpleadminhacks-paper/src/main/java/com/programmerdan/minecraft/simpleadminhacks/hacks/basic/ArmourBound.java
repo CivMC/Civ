@@ -10,6 +10,7 @@ import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import org.bukkit.Keyed;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Crafter;
@@ -30,6 +31,8 @@ import org.bukkit.persistence.PersistentDataType;
 import vg.civcraft.mc.civmodcore.inventory.items.MetaUtils;
 
 public class ArmourBound extends BasicHack {
+
+    private static final NamespacedKey ARMOUR_REPAIR_KIT_RECIPE = new NamespacedKey("zorweth", "apply_armour_repair_kit");
 
     private SimpleAdminHacks plugin;
     private NamespacedKey key;
@@ -85,6 +88,10 @@ public class ArmourBound extends BasicHack {
     @EventHandler
     public void onItemCraft(PrepareItemCraftEvent event) {
         if (event.getRecipe() == null) {
+            return;
+        }
+        // This recipe repairs a copy of the original armour, preserving its binding.
+        if (event.getRecipe() instanceof final Keyed recipe && ARMOUR_REPAIR_KIT_RECIPE.equals(recipe.getKey())) {
             return;
         }
         CraftingInventory inventory = event.getInventory();

@@ -318,7 +318,7 @@ network:
   # 'secure chat', such as offline-mode servers.
   chat-message-signature: true
   # Async switch connection state.
-  async-switch-state: true
+  async-switch-state: false
 
 ##########
 #  MISC  #

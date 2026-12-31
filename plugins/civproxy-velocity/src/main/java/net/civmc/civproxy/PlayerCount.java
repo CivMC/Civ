@@ -1,11 +1,14 @@
 package net.civmc.civproxy;
 
+import com.velocitypowered.api.event.Subscribe;
+import com.velocitypowered.api.event.connection.PluginMessageEvent;
 import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.proxy.messages.MinecraftChannelIdentifier;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
+import org.jetbrains.annotations.NotNull;
 
 public class PlayerCount {
 
@@ -19,7 +22,16 @@ public class PlayerCount {
         this.server = server;
     }
 
+    @Subscribe
+    public void onPluginMessage(final @NotNull PluginMessageEvent event) {
+        if (PLAYER_COUNT_ID.equals(event.getIdentifier())) {
+            event.setResult(PluginMessageEvent.ForwardResult.handled());
+        }
+    }
+
     public void start() {
+        server.getEventManager().register(plugin, this);
+        server.getChannelRegistrar().register(PLAYER_COUNT_ID);
         server.getScheduler().buildTask(plugin, () -> {
             try {
                 Map<String, Integer> count = new HashMap<>();

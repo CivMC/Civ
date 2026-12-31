@@ -4,8 +4,10 @@ import com.github.igotyou.FactoryMod.FactoryMod;
 import com.github.igotyou.FactoryMod.events.FactoryActivateEvent;
 import com.github.igotyou.FactoryMod.events.RecipeExecuteEvent;
 import com.github.igotyou.FactoryMod.interactionManager.IInteractionManager;
+import com.github.igotyou.FactoryMod.powerManager.ElectricityCost;
 import com.github.igotyou.FactoryMod.powerManager.FurnacePowerManager;
 import com.github.igotyou.FactoryMod.powerManager.IPowerManager;
+import com.github.igotyou.FactoryMod.powerManager.PowerManagerFactory;
 import com.github.igotyou.FactoryMod.recipes.IRecipe;
 import com.github.igotyou.FactoryMod.recipes.InputRecipe;
 import com.github.igotyou.FactoryMod.recipes.PylonRecipe;
@@ -27,6 +29,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
+import net.civmc.zorweth.ZorwethPlugin;
+import net.civmc.zorweth.soul.SoulItem;
+import net.civmc.zorweth.soul.SoulManager;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -40,6 +47,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.FurnaceInventory;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import vg.civcraft.mc.citadel.ReinforcementLogic;
 import vg.civcraft.mc.citadel.model.Reinforcement;
@@ -54,12 +63,18 @@ import vg.civcraft.mc.namelayer.permission.PermissionType;
  */
 public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvider {
 
+    private static final Component ZORWETH_ONLY = Component.text("This recipe can only run on Zorweth.", NamedTextColor.RED);
+
     protected int currentProductionTimer = 0;
     protected List<IRecipe> recipes;
     protected IRecipe currentRecipe;
     protected Map<IRecipe, Integer> runCount;
     protected Map<IRecipe, Integer> recipeLevel;
     private UUID activator;
+    // Two factories can read the same chest. Only one can use a given soul.
+    private static final Map<UUID, FurnCraftChestFactory> SOUL_USERS = new HashMap<>();
+    private @Nullable UUID productionSoul;
+    private boolean soulDormant;
     private double citadelBreakReduction;
     private boolean autoSelect;
     private @Nullable IOSelector furnaceIoSelector;
@@ -276,7 +291,7 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
         }
 
         //If Autoselect is on. Auto select never repairs, a factory in disrepair has to be repaired by hand
-        if (autoSelect && !rm.inDisrepair()) {
+        if (!onStartUp && autoSelect && !rm.inDisrepair()) {
             // On start, run the first recipe in the factory's list that has materials, so the list order is the priority
             IRecipe autoSelected = getAutoSelectRecipe();
             if (autoSelected != currentRecipe) {
@@ -316,14 +331,21 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
             }
         }
 
-        //ensure we have fuel
-        if (!pm.powerAvailable(1)) {
+        if (!canRunRecipeHere(currentRecipe)) {
             if (p != null) {
-                ItemStack fuel = ((FurnacePowerManager) pm).getFuel().clone();
-                if (fuel != null) {
+                p.sendMessage(ZORWETH_ONLY);
+            }
+            return;
+        }
+
+        //ensure we have fuel
+        if (!powerAvailable(currentRecipe, 1)) {
+            if (p != null) {
+                if (pm instanceof FurnacePowerManager fpm && currentRecipe.allowBurning()) {
+                    ItemStack fuel = fpm.getFuel().clone();
                     p.sendMessage(ChatColor.RED + "Failed to activate factory, there is no fuel (" + ItemUtils.getItemName(fuel) + ") in the furnace");
                 } else {
-                    p.sendMessage(ChatColor.RED + "Failed to activate factory, there is no fuel in the furnace");
+                    p.sendMessage(ChatColor.RED + "Failed to activate factory, there is no power available");
                 }
             }
             return;
@@ -341,7 +363,9 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
 
         // Check that there is an output selected at all
         if (furnaceIoSelector.getOutputCount() == 0 && tableIoSelector.getOutputCount() == 0) {
-            p.sendMessage(String.format("%sFailed to activate factory, it has no IO Outputs configured", ChatColor.RED));
+            if (p != null) {
+                p.sendMessage(Component.text("Failed to activate factory, it has no IO outputs configured", NamedTextColor.RED));
+            }
             return;
         }
 
@@ -364,11 +388,12 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
         if (fae.isCancelled()) {
             return;
         }
+        if (currentRecipe.requiresSoul() && !checkSoul(p)) {
+            return;
+        }
         if (p != null) {
             if (currentRecipe instanceof InputRecipe) {
-                int consumptionIntervall = ((InputRecipe) currentRecipe).getFuelConsumptionIntervall() > 0 ? ((InputRecipe) currentRecipe)
-                    .getFuelConsumptionIntervall() : pm.getPowerConsumptionIntervall();
-                if (((FurnacePowerManager) pm).getFuelAmountAvailable() < (currentRecipe.getProductionTime(this) / consumptionIntervall)) {
+                if (!powerAvailable(currentRecipe, currentRecipe.getProductionTime(this) / getFuelInterval(currentRecipe))) {
                     p.sendMessage(ChatColor.RED
                         + "You don't have enough fuel, the factory will run out of it before completing");
                 }
@@ -389,7 +414,7 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
         LoggingUtils.log("Activating " + getLogData() + ", because of " + (activator != null ?
             Bukkit.getPlayer(activator) : "Redstone"));
         active = true;
-        pm.setPowerCounter(0);
+        powerCounter = 0;
         turnFurnaceOn(getFurnace());
         // reset the production timer
         currentProductionTimer = 0;
@@ -402,6 +427,7 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
     @Override
     public void deactivate() {
         if (active) {
+            releaseSoul();
             LoggingUtils.log("Deactivating " + getLogData());
             Bukkit.getScheduler().cancelTask(threadId);
             turnFurnaceOff(getFurnace());
@@ -409,6 +435,7 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
             // reset the production timer
             currentProductionTimer = 0;
             activator = null;
+            pm.deactivate();
         }
     }
 
@@ -464,12 +491,70 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
         this.activator = uuid;
     }
 
+    public boolean isSoulDormant() {
+        return soulDormant;
+    }
+
+    private void releaseSoul() {
+        if (productionSoul != null) {
+            SOUL_USERS.remove(productionSoul, this);
+            productionSoul = null;
+            soulDormant = false;
+        }
+    }
+
+    private boolean checkSoul(final @Nullable Player player) {
+        final SoulManager souls = JavaPlugin.getPlugin(ZorwethPlugin.class).getSoulManager();
+        final SoulItem soul = souls.findSoul(getInputInventory(), productionSoul);
+        if (soul == null) {
+            if (player != null) {
+                player.sendMessage(Component.text(productionSoul == null
+                    ? "Put a valid soul in the input chest. Use /soul recall to get yours."
+                    : "Factory stopped: its soul was removed, replaced or recalled.", NamedTextColor.RED));
+            }
+            return false;
+        }
+        final FurnCraftChestFactory user = SOUL_USERS.putIfAbsent(soul.id(), this);
+        if (user != null && user != this) {
+            if (player != null) {
+                player.sendMessage(Component.text("This soul is already working at another factory.", NamedTextColor.RED));
+            }
+            return false;
+        }
+        productionSoul = soul.id();
+        final boolean dormant = !souls.canWork(soul, mbs.getCenter());
+        if (player != null && dormant != soulDormant) {
+            player.sendMessage(Component.text(dormant ? "Production paused: the soul is dormant."
+                : "The soul is active again. Production resumed.", NamedTextColor.YELLOW));
+        }
+        soulDormant = dormant;
+        return true;
+    }
+
     /**
      * Called by the manager each update cycle
      */
     @Override
     public void run() {
         if (active && mbs.isComplete()) {
+            if (!canRunRecipeHere(currentRecipe)) {
+                final Player player = activator == null ? null : Bukkit.getPlayer(activator);
+                if (player != null) {
+                    player.sendMessage(ZORWETH_ONLY);
+                }
+                deactivate();
+                return;
+            }
+            if (currentRecipe.requiresSoul()) {
+                if (!checkSoul(activator == null ? null : Bukkit.getPlayer(activator))) {
+                    deactivate();
+                    return;
+                }
+                if (soulDormant) {
+                    scheduleUpdate();
+                    return;
+                }
+            }
             Block f = getFurnace();
             if (currentRecipe.mustBeLoaded() && !f.getWorld().isChunkLoaded(f.getLocation().getBlockX() >> 4, f.getLocation().getBlockZ() >> 4)) {
                 sendActivatorMessage(ChatColor.GOLD + name + " deactivated, because the chunk was unloaded");
@@ -481,59 +566,39 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
             if (hasInputMaterials()) {
                 // if the factory has been working for less than the required
                 // time for the recipe
-                if (currentProductionTimer < currentRecipe.getProductionTime(this)) {
-                    int consumptionIntervall;
-                    if (currentRecipe instanceof InputRecipe) {
-                        consumptionIntervall = ((InputRecipe) currentRecipe).getFuelConsumptionIntervall() > 0
-                            ? ((InputRecipe) currentRecipe).getFuelConsumptionIntervall()
-                            : pm.getPowerConsumptionIntervall();
-                    } else {
-                        consumptionIntervall = Integer.MAX_VALUE;
+                final int remainingTime = currentRecipe.getProductionTime(this) - currentProductionTimer;
+                if (remainingTime > 0) {
+                    final int fuelInterval = getFuelInterval(currentRecipe);
+                    final int burningInterval = currentRecipe instanceof InputRecipe ? fuelInterval : Integer.MAX_VALUE;
+
+                    final int nextPowerCounter = powerCounter + updateTime;
+                    int fuelCount = nextPowerCounter / burningInterval;
+                    // check whether the furnace is on, minecraft sometimes
+                    // turns it off
+                    turnFurnaceOn(getFurnace());
+                    if (fuelCount >= 1) {
+                        int maxCharcoalAbsorbed = getPowerManager().getCharcoalAbsorption(charcoalLevel);
+                        if (charcoalAbsorbed + 1 >= maxCharcoalAbsorbed) {
+                            charcoalAbsorbed = 0;
+                        } else {
+                            charcoalAbsorbed++;
+                            fuelCount = 0;
+                        }
                     }
 
-                    int powerCounter = pm.getPowerCounter() + updateTime;
-                    int fuelCount = powerCounter / consumptionIntervall;
-
-                    // if the factory power source inventory has enough fuel for
-                    // at least 1 energyCycle
-                    if (pm.powerAvailable(fuelCount)) {
-                        // check whether the furnace is on, minecraft sometimes
-                        // turns it off
-                        turnFurnaceOn(getFurnace());
-                        // if we need to consume fuel - then do it
-                        if (fuelCount >= 1) {
-                            // remove fuel.
-                            int maxCharcoalAbsorbed = (((FurnacePowerManager) getPowerManager()).getFuel().getType() != Material.CHARCOAL) ? 1 : switch (charcoalLevel) {
-                                case 0 -> 1;
-                                case 1 -> 4;
-                                case 2 -> 8;
-                                case 3 -> 12;
-                                case 4 -> 16;
-                                default -> throw new IllegalStateException("charcoalLevel " + charcoalLevel);
-                            };
-                            if (charcoalAbsorbed + 1 >= maxCharcoalAbsorbed) {
-                                pm.consumePower(fuelCount);
-                                charcoalAbsorbed = 0;
-                            } else {
-                                charcoalAbsorbed++;
-                            }
-                            // update power counter to remained time
-                            pm.setPowerCounter(powerCounter % consumptionIntervall);
-                        }
-                        // if we don't need to consume fuel, just increase the
-                        // energy timer
-                        else {
-                            pm.increasePowerCounter(updateTime);
-                        }
+                    final int joules = ElectricityCost.updateEnergy(remainingTime, updateTime, burningInterval, powerCounter);
+                    if (!pm.consumePower(fuelCount, joules, updateTime, getUpdateTime(), fuelInterval,
+                        currentRecipe.allowElectricity(), currentRecipe.allowBurning())) {
+                        powerCounter = 0;
+                        sendActivatorMessage(ChatColor.GOLD + name + " deactivated, because it ran out of fuel");
+                        deactivate();
+                    } else {
+                        // update power counter to remained time
+                        powerCounter = nextPowerCounter % burningInterval;
                         // increase the production timer
                         currentProductionTimer += updateTime;
                         // schedule next update
                         scheduleUpdate();
-                    }
-                    // if there is no fuel Available turn off the factory
-                    else {
-                        sendActivatorMessage(ChatColor.GOLD + name + " deactivated, because it ran out of fuel");
-                        deactivate();
                     }
                 }
 
@@ -583,11 +648,11 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
                         deactivate();
                         return;
                     }
-                    if (pm.powerAvailable(1)) {
-                        //not enough materials, but if auto select is on, we might find another recipe to run
-                        if (!hasInputMaterials() && isAutoSelect()) {
-                            IRecipe nextOne = getAutoSelectRecipe();
-                            if (nextOne != null) {
+                    final boolean shouldSwitchRecipe = isAutoSelect() && !hasInputMaterials();
+                    if (shouldSwitchRecipe || powerAvailable(currentRecipe, 1)) {
+                        if (shouldSwitchRecipe) {
+                            final IRecipe nextOne = getAutoSelectRecipe();
+                            if (nextOne != null && prepareRecipeSwitch(nextOne)) {
                                 sendActivatorMessage(ChatColor.GREEN + name + " automatically switched to recipe " + nextOne.getName() + " and began running it");
                                 currentRecipe = nextOne;
                             } else {
@@ -595,20 +660,19 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
                                 return;
                             }
                         }
-                        pm.setPowerCounter(0);
+                        powerCounter = 0;
                         scheduleUpdate();
-                        // keep going
                     } else {
                         deactivate();
                     }
                 }
             } else {
                 IRecipe nextOne;
-                if (isAutoSelect() && (nextOne = getAutoSelectRecipe()) != null) {
+                if (isAutoSelect() && (nextOne = getAutoSelectRecipe()) != null && prepareRecipeSwitch(nextOne)) {
                     sendActivatorMessage(ChatColor.GREEN + name + " automatically switched to recipe " + nextOne.getName() + " and began running it");
                     currentRecipe = nextOne;
                     scheduleUpdate();
-                    // don't setPowerCounter to 0, fuel has been consumed, let it be used for the new recipe
+                    // don't reset powerCounter to 0, fuel has been consumed, let it be used for the new recipe
                 } else {
                     sendActivatorMessage(ChatColor.GOLD + name + " deactivated, because it ran out of required materials");
                     deactivate();
@@ -718,6 +782,39 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
         return currentRecipe.enoughMaterialAvailable(getInputInventory());
     }
 
+    private int getFuelInterval(final @NotNull IRecipe recipe) {
+        if (recipe instanceof InputRecipe input && input.getFuelConsumptionIntervall() > 0) {
+            return input.getFuelConsumptionIntervall();
+        }
+        return pm.getPowerConsumptionInterval();
+    }
+
+    private boolean powerAvailable(final @NotNull IRecipe recipe, final int fuelCount) {
+        return pm.powerAvailable(fuelCount, updateTime, getUpdateTime(recipe), getFuelInterval(recipe),
+            recipe.allowElectricity(), recipe.allowBurning());
+    }
+
+    private boolean prepareRecipeSwitch(final @NotNull IRecipe nextRecipe) {
+        if (currentRecipe.requiresSoul() || nextRecipe.requiresSoul()) {
+            releaseSoul();
+            currentProductionTimer = 0;
+        }
+        pm.deactivate();
+        return powerAvailable(nextRecipe, 1);
+    }
+
+    private boolean canRunRecipeHere(final @NotNull IRecipe recipe) {
+        if (recipe.requiresSoul() && (!Bukkit.getPluginManager().isPluginEnabled("Zorweth")
+            || JavaPlugin.getPlugin(ZorwethPlugin.class).getMechanics() == null)) {
+            return false;
+        }
+        if (recipe.allowBurning()) {
+            return true;
+        }
+        return Bukkit.getPluginManager().isPluginEnabled("Zorweth")
+            && JavaPlugin.getPlugin(ZorwethPlugin.class).getOxygenManager() != null;
+    }
+
     /**
      * Auto-selects a recipe which has enough materials to run given the current state of the factory.
      *
@@ -729,6 +826,7 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
             // Repairs are left to the player, so are the recipes marked as making repair kits
             .filter(it -> !rm.inDisrepair() && !(it instanceof RepairRecipe)
                 && !(it instanceof InputRecipe input && input.isRepairKit()))
+            .filter(this::canRunRecipeHere)
             .filter(it -> it.enoughMaterialAvailable(inputInventory))
             .findFirst()
             .orElse(null);
@@ -738,18 +836,6 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
         }
 
         return selectedRecipe;
-    }
-
-    /**
-     * @return yields a repair type recipe for repairing the factory if any exists, returns null if none exists
-     */
-    public IRecipe getRepairRecipe() {
-        for (IRecipe rec : recipes) {
-            if (rec instanceof RepairRecipe) {
-                return rec;
-            }
-        }
-        return null;
     }
 
     public static void removePylon(Factory f) {
@@ -766,7 +852,9 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
         this.recipes = recipes;
         this.updateTime = updateTime;
         this.citadelBreakReduction = citadelBreakReduction;
-        this.pm = new FurnacePowerManager(getFurnace(), fuel, fuelConsumptionIntervall);
+        this.pm.deactivate();
+        this.pm = PowerManagerFactory.getPowerManager(getFurnace(), fuel, fuelConsumptionIntervall);
+        this.powerCounter = 0;
         this.rm = new PercentageHealthRepairManager(maximumHealth, maximumHealth, 0, damageAmountPerDecayIntervall,
             gracePeriod);
         if (!recipes.isEmpty()) {
@@ -808,7 +896,11 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
 
     @Override
     public int getUpdateTime() {
-        if (!currentRecipe.canApplySpeed()) {
+        return getUpdateTime(currentRecipe);
+    }
+
+    private int getUpdateTime(final @NotNull IRecipe recipe) {
+        if (!recipe.canApplySpeed()) {
             return updateTime;
         }
         return switch (speedLevel) {
@@ -832,7 +924,7 @@ public class FurnCraftChestFactory extends Factory implements IIOFInventoryProvi
         public final Material uiMaterial;
         public final String uiDescription;
 
-        private UiMenuMode(Material uiMaterial, String uiDescription) {
+        UiMenuMode(Material uiMaterial, String uiDescription) {
             this.uiMaterial = uiMaterial;
             this.uiDescription = uiDescription;
         }

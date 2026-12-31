@@ -88,8 +88,7 @@ public class PipeEgg implements IFactoryEgg {
         IInteractionManager im = new PipeInteractionManager();
         IRepairManager rm = new NoRepairDestroyOnBreakManager();
         IPowerManager pm = new FurnacePowerManager(
-            ((PipeStructure) mbs).getFurnace(), fuel,
-            fuelConsumptionIntervall);
+            ((PipeStructure) mbs).getFurnace(), fuel, fuelConsumptionIntervall);
         Pipe pipe = new Pipe(im, rm, pm, mbs, updateTime, name,
             transferTimeMultiplier, transferAmount);
         ((PipeInteractionManager) im).setPipe(pipe);
@@ -103,8 +102,7 @@ public class PipeEgg implements IFactoryEgg {
         PipeInteractionManager im = new PipeInteractionManager();
         IRepairManager rm = new NoRepairDestroyOnBreakManager();
         IPowerManager pm = new FurnacePowerManager(
-            ((PipeStructure) ps).getFurnace(), fuel,
-            fuelConsumptionIntervall);
+            ((PipeStructure) ps).getFurnace(), fuel, fuelConsumptionIntervall);
         Pipe pipe = new Pipe(im, rm, pm, ps, updateTime, name,
             transferTimeMultiplier, transferAmount);
         ((PipeStructure) ps).setPipeType(pipeType);

@@ -1,5 +1,7 @@
 package com.github.maxopoly.finale.listeners;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.minecart.ExplosiveMinecart;
@@ -8,10 +10,11 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityCombustByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityRemoveEvent;
 import org.bukkit.event.entity.ExplosionPrimeEvent;
 
 public class RebalanceTntMinecartListener implements Listener {
-    private float radius;
+    private final Map<ExplosiveMinecart, Float> explosionRadii = new HashMap<>();
 
     @EventHandler
     public void on(EntityCombustByEntityEvent event) {
@@ -35,21 +38,23 @@ public class RebalanceTntMinecartListener implements Listener {
             minecart.setFuseTicks(-1);
             return;
         }
-        this.radius = newEvent.getRadius();
+        explosionRadii.put(minecart, newEvent.getRadius());
         try {
             minecart.getLocation().getWorld().createExplosion(minecart, newEvent.getRadius(), newEvent.getFire(), true);
             minecart.remove();
         } finally {
-            this.radius = 0;
+            explosionRadii.remove(minecart);
         }
     }
 
     @EventHandler(priority = EventPriority.LOW)
     public void onTnt(EntityDamageEvent event) {
-        if (!(event.getDamageSource().getDirectEntity() instanceof ExplosiveMinecart minecart)) {
+        if (event.getCause() != EntityDamageEvent.DamageCause.ENTITY_EXPLOSION
+            || !(event.getDamageSource().getDirectEntity() instanceof ExplosiveMinecart minecart)) {
             return;
         }
-        if (radius == 0) {
+        final Float radius = explosionRadii.get(minecart);
+        if (radius == null || radius == 0) {
             return;
         }
         float f = radius * 2.0F;
@@ -79,6 +84,37 @@ public class RebalanceTntMinecartListener implements Listener {
             case HARD -> damage * 1.5;
         };
         event.setDamage(damage);
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onLandingPrime(final ExplosionPrimeEvent event) {
+        if (!(event.getEntity() instanceof ExplosiveMinecart minecart) || !isLanding(minecart)) {
+            return;
+        }
+
+        final double fallScale = Math.min(minecart.getFallDistance() / 50.0, 1.0);
+        event.setRadius((float) (minecart.getYield() * (3.7 / 4.0)
+            + minecart.getExplosionSpeedFactor() * ThreadLocalRandom.current().nextDouble() * 1.1 * fallScale));
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void trackLandingRadius(final ExplosionPrimeEvent event) {
+        if (event.getEntity() instanceof ExplosiveMinecart minecart && isLanding(minecart)) {
+            // Damage is dispatched after priming; use the final radius accepted by Paper.
+            explosionRadii.put(minecart, event.getRadius());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void clearRadius(final EntityRemoveEvent event) {
+        if (event.getEntity() instanceof ExplosiveMinecart minecart) {
+            explosionRadii.remove(minecart);
+        }
+    }
+
+    private static boolean isLanding(final ExplosiveMinecart minecart) {
+        // Paper sets onGround before the landing blast and clears fall distance afterward.
+        return minecart.isOnGround() && minecart.getFallDistance() >= 3.0F;
     }
 
     @EventHandler

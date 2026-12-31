@@ -74,7 +74,7 @@ public final class PlayerCapController {
         if (poorSeconds >= settings.reduceHoldSeconds()) {
             cap = Math.max(settings.minCap(), Math.min(cap, online) - settings.reduceStep());
             poorSeconds = 0;
-        } else if (isReady(now) && online == cap && cap < settings.maxCap()) {
+        } else if (isReady(now) && online >= cap && cap < settings.maxCap()) {
             // Offer only one slot, and never accumulate unused offers.
             // After a reduction, observe growth from the new, lower population.
             observedPopulation = online;

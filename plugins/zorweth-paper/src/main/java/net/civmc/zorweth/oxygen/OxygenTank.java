@@ -1,17 +1,26 @@
 package net.civmc.zorweth.oxygen;
 
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.Consumable;
+import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
 import java.util.List;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import vg.civcraft.mc.civmodcore.inventory.CustomItem;
 
-public final class OxygenTank {
+public final class OxygenTank implements Listener {
 
     public static final String EMPTY_BASIC_OXYGEN_TANK = "empty_basic_oxygen_tank";
     public static final String FILLED_BASIC_OXYGEN_TANK = "filled_basic_oxygen_tank";
@@ -21,8 +30,13 @@ public final class OxygenTank {
     public static final String BROKEN_ADVANCED_OXYGEN_TANK = "broken_advanced_oxygen_tank";
     public static final double BASIC_OXYGEN_TANK_AMOUNT = 8D;
     public static final double ADVANCED_OXYGEN_TANK_AMOUNT = 34D;
+    private static final Consumable DRINK = Consumable.consumable().animation(ItemUseAnimation.DRINK)
+        .hasConsumeParticles(false).sound(NamespacedKey.minecraft("entity.generic.drink")).build();
 
-    private OxygenTank() {
+    private final @Nullable OxygenManager oxygenManager;
+
+    public OxygenTank(final @Nullable OxygenManager oxygenManager) {
+        this.oxygenManager = oxygenManager;
     }
 
     public static void registerCustomItems() {
@@ -53,6 +67,7 @@ public final class OxygenTank {
 
     public static ItemStack createFilledBasicOxygenTank() {
         final ItemStack item = new ItemStack(Material.RECOVERY_COMPASS);
+        item.setData(DataComponentTypes.CONSUMABLE, DRINK);
         item.setData(DataComponentTypes.ITEM_MODEL, NamespacedKey.minecraft("mace"));
         item.setData(DataComponentTypes.MAX_STACK_SIZE, 1);
         final ItemMeta meta = item.getItemMeta();
@@ -101,6 +116,7 @@ public final class OxygenTank {
 
     public static ItemStack createFilledAdvancedOxygenTank() {
         final ItemStack item = new ItemStack(Material.RECOVERY_COMPASS);
+        item.setData(DataComponentTypes.CONSUMABLE, DRINK);
         item.setData(DataComponentTypes.ITEM_MODEL, NamespacedKey.minecraft("mace"));
         item.setData(DataComponentTypes.MAX_STACK_SIZE, 1);
         final ItemMeta meta = item.getItemMeta();
@@ -143,6 +159,30 @@ public final class OxygenTank {
         item.setItemMeta(meta);
         CustomItem.registerCustomItem("oxygen_filters", item);
         return item;
+    }
+
+    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = false)
+    public void upgradeFilledTank(final @NotNull PlayerInteractEvent event) {
+        // Tanks filled before manual consumption was added lack the drink component.
+        final ItemStack item = event.getItem();
+        if (event.getAction().isRightClick() && item != null && item.getType() == Material.RECOVERY_COMPASS
+            && !item.hasData(DataComponentTypes.CONSUMABLE) && (isFilledBasicOxygenTank(item) || isFilledAdvancedOxygenTank(item))) {
+            item.setData(DataComponentTypes.CONSUMABLE, DRINK);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void consumeTank(final @NotNull PlayerItemConsumeEvent event) {
+        final ItemStack item = event.getItem();
+        final boolean advanced = isFilledAdvancedOxygenTank(item);
+        if (!advanced && !isFilledBasicOxygenTank(item)) {
+            return;
+        }
+        if (this.oxygenManager == null) {
+            event.setCancelled(true);
+            return;
+        }
+        this.oxygenManager.consumeTank(event, advanced);
     }
 
     public static boolean isFilledBasicOxygenTank(final ItemStack item) {
