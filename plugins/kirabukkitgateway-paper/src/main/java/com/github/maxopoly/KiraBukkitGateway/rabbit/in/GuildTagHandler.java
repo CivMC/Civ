@@ -8,6 +8,8 @@ import com.google.common.cache.CacheBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
@@ -17,7 +19,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.jetbrains.annotations.NotNull;
 
 public final class GuildTagHandler extends RabbitInput implements Listener {
-    private final Cache<UUID, Boolean> results = CacheBuilder.newBuilder().expireAfterWrite(Duration.ofHours(6)).build();
+    private final Map<UUID, Boolean> results = new HashMap<>();
     private final Cache<UUID, Boolean> pending = CacheBuilder.newBuilder().expireAfterWrite(Duration.ofMinutes(1)).build();
     private final KiraBukkitGatewayPlugin plugin;
 
@@ -27,13 +29,13 @@ public final class GuildTagHandler extends RabbitInput implements Listener {
     }
 
     public boolean hasGuildTag(final @NotNull UUID uuid) {
-        return Boolean.TRUE.equals(results.getIfPresent(uuid));
+        return results.getOrDefault(uuid, false);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onJoin(final @NotNull PlayerJoinEvent event) {
         final UUID uuid = event.getPlayer().getUniqueId();
-        if (results.getIfPresent(uuid) != null) {
+        if (results.get(uuid) != null) {
             return;
         }
         if (pending.asMap().putIfAbsent(uuid, true) == null) {
