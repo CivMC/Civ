@@ -220,6 +220,7 @@ public final class ReinforcementLogic {
             case FERN:
             case KELP:
             case SHORT_GRASS:
+            case DEAD_BUSH:
             case SEAGRASS:
             case TUBE_CORAL:
             case TUBE_CORAL_FAN:

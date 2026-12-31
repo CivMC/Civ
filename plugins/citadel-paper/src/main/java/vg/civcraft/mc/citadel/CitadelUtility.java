@@ -74,6 +74,7 @@ public class CitadelUtility {
             case PITCHER_PLANT:
             case TALL_GRASS:
             case SHORT_GRASS:
+            case DEAD_BUSH:
             case TWISTING_VINES:
             case TWISTING_VINES_PLANT:
             case WEEPING_VINES:
