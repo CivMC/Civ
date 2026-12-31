@@ -133,18 +133,18 @@ public class DeliveryGUI {
                 PlayerInventory pInv = p.getInventory();
                 for (ItemStack current : inventory.getInventory().getItemStackRepresentation()) {
                     if (new ItemMap(current).fitsIn(pInv)) {
-                        Donum.getInstance().info(
-                            p.getName() + " got " + current.toString() + " auto delivered from delivery inventory");
-                        inventory.getInventory().removeItemStack(current);
-                        pInv.addItem(current);
-                        inventory.setDirty(true);
+                        if (claim(p, current)) {
+                            Donum.getInstance().info(
+                                p.getName() + " got " + current + " auto delivered from delivery inventory");
+                        }
                     } else {
                         p.sendMessage(ChatColor.RED + "Your inventory its full!");
                         break;
                     }
                 }
                 p.updateInventory();
-                if (inventory.getInventory().getTotalItemAmount() == 0) {
+                // Not getTotalItemAmount(): ItemMap does not lower that count when items are removed
+                if (inventory.getInventory().getTotalUniqueItemAmount() == 0) {
                     p.sendMessage(ChatColor.GREEN + "Successfully claimed all items");
                 } else {
                     showScreen();
@@ -163,18 +163,40 @@ public class DeliveryGUI {
             @Override
             public void clicked(Player p) {
                 PlayerInventory pInv = p.getInventory();
-                if (new ItemMap(is).fitsIn(pInv)) {
-                    Donum.getInstance().info(p.getName() + " took " + is.toString() + " from delivery inventory");
-                    inventory.getInventory().removeItemStack(is);
-                    pInv.addItem(is);
-                    inventory.setDirty(true);
-                } else {
+                if (!new ItemMap(is).fitsIn(pInv)) {
                     p.sendMessage(ChatColor.RED + "There is not enough space in your inventory");
+                } else if (claim(p, is)) {
+                    Donum.getInstance().info(p.getName() + " took " + is + " from delivery inventory");
+                } else {
+                    p.sendMessage(ChatColor.RED + "Those items were already claimed");
                 }
                 p.updateInventory();
                 showScreen();
             }
         };
+    }
+
+    /**
+     * Moves the given stack from the delivery inventory to the player's inventory, but only if the delivery inventory
+     * still holds all of it. A button can be stale (an older screen, or the second event of a double click), so the
+     * stack shown on it is no proof the items are still there.
+     *
+     * @return Whether the items were handed out
+     */
+    private boolean claim(Player p, ItemStack is) {
+        ItemMap items = inventory.getInventory();
+        // Look up the exact entry removeItemStack() works on. getAmount() matches more loosely, so it could report
+        // items that removeItemStack() then silently fails to remove.
+        if (items.getItems().getInt(is.asOne()) < is.getAmount()) {
+            return false;
+        }
+        items.removeItemStack(is);
+        inventory.setDirty(true);
+        for (ItemStack leftover : p.getInventory().addItem(is.clone()).values()) {
+            // Should not happen after the fitsIn() check, but never let items vanish
+            items.addItemStack(leftover);
+        }
+        return true;
     }
 
 }

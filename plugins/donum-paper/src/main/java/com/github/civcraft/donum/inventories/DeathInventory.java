@@ -10,20 +10,37 @@ public class DeathInventory extends AbstractInventoryStorage {
     private boolean returned;
     private Date deathTime;
     private int id;
+    private Date returnedTime;
 
-    public DeathInventory(int id, UUID owner, ItemMap inventory, boolean returned, Date deathTime) {
+    /**
+     * @param returnedTime When it was last returned, or null if it never was, or was returned before return times
+     *                     were recorded
+     */
+    public DeathInventory(int id, UUID owner, ItemMap inventory, boolean returned, Date deathTime, Date returnedTime) {
         super(owner, inventory);
         this.returned = returned;
         this.id = id;
         this.deathTime = deathTime;
+        this.returnedTime = returnedTime;
     }
 
     public boolean wasReturned() {
         return returned;
     }
 
-    public void setReturned(boolean returned) {
-        this.returned = returned;
+    /**
+     * Marks it as returned just now.
+     */
+    public void markReturned() {
+        this.returned = true;
+        this.returnedTime = new Date();
+    }
+
+    /**
+     * @return When it was last returned, or null if it never was, or was returned before return times were recorded
+     */
+    public Date getReturnedTime() {
+        return returnedTime;
     }
 
     public Date getDeathTime() {

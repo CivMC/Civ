@@ -18,6 +18,11 @@ public class OpenDeliveries extends BaseCommand {
     public void execute(Player player) {
         UUID uuid = player.getUniqueId();
         DeliveryInventory delInv = Donum.getManager().getDeliveryInventory(uuid);
+        if (delInv == null && Donum.getManager().hasLoadFailed(uuid)) {
+            player.sendMessage(ChatColor.RED + "Your delivery inventory could not be loaded. Please relog, and "
+                + "contact an admin if this keeps happening");
+            return;
+        }
         if (delInv == null) {
             player.sendMessage(ChatColor.RED + "Your inventory isnt loaded yet, try again in a few seconds");
             return;
